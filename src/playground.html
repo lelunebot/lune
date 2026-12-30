@@ -234,7 +234,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       </h1>
       <p class="subtitle">Schreibe Code, starte ihn und probiere etwas Neues aus.</p>
     </div>
-    <span class="version">Version 0.3</span>
+    <span class="version">Version 0.4</span>
   </header>
 
   <div class="toolbar">
@@ -329,7 +329,11 @@ end</pre></section>
       <section><h3>Funktionen</h3><pre>function double(value)
   return value * 2
 end
-print double(4)</pre></section>
+print double(4)
+
+function greet(name = "friend")
+  print "Hello, {name}!"
+end</pre></section>
       <section><h3>Listen und Datensätze</h3><pre>let fruits = ["Apple", "Banana"]
 print fruits[0]    # erstes Element
 print fruits[-1]   # letztes Element
@@ -344,7 +348,16 @@ round(3.7)         # runden
 text(5)            # in Text umwandeln
 number("5")        # in Zahl umwandeln
 ask("Your name?")  # Eingabe
-pop(fruits)        # letztes Element entfernen</pre></section>
+pop(fruits)        # letztes Element entfernen
+insert(fruits, 0, "Plum")  # vor dem ersten Element einfügen
+index_of(fruits, "Pear")   # Position oder -1
+shuffle(fruits)    # zufällig gemischte Kopie
+pick(fruits)       # zufälliges Element
+sqrt(16)           # Quadratwurzel
+abs(-3)            # Zahl ohne Vorzeichen
+floor(2.7)         # abrunden
+ceil(2.1)          # aufrunden
+type(5)            # Art des Wertes</pre></section>
     </div>
   </details>
   <footer id="editor-help">Dein Code wird automatisch in diesem Browser gespeichert. Jeder Block endet mit <code>end</code>.</footer>
@@ -426,7 +439,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
   }
 
   // --- Syntax highlighting -------------------------------------------------
-  // Mirrors the Lune 0.3 lexer closely enough for colouring.
+  // Mirrors the Lune 0.4 lexer closely enough for colouring.
   const KEYWORDS = new Set([
     "print", "let", "if", "then", "else", "end", "while", "do",
     "repeat", "times", "for", "in", "by", "function", "return",

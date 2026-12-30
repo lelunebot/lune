@@ -207,7 +207,7 @@ light
 
 `slice(text, start, ende)` gibt die Zeichen ab Position `start` bis **vor** Position `ende` zurück. Die erste Position ist 0, genau wie bei einzelnen Zeichen. Das Zeichen an Position `ende` gehört nicht mehr dazu.
 
-Start und Ende müssen ganze Zahlen ab 0 sein. Negative Positionen führen zu einem Fehler. Liegt eine Position hinter dem Ende des Textes oder der Liste, wird stattdessen das Ende verwendet. Ist der Start größer als das Ende, ist das Ergebnis leer.
+Start und Ende müssen ganze Zahlen sein. Negative Positionen zählen wie bei Indexen vom Ende: `-1` ist die Position des letzten Elements bzw. Zeichens, `-2` die des vorletzten. Das Ende selbst gehört weiterhin nicht zum Ausschnitt. Liegt eine Position hinter dem Ende, wird das Ende verwendet. Liegt eine negative Position vor dem Anfang, wird der Anfang verwendet. Ist der Start gleich dem Ende oder liegt er dahinter, ist das Ergebnis leer.
 
 ## Teiltext suchen: in
 

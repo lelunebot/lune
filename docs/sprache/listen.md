@@ -85,6 +85,25 @@ Mango
 - `push(liste, wert)` hängt einen Wert ans Ende an und gibt selbst `nothing` zurück.
 - `pop(liste)` entfernt das letzte Element und gibt es zurück. Bei einer leeren Liste ist das ein Fehler.
 
+## Ein Element an einer Position einfügen: insert
+
+`insert` fügt einen Wert **vor** der angegebenen Position ein. Die Liste selbst wird verändert.
+
+```lune
+let fruits = ["Apple", "Cherry"]
+insert(fruits, 1, "Banana")
+insert(fruits, -1, "Plum")
+print fruits
+```
+
+Ausgabe:
+
+```text
+["Apple", "Banana", "Plum", "Cherry"]
+```
+
+-1 bedeutet: vor dem letzten Element. Die Position muss eine ganze Zahl sein. Mit `length(liste)` kannst du auch am Ende einfügen; dafür ist `push` aber der übliche Weg. Alle anderen Positionen außerhalb der Liste sind ein Fehler.
+
 ## Alle Elemente durchgehen
 
 Mit `for` … `in` gehst du alle Elemente einer Liste der Reihe nach durch. Diese Schleife funktioniert auch bei einer leeren Liste:
@@ -183,6 +202,31 @@ Ausgabe:
 
 `sort` sortiert Zahlen der Größe nach und Text alphabetisch. Eine Liste, die Zahlen und Text mischt, führt zu einem Fehler.
 
+## Suchen, mischen und zufällig auswählen
+
+`index_of` gibt die erste Position eines Wertes zurück. Ist der Wert nicht in der Liste, bekommst du -1. `shuffle` gibt eine zufällig gemischte Kopie zurück, und `pick` wählt ein zufälliges Element. Bei einer leeren Liste ist `pick` ein Fehler.
+
+```lune
+let colors = ["red", "green", "blue"]
+print index_of(colors, "green")
+print index_of(colors, "yellow")
+
+let mixed = shuffle(colors)
+print colors
+print mixed
+print pick(colors)
+```
+
+Ausgabe:
+
+```text
+1
+-1
+["red", "green", "blue"]
+["red", "blue", "green"]
+green
+```
+
 ## Summe, kleinster und größter Wert
 
 ```lune
@@ -241,7 +285,7 @@ Ausgabe:
 
 `slice(liste, start, ende)` gibt die Elemente ab Position `start` bis **vor** Position `ende` als neue Liste zurück. Die Positionen beginnen wie immer bei 0.
 
-Start und Ende müssen ganze Zahlen ab 0 sein. Negative Positionen führen zu einem Fehler. Liegt eine Position hinter dem Ende des Textes oder der Liste, wird stattdessen das Ende verwendet. Ist der Start größer als das Ende, ist das Ergebnis leer.
+Start und Ende müssen ganze Zahlen sein. Negative Positionen zählen wie bei Indexen vom Ende: `-1` ist die Position des letzten Elements bzw. Zeichens, `-2` die des vorletzten. Das Ende selbst gehört weiterhin nicht zum Ausschnitt. Liegt eine Position hinter dem Ende, wird das Ende verwendet. Liegt eine negative Position vor dem Anfang, wird der Anfang verwendet. Ist der Start gleich dem Ende oder liegt er dahinter, ist das Ergebnis leer.
 
 ```lune
 print slice([10, 20, 30], 1, 99)
@@ -251,6 +295,19 @@ Ausgabe:
 
 ```text
 [20, 30]
+```
+
+```lune
+let numbers = [10, 20, 30, 40]
+print slice(numbers, -3, -1)
+print slice(numbers, -2, length(numbers))
+```
+
+Ausgabe:
+
+```text
+[20, 30]
+[30, 40]
 ```
 
 ## Teile zu Text verbinden: join

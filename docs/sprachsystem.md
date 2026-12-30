@@ -1,6 +1,6 @@
 # Das Lune-Sprachsystem
 
-**Stand: Lune v0.3.0**
+**Stand: Lune v0.4.0**
 
 Lune folgt seit Version 0.3 einem festen System. Es besteht aus einer Regel und einem Prinzip:
 
@@ -36,6 +36,7 @@ Diese Seite erklärt die Regel, das Prinzip und die Gründe dafür. Wie die Spra
 | Schleife steuern | `stop`, `skip` | Wort | `stop` |
 | Blockende | `end` | Wort | `end` |
 | Funktionen | `function`, `return`, `end` | Wort | `function greet(name)` |
+| Standardwert eines Parameters | `=` | Zeichen | `function greet(name = "friend")` |
 | Werte | `true`, `false`, `nothing` | Wort | `true` |
 
 Kurz gesagt:

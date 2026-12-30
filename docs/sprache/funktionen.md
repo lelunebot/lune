@@ -54,6 +54,74 @@ Hello!
 
 Wenn eine Funktion keinen Wert braucht, schreibst du trotzdem die Klammern.
 
+## Standardwerte für Parameter
+
+Ein Parameter kann einen Standardwert bekommen. Schreibe dafür `=` und einen Wert hinter den Namen des Parameters. Wenn du beim Aufruf keinen Wert dafür angibst, nimmt Lune den Standardwert.
+
+```lune
+function greet(name = "friend")
+  return "Hello, " + name + "!"
+end
+
+print greet()
+print greet("Sam")
+```
+
+Ausgabe:
+
+```text
+Hello, friend!
+Hello, Sam!
+```
+
+Parameter ohne Standardwert stehen immer zuerst. Der Standardwert wird bei jedem Aufruf neu berechnet, und zwar nur, wenn er gebraucht wird. Er kann vorherige Parameter verwenden:
+
+```lune
+function add_bonus(score, bonus = 10, total = score + bonus)
+  print score, bonus, total
+end
+
+add_bonus(5)
+add_bonus(5, 20)
+```
+
+Ausgabe:
+
+```text
+5 10 15
+5 20 25
+```
+
+Steht ein Parameter ohne Standardwert nach einem Parameter mit Standardwert, meldet Lune einen Fehler:
+
+```lune-error
+function greet(greeting = "Hello", name)
+  print greeting, name
+end
+```
+
+Fehlermeldung:
+
+```text
+Line 1: The parameter 'name' needs a default value too. Parameters without default values must come first, like function greet(name, greeting = 'Hi').
+```
+
+Auch wenn ein nötiger Wert beim Aufruf fehlt, gibt es einen Fehler:
+
+```lune-error
+function greet(name, greeting = "Hello")
+  print greeting, name
+end
+
+greet()
+```
+
+Fehlermeldung:
+
+```text
+Line 5: 'greet' needs 1 to 2 values, but got 0.
+```
+
 ## Funktionen ohne Rückgabewert
 
 Eine Funktion ohne `return` oder mit einem `return` ohne Wert gibt `nothing` zurück. `return` darf nur innerhalb einer Funktion stehen.

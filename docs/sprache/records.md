@@ -56,6 +56,40 @@ Ausgabe:
 { name: "Sam", score: 0 }
 ```
 
+## Reihenfolge und doppelte Schlüssel
+
+Die Schlüssel eines Datensatzes behalten die Reihenfolge, in der sie hinzugefügt wurden. Das gilt für die Ausgabe mit `print`, für `keys()`, `values()` und `for ... in`, auch bei Schlüsseln, die wie Zahlen aussehen. Ein neues Feld wird hinten angehängt. Wird ein vorhandenes Feld geändert, bleibt es an seiner Stelle. Wird ein Feld mit `remove` entfernt und später erneut angelegt, steht es hinten.
+
+Derselbe Schlüssel darf in einem Datensatz-Literal nur einmal stehen. `name` und `"name"` sind derselbe Schlüssel. Ein doppelter Schlüssel ist ein Fehler, den Lune findet, bevor das Programm startet: `Line N: the record has the key 'name' twice.` Dabei ist `N` die Zeile, in der der Schlüssel zum zweiten Mal steht. Danach darf ein vorhandenes Feld durch eine Zuweisung wie `person.name = "Alex"` geändert werden.
+
+```lune
+let person = { name: "Sam", age: 12 }
+person.city = "Berlin"
+print keys(person)
+for field in person
+  print field
+end
+```
+
+Ausgabe:
+
+```text
+["name", "age", "city"]
+name
+age
+city
+```
+
+```lune-error
+let person = { name: "Sam", name: "Alex" }
+```
+
+Fehlermeldung:
+
+```text
+Line 1: the record has the key 'name' twice.
+```
+
 ## Felder ändern und hinzufügen
 
 ```lune

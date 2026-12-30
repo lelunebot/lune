@@ -1,6 +1,6 @@
 # Aktuelle Grenzen
 
-**Stand: Lune v0.3.0**
+**Stand: Lune v0.4.0**
 
 Lune ist eine erste, kleine Version zum Lernen. Sie läuft im Browser oder mit Node.js.
 
@@ -12,7 +12,7 @@ Lune ist eine erste, kleine Version zum Lernen. Sie läuft im Browser oder mit N
 | Potenzrechnung mit eigenem Operator | Mehrfach multiplizieren oder eine Schleife verwenden |
 | Grafiken, Webseiten-Erstellung oder Zugriff auf Dateien und das Internet aus einem Lune-Programm | Das Programm gibt Text aus und kann mit `ask` Eingaben abfragen |
 
-Diese Version hat außerdem keine Klassen, keine Standardwerte für Funktionsparameter und keine Möglichkeit, Fehler im Lune-Programm selbst abzufangen.
+Diese Version hat außerdem keine Klassen und keine Möglichkeit, Fehler im Lune-Programm selbst abzufangen.
 
 ## Regeln, die du beachten musst
 
@@ -22,12 +22,13 @@ Diese Version hat außerdem keine Klassen, keine Standardwerte für Funktionspar
 - **`stop` und `skip`:** Diese Befehle wirken nur auf die innerste Schleife und sind außerhalb einer Schleife ein Fehler. Eine Funktion kann mit `stop` oder `skip` keine Schleife außerhalb dieser Funktion verlassen, auch wenn sie innerhalb einer Schleife definiert wurde. Das ist ein Fehler.
 - **Bereiche:** `start..ende` ergibt eine Liste. Beide Grenzen müssen ganze Zahlen sein. Ist der Start größer als das Ende, zählt der Bereich rückwärts. In einer `for`-Schleife wird ein Bereich Zahl für Zahl durchlaufen.
 - **Indexe:** Die erste Position ist 0. Negative Positionen zählen vom Ende: `-1` ist das letzte Element.
-- **Datensätze:** Das Lesen eines fehlenden Feldes ist ein Fehler. Ein neues Feld entsteht, wenn du ihm einen Wert zuweist.
+- **Datensätze:** Die Schlüssel behalten die Reihenfolge, in der sie hinzugefügt wurden. Ein Schlüssel darf in einem Datensatz-Literal nur einmal stehen. Das Lesen eines fehlenden Feldes ist ein Fehler. Ein neues Feld entsteht, wenn du ihm einen Wert zuweist.
 - **Einsetzung im Text:** `{` und `}` im Text haben eine besondere Bedeutung. Eine einzelne Klammer schreibst du als `{{` oder `}}`.
 - **`split`:** Ohne Trennzeichen wird an Leerzeichen, Tabulatoren und Zeilenumbrüchen getrennt. Ein leeres Trennzeichen `""` zerlegt den Text in einzelne Zeichen.
+- **Standardwerte:** Parameter mit Standardwert stehen nach allen Parametern ohne Standardwert. Benannte Argumente beim Aufruf gibt es nicht; Werte werden der Reihe nach übergeben.
 - **`replace`:** Der gesuchte Text darf nicht leer sein, sonst gibt es einen Fehler.
-- **Leere Listen:** `sum([])` ergibt 0. `min([])` und `max([])` führen zu einem Fehler.
-- **`slice`:** Die Positionen müssen ganze Zahlen ab 0 sein. Negative Positionen sind ein Fehler. Positionen hinter dem Ende werden auf das Ende gesetzt. Ist der Start größer als das Ende, ist das Ergebnis leer.
+- **Leere Listen:** `sum([])` ergibt 0. `min([])`, `max([])` und `pick([])` führen zu einem Fehler.
+- **`slice`:** Die Positionen müssen ganze Zahlen sein. Negative Positionen zählen wie bei Indexen vom Ende: `-1` ist die Position des letzten Elements bzw. Zeichens, `-2` die des vorletzten. Das Ende selbst gehört weiterhin nicht zum Ausschnitt. Liegt eine Position hinter dem Ende, wird das Ende verwendet. Liegt eine negative Position vor dem Anfang, wird der Anfang verwendet. Ist der Start gleich dem Ende oder liegt er dahinter, ist das Ergebnis leer.
 - **Reservierte Wörter:** `print`, `let`, `if`, `then`, `else`, `end`, `while`, `do`, `repeat`, `times`, `for`, `in`, `by`, `function`, `return`, `true`, `false`, `nothing`, `and`, `or`, `not`, `stop` und `skip`. Sie können nicht als Variablennamen verwendet werden. `each`, `from`, `to`, `is`, `greater`, `less`, `than`, `least`, `most` und `contains` sind seit Version 0.3 nicht mehr reserviert.
 - **Bedingungen:** `if`, `while`, `and`, `or` und `not` brauchen echte Wahrheitswerte `true` oder `false`.
 - **Listenpositionen:** Die erste Position ist 0. Negative Positionen zählen vom Ende.

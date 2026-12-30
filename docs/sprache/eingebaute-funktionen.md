@@ -1,6 +1,6 @@
 # Eingebaute Funktionen
 
-Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version 0.3 sind es 24.
+Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version 0.4 sind es 33.
 
 | Funktion | Was sie tut |
 | --- | --- |
@@ -28,6 +28,15 @@ Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version
 | `min(liste)` | Gibt die kleinste Zahl einer Liste zurück |
 | `max(liste)` | Gibt die größte Zahl einer Liste zurück |
 | `slice(liste, start, ende)` oder `slice(text, start, ende)` | Gibt einen Ausschnitt als neue Liste bzw. neuen Text zurück |
+| `sqrt(wert)` | Gibt die Quadratwurzel einer Zahl zurück |
+| `abs(wert)` | Gibt eine Zahl ohne negatives Vorzeichen zurück |
+| `floor(wert)` | Rundet eine Zahl ab |
+| `ceil(wert)` | Rundet eine Zahl auf |
+| `index_of(liste_oder_text, wert)` | Gibt die erste Position eines Wertes zurück oder -1 |
+| `insert(liste, position, wert)` | Fügt einen Wert an einer Position in eine Liste ein |
+| `shuffle(liste)` | Gibt eine zufällig gemischte Kopie einer Liste zurück |
+| `pick(liste)` | Gibt ein zufälliges Element einer Liste zurück |
+| `type(wert)` | Gibt die Art eines Wertes zurück |
 
 Die Funktionen für Text sind ausführlich unter [Text bearbeiten](text.md) beschrieben, die für Listen unter [Listen](listen.md).
 
@@ -328,7 +337,7 @@ Moon
 
 Die Position `start` gehört dazu, die Position `ende` nicht. Gezählt wird ab 0.
 
-Start und Ende müssen ganze Zahlen ab 0 sein. Negative Positionen führen zu einem Fehler. Liegt eine Position hinter dem Ende des Textes oder der Liste, wird stattdessen das Ende verwendet. Ist der Start größer als das Ende, ist das Ergebnis leer.
+Start und Ende müssen ganze Zahlen sein. Negative Positionen zählen wie bei Indexen vom Ende: `-1` ist die Position des letzten Elements bzw. Zeichens, `-2` die des vorletzten. Das Ende selbst gehört weiterhin nicht zum Ausschnitt. Liegt eine Position hinter dem Ende, wird das Ende verwendet. Liegt eine negative Position vor dem Anfang, wird der Anfang verwendet. Ist der Start gleich dem Ende oder liegt er dahinter, ist das Ergebnis leer.
 
 
 
@@ -351,5 +360,117 @@ Ausgabe:
 ```
 
 Mehr dazu steht unter [Datensätze](records.md).
+
+## sqrt, abs, floor und ceil
+
+```lune
+print sqrt(16)
+print abs(-5)
+print floor(3.7), floor(-3.2)
+print ceil(3.2), ceil(-3.7)
+```
+
+Ausgabe:
+
+```text
+4
+5
+3 -4
+4 -3
+```
+
+Alle vier Funktionen brauchen eine Zahl. Bei einem anderen Wert gibt es einen Fehler. Die Quadratwurzel einer negativen Zahl ist ebenfalls ein Fehler:
+
+```lune-error
+print sqrt(-4)
+```
+
+Fehlermeldung:
+
+```text
+Line 1: 'sqrt' can't calculate the square root of a negative number like -4. Use 0 or a positive number.
+```
+
+## index_of
+
+```lune
+let fruits = ["Apple", "Banana", "Apple"]
+print index_of(fruits, "Apple")
+print index_of(fruits, "Pear")
+print index_of("Moonlight", "light")
+```
+
+Ausgabe:
+
+```text
+0
+-1
+4
+```
+
+`index_of` gibt die erste Position zurück, beginnend bei 0. Wird nichts gefunden, ist das Ergebnis -1. Listen und Datensätze werden dabei nach ihrem Inhalt verglichen. In einem Text musst du nach Text suchen.
+
+## insert
+
+```lune
+let fruits = ["Apple", "Cherry"]
+insert(fruits, 1, "Banana")
+insert(fruits, -1, "Plum")
+print fruits
+```
+
+Ausgabe:
+
+```text
+["Apple", "Banana", "Plum", "Cherry"]
+```
+
+`insert` verändert die Liste selbst und gibt `nothing` zurück. Der neue Wert steht vor dem bisherigen Element an dieser Position, bei -1 also vor dem letzten Element. Die Position muss eine ganze Zahl sein. Ist sie kleiner oder größer als die erlaubten Positionen, gibt es einen Fehler. Um etwas an das Ende anzuhängen, verwende `push`.
+
+## shuffle und pick
+
+```lune
+let cards = ["Red", "Green", "Blue"]
+let mixed = shuffle(cards)
+print cards
+print mixed
+print pick(cards)
+```
+
+Ausgabe:
+
+```text
+["Red", "Green", "Blue"]
+["Red", "Blue", "Green"]
+Green
+```
+
+`shuffle` gibt eine zufällig gemischte Kopie zurück. Die ursprüngliche Liste bleibt unverändert. `pick` wählt ein zufälliges Element aus. Beide funktionieren nur mit Listen. `pick` gibt bei einer leeren Liste einen Fehler aus.
+
+## type
+
+```lune
+print type(5)
+print type("Hello")
+print type(true)
+print type(nothing)
+print type([1, 2])
+print type({ name: "Sam" })
+print type(length)
+```
+
+Ausgabe:
+
+```text
+number
+text
+boolean
+nothing
+list
+record
+function
+```
+
+`type` gibt die Art eines Wertes als Text zurück: `"number"`, `"text"`, `"boolean"`, `"nothing"`, `"list"`, `"record"` oder `"function"`.
 
 [Zurück zur Übersicht](../README.md)

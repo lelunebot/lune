@@ -253,6 +253,17 @@ Hello, Alex
 
 Schreibe eine Funktion am besten auf, bevor du sie aufrufst. Wenn eine Funktion keinen Wert braucht, schreibe trotzdem die Klammern: **function hello()** und **hello()**.
 
+Ein Parameter kann einen Standardwert haben. Er gilt, wenn du beim Aufruf keinen Wert angibst:
+
+~~~
+function greet(name = "friend")
+  print "Hello,", name
+end
+
+greet()        # Hello, friend
+greet("Sam")   # Hello, Sam
+~~~
+
 Eine Funktion darf sich auch selbst aufrufen. Das nennt man **Rekursion**:
 
 ~~~
@@ -389,7 +400,23 @@ print reverse("Moon")           # nooM
 print slice("Moonlight", 0, 4)  # Moon
 ~~~
 
-**replace** ersetzt alle Vorkommen. Alle fertigen Funktionen findest du in der [Dokumentation](docs/sprache/eingebaute-funktionen.md).
+**replace** ersetzt alle Vorkommen.
+
+Weitere fertige Funktionen aus Version 0.4:
+
+~~~
+print sqrt(16), abs(-3)       # 4 3
+print floor(2.7), ceil(2.1)   # 2 3
+
+let cards = ["Red", "Green"]
+insert(cards, 1, "Blue")      # ["Red", "Blue", "Green"]
+print index_of(cards, "Blue") # 1
+print shuffle(cards)          # neue, zufällig gemischte Liste
+print pick(cards)             # eine zufällige Karte
+print type(cards)             # list
+~~~
+
+Alle fertigen Funktionen findest du in der [Dokumentation](docs/sprache/eingebaute-funktionen.md).
 
 ## Datensätze
 

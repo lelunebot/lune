@@ -1,6 +1,6 @@
 # Lune-Referenz
 
-**Stand: Lune v0.3.0**
+**Stand: Lune v0.4.0**
 
 Diese Referenz beschreibt genau, wie Lune funktioniert. Eine Einführung Schritt für Schritt findest du unter [Erste Schritte](erste-schritte.md), die Grundidee unter [Sprachsystem](sprachsystem.md).
 
@@ -119,6 +119,10 @@ Braces: { and }
 ### Datensätze
 
 `{ schlüssel: wert, schlüssel: wert }`. Ein Schlüssel ist ein Name oder ein Text. Mehrere Zeilen und ein Komma nach dem letzten Eintrag sind erlaubt. Siehe [Datensätze](sprache/records.md).
+
+Die Schlüssel eines Datensatzes behalten die Reihenfolge, in der sie hinzugefügt wurden. Das gilt für die Ausgabe mit `print`, für `keys()`, `values()` und `for ... in`, auch bei Schlüsseln, die wie Zahlen aussehen. Ein neues Feld wird hinten angehängt. Wird ein vorhandenes Feld geändert, bleibt es an seiner Stelle. Wird ein Feld mit `remove` entfernt und später erneut angelegt, steht es hinten.
+
+Derselbe Schlüssel darf in einem Datensatz-Literal nur einmal stehen. `name` und `"name"` sind derselbe Schlüssel. Ein doppelter Schlüssel ist ein Fehler, den Lune findet, bevor das Programm startet: `Line N: the record has the key 'name' twice.` Dabei ist `N` die Zeile, in der der Schlüssel zum zweiten Mal steht. Danach darf ein vorhandenes Feld durch eine Zuweisung wie `person.name = "Alex"` geändert werden.
 
 ### Bereiche
 
@@ -293,13 +297,19 @@ end
 ### function und return
 
 ```text
-function name(parameter, parameter)
+function name(parameter, optional = ausdruck)
   ...
   return ausdruck
 end
 ```
 
 - Die Parameterliste darf leer sein.
+- Ein Parameter kann einen Standardwert haben: `function greet(name = "friend")`. Fehlt beim Aufruf der Wert für diesen Parameter, verwendet Lune den Standardwert.
+- Alle Parameter ohne Standardwert müssen vor allen Parametern mit Standardwert stehen. Anders ist es ein Fehler beim Lesen des Programms.
+- Ein Standardwert kann jeder Ausdruck sein. Er wird erst beim Aufruf berechnet, und nur dann, wenn der Wert beim Aufruf fehlt. Jeder Aufruf berechnet ihn neu; eine Liste als Standardwert ist deshalb bei jedem Aufruf eine neue Liste.
+- Die Parameter werden von links nach rechts gesetzt. Ein Standardwert sieht die vorherigen Parameter desselben Aufrufs und die Variablen des Bereichs, in dem die Funktion erstellt wurde. Fehler im Standardwert nennen die Zeile des Standardwerts.
+- Die Werte beim Aufruf werden den Parametern der Reihe nach zugeordnet. Einen Parameter in der Mitte kann man nicht überspringen. Wer ausdrücklich `nothing` übergibt, übergibt genau diesen Wert; der Standardwert wird dann nicht verwendet.
+- Fehlt der Wert für einen Parameter ohne Standardwert oder werden zu viele Werte übergeben, ist das ein Fehler.
 - `return` beendet die Funktion. Ohne Wert oder ohne `return` gibt die Funktion `nothing` zurück.
 - `return` ist nur innerhalb einer Funktion erlaubt.
 - Eine Funktion muss erstellt sein, bevor sie aufgerufen wird.
@@ -385,12 +395,30 @@ n
 | `range(start, ende)` | Liste der ganzen Zahlen von `start` bis `ende`, rückwärts wenn `start` größer ist | die Grenzen keine ganzen Zahlen sind |
 | `sum(liste)` | Summe der Zahlen; `sum([])` ist 0 | die Liste keine reine Zahlenliste ist |
 | `min(liste)` / `max(liste)` | kleinster bzw. größter Wert einer Zahlen- oder Textliste | die Liste leer ist oder Werte mischt |
-| `slice(wert, start, ende)` | Ausschnitt einer Liste oder eines Textes von `start` bis vor `ende` | Positionen negativ oder keine ganzen Zahlen sind |
-| `keys(datensatz)` | Liste der Schlüssel | kein Datensatz übergeben wird |
-| `values(datensatz)` | Liste der Werte | kein Datensatz übergeben wird |
+| `slice(wert, start, ende)` | Ausschnitt einer Liste oder eines Textes von `start` bis vor `ende`; negative Positionen zählen vom Ende | Positionen keine ganzen Zahlen sind oder der Wert weder Liste noch Text ist |
+| `keys(datensatz)` | Liste der Schlüssel in der Reihenfolge, in der sie hinzugefügt wurden | kein Datensatz übergeben wird |
+| `values(datensatz)` | Liste der Werte in derselben Reihenfolge wie die Schlüssel | kein Datensatz übergeben wird |
 | `remove(datensatz, schlüssel)` | entfernt das Feld | kein Datensatz übergeben wird |
 
+| `sqrt(wert)` | Quadratwurzel einer Zahl, zum Beispiel `sqrt(9)` ergibt 3 | der Wert keine Zahl oder negativ ist |
+| `abs(wert)` | Betrag einer Zahl ohne Vorzeichen, zum Beispiel `abs(-3)` ergibt 3 | der Wert keine Zahl ist |
+| `floor(wert)` | rundet auf die nächste ganze Zahl nach unten, in Richtung minus unendlich: `floor(-2.2)` ergibt -3 | der Wert keine Zahl ist |
+| `ceil(wert)` | rundet auf die nächste ganze Zahl nach oben, in Richtung plus unendlich: `ceil(-2.7)` ergibt -2 | der Wert keine Zahl ist |
+| `index_of(liste_oder_text, wert)` | erste Position des Wertes ab 0, sonst -1; in Listen Vergleich wie mit `==`, in Text Suche nach einem Teiltext | der erste Wert weder Liste noch Text ist oder in einem Text nach etwas anderem als Text gesucht wird |
+| `insert(liste, position, wert)` | `nothing`; fügt den Wert vor der angegebenen Position in dieselbe Liste ein | das erste Argument keine Liste ist, die Position keine ganze Zahl ist, außerhalb liegt oder die Liste zu groß wird |
+| `shuffle(liste)` | neue Kopie der Liste in zufälliger Reihenfolge | keine Liste übergeben wird |
+| `pick(liste)` | ein zufälliges Element der Liste | die Liste leer ist oder keine Liste übergeben wird |
+| `type(wert)` | Art des Wertes als Text | – |
+
 Eine falsche Anzahl von Argumenten ist immer ein Fehler.
+
+### Einzelheiten zu einigen eingebauten Funktionen
+
+- `slice`: Negative Positionen zählen wie bei Indexen vom Ende: `-1` ist die Position des letzten Elements bzw. Zeichens, `-2` die des vorletzten. Das Ende selbst gehört weiterhin nicht zum Ausschnitt. Liegt eine Position hinter dem Ende, wird das Ende verwendet. Liegt eine negative Position vor dem Anfang, wird der Anfang verwendet. Ist der Start gleich dem Ende oder liegt er dahinter, ist das Ergebnis leer. Das Ergebnis ist immer eine neue Liste oder ein neuer Text; der ursprüngliche Wert bleibt unverändert.
+- `index_of`: In einem Text zählt jedes Zeichen einmal, auch ein Emoji. Ein leerer gesuchter Text `""` ergibt 0.
+- `insert`: Der neue Wert kommt vor das Element an `position`. `-1` fügt vor dem letzten Element ein. Die Position `length(liste)` fügt den Wert am Ende an; in einer leeren Liste ist 0 erlaubt. Zum Anhängen wird dennoch `push` empfohlen. Alle anderen Positionen außerhalb der Liste sind ein Fehler.
+- `shuffle` und `pick`: Beide verwenden denselben Zufall wie `random`. `shuffle` verändert die ursprüngliche Liste nicht. Die Kopie ist nicht tief: Enthaltene Listen und Datensätze werden weiterhin gemeinsam verwendet. `shuffle` einer leeren Liste ergibt eine leere Liste.
+- `type`: Gibt genau einen dieser Texte zurück: `"number"`, `"text"`, `"boolean"`, `"nothing"`, `"list"`, `"record"` oder `"function"`. Ein Bereich ist eine Liste. Eigene und eingebaute Funktionen sind beide `"function"`.
 
 ## 13. Fehlermeldungen
 
@@ -449,7 +477,11 @@ repeat_statement   = "repeat", expression, "times", block, "end" ;
 for_statement      = "for", name, "in", expression, [ "by", expression ], [ "do" ], block, "end" ;
 stop_statement     = "stop" ;
 skip_statement     = "skip" ;
-function_statement = "function", name, "(", [ name, { ",", name } ], ")", block, "end" ;
+function_statement = "function", name, "(", [ parameters ], ")", block, "end" ;
+required_parameter = name ;
+default_parameter  = name, "=", expression ;
+parameters         = required_parameter, { ",", required_parameter }, { ",", default_parameter }
+                   | default_parameter, { ",", default_parameter } ;
 return_statement   = "return", [ expression ] ;
 call_statement     = call ;
 

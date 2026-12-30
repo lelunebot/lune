@@ -445,9 +445,18 @@
         const name = this.readName();
         this.expect("(", "Start a function like this: function greet(name)");
         const params = [];
+        const defaults = [];
         while (!this.at(")")) {
           const param = this.readName();
           if (params.includes(param.text)) fail(param.line, "The parameter '" + param.text + "' is used twice.");
+          if (this.match("=")) {
+            defaults.push(this.expression());
+          } else {
+            if (defaults.some(value => value !== null)) {
+              fail(param.line, "The parameter '" + param.text + "' needs a default value too. Parameters without default values must come first, like function greet(name, greeting = 'Hi').");
+            }
+            defaults.push(null);
+          }
           params.push(param.text);
           if (!this.match(",")) break;
         }
@@ -463,7 +472,9 @@
           this.loopDepth = outerLoops;
         }
         this.expect("end");
-        return { type: "Function", name: name.text, params, body, line };
+        const fn = { type: "Function", name: name.text, params, body, line };
+        if (defaults.some(value => value !== null)) fn.defaults = defaults;
+        return fn;
       }
 
       if (this.match("return")) {
@@ -669,6 +680,7 @@
     // A record literal: { name: "Sam", "full name": "Sam Lee" }. Line breaks and a trailing comma are allowed.
     record(line) {
       const entries = [];
+      const seenKeys = new Set();
       this.skipNewlines();
       while (!this.at("}")) {
         const keyToken = this.peek();
@@ -686,6 +698,8 @@
         this.expect(":", "Write a record like this: { name: \"Sam\" }");
         this.skipNewlines();
         const value = this.expression();
+        if (seenKeys.has(key.value)) fail(keyToken.line, "the record has the key '" + key.value + "' twice.");
+        seenKeys.add(key.value);
         entries.push({ key: key.value, value });
         this.skipNewlines();
         if (!this.match(",")) break;
@@ -1219,14 +1233,95 @@
         if (!Number.isInteger(start) || !Number.isInteger(end)) {
           fail(line, "'slice' needs whole numbers for its start and end, for example slice(items, 0, 2).");
         }
-        if (start < 0 || end < 0) fail(line, "'slice' needs positions that are 0 or bigger. The first position is 0.");
         const items = typeof value === "string" ? letters(value) : value;
-        const from = Math.min(start, items.length);
-        const to = Math.max(from, Math.min(end, items.length));
+        const boundary = position => {
+          const counted = position < 0 ? items.length + position : position;
+          return Math.max(0, Math.min(counted, items.length));
+        };
+        const from = boundary(start);
+        const to = Math.max(from, boundary(end));
         const result = items.slice(from, to);
         return typeof value === "string" ? result.join("") : result;
       });
 
+
+      const mathFunctions = { sqrt: Math.sqrt, abs: Math.abs, floor: Math.floor, ceil: Math.ceil };
+      for (const name of Object.keys(mathFunctions)) {
+        define(name, 1, 1, ([value], line) => {
+          if (typeof value !== "number") {
+            fail(line, "'" + name + "' needs a number, but got " + typeName(value) + ". Use number(...) to turn text into a number first.");
+          }
+          if (name === "sqrt" && value < 0) {
+            fail(line, "'sqrt' can't calculate the square root of a negative number like " + value + ". Use 0 or a positive number.");
+          }
+          const result = mathFunctions[name](value);
+          return result === 0 ? 0 : result;
+        });
+      }
+
+      define("index_of", 2, 2, ([value, wanted], line) => {
+        needListOrText(value, "index_of", line);
+        if (Array.isArray(value)) {
+          for (let position = 0; position < value.length; position++) {
+            if (this.equal(value[position], wanted, line)) return position;
+          }
+          return -1;
+        }
+        if (typeof wanted !== "string") {
+          fail(line, "'index_of' can only look for text inside text, but got " + typeName(wanted) + ".");
+        }
+        const found = value.indexOf(wanted);
+        if (found === -1) return -1;
+        return Array.from(value.slice(0, found)).length;
+      });
+
+      define("insert", 3, 3, ([list, position, value], line) => {
+        if (!Array.isArray(list)) fail(line, "'insert' needs a list as its first value, but got " + typeName(list) + ". Text can't be changed this way.");
+        if (!Number.isInteger(position)) {
+          fail(line, "'insert' needs a whole number as the position, but got " + this.show(position, line) + ".");
+        }
+        const target = position < 0 ? list.length + position : position;
+        if (target < 0 || target > list.length) {
+          if (list.length === 0) fail(line, "'insert' can't use position " + position + " because this list is empty. Use position 0 or push(...).");
+          fail(line, "'insert' can't use position " + position + ". This list has " + list.length + " items, so use a position from 0 to " + list.length + ", or from -1 to -" + list.length + " counting from the end.");
+        }
+        if (list.length >= MAX_LIST) fail(line, "This list is too big.");
+        list.splice(target, 0, value);
+        return null;
+      });
+
+      const needList = (list, name, line) => {
+        if (!Array.isArray(list)) fail(line, "'" + name + "' needs a list, but got " + typeName(list) + ".");
+      };
+
+      define("shuffle", 1, 1, ([list], line) => {
+        needList(list, "shuffle", line);
+        const copy = list.slice();
+        for (let position = copy.length - 1; position > 0; position--) {
+          const other = Math.floor(this.random() * (position + 1));
+          const saved = copy[position];
+          copy[position] = copy[other];
+          copy[other] = saved;
+        }
+        return copy;
+      });
+
+      define("pick", 1, 1, ([list], line) => {
+        needList(list, "pick", line);
+        if (list.length === 0) fail(line, "'pick' can't choose an item because this list is empty. Add an item with push(...) first.");
+        return list[Math.floor(this.random() * list.length)];
+      });
+
+      define("type", 1, 1, ([value]) => {
+        if (value === null) return "nothing";
+        if (Array.isArray(value)) return "list";
+        if (value instanceof Record) return "record";
+        if (value instanceof UserFunction || value instanceof Builtin) return "function";
+        if (typeof value === "string") return "text";
+        if (typeof value === "number") return "number";
+        if (typeof value === "boolean") return "boolean";
+        return "unknown";
+      });
 
       define("ask", 0, 1, ([question = ""], line) => {
         if (!this.ask) fail(line, "'ask' needs an input method. Run this program in the playground to answer questions.");
@@ -1660,11 +1755,14 @@
         fail(line, "I can only call a function, but this is " + typeName(fn) + ".");
       }
       const name = fn instanceof UserFunction ? fn.node.name : fn.name;
-      const min = fn instanceof UserFunction ? fn.node.params.length : fn.min;
-      const max = fn instanceof UserFunction ? min : fn.max;
+      const required = fn instanceof UserFunction
+        ? (fn.node.defaults ? fn.node.defaults.filter(value => value === null).length : fn.node.params.length)
+        : fn.min;
+      const min = required;
+      const max = fn instanceof UserFunction ? fn.node.params.length : fn.max;
       if (args.length < min || args.length > max) {
         const expected = min === max ? String(min) : min + " to " + max;
-        fail(line, "'" + name + "' needs " + expected + (max === 1 ? " value" : " values") + ", but got " + args.length + ".");
+        fail(line, "'" + name + "' needs " + expected + (max === 1 && min === max ? " value" : " values") + ", but got " + args.length + ".");
       }
       if (fn instanceof Builtin) return fn.fn(args, line);
 
@@ -1672,11 +1770,14 @@
         fail(line, "Too many function calls are nested inside each other. Check that '" + name + "' eventually stops calling itself.");
       }
       const local = new Environment(fn.closure);
-      fn.node.params.forEach((param, index) => local.values.set(param, args[index]));
       this.depth++;
       const outerLoops = this.loopDepth;
       this.loopDepth = 0; // 'stop' and 'skip' never jump out of a function.
       try {
+        fn.node.params.forEach((param, index) => {
+          const value = index < args.length ? args[index] : this.evaluate(fn.node.defaults[index], local);
+          local.values.set(param, value);
+        });
         this.executeBlock(fn.node.body, local);
         return null; // A function without a return gives back nothing.
       } catch (signal) {

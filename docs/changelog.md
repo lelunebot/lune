@@ -2,6 +2,30 @@
 
 Hier steht, was sich in jeder Version von Lune geändert hat. Die neueste Version steht oben.
 
+## v0.4.0 – veröffentlicht – 2026-12-30
+
+Version 0.4 ergänzt neue Funktionen und Standardwerte für Parameter.
+
+### Sprache
+
+- Neue Rechenfunktionen: `sqrt`, `abs`, `floor` und `ceil`.
+- Neue Funktionen für Listen und Text: `index_of`, `insert`, `shuffle` und `pick`.
+- Neu: `type(wert)` gibt die Art eines Wertes zurück.
+- Neue Funktionsparameter mit Standardwert: `function greet(name = "friend")`. Standardwerte werden beim Aufruf berechnet.
+- `slice` erlaubt negative Positionen, die vom Ende zählen.
+- Datensätze: Festgelegt ist, dass Schlüssel die Reihenfolge ihres Hinzufügens behalten. Ein doppelter Schlüssel in einem Datensatz-Literal ist jetzt ein Fehler.
+- Die Namen der neun neuen eingebauten Funktionen können nicht mehr als eigene Variablen-, Parameter- oder Funktionsnamen verwendet werden.
+
+### Spielwiese
+
+- Neues Beispiel „Quiz und Würfel“.
+- Erweiterte Kurzübersicht der Befehle.
+- Versionsanzeige: „Version 0.4“.
+
+### Dokumentation
+
+- [Referenz](referenz.md), [eingebaute Funktionen](sprache/eingebaute-funktionen.md), [Funktionen](sprache/funktionen.md), [Listen](sprache/listen.md), [Datensätze](sprache/records.md) und [Grenzen](grenzen.md) aktualisiert.
+
 ## v0.3.0 – veröffentlicht – 2026-12-30
 
 Version 0.3 führt das [Lune-Sprachsystem](sprachsystem.md) ein: **Zeichen zum Rechnen, Vergleichen und für Daten, Wörter für den Ablauf und für Blöcke.** Für jedes Konzept gibt es genau eine empfohlene Schreibweise.

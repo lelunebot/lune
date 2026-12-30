@@ -324,7 +324,7 @@ error('print sum([1, "2"])', /'sum' needs a list of numbers/, 1);
 error("print min([])", /'min' can't find a value because this list is empty/, 1);
 error("print max([])", /'max' can't find a value because this list is empty/, 1);
 error("print min([1, true])", /mixes different kinds/, 1);
-error("print slice([1, 2], -1, 2)", /0 or bigger/, 1);
+output("print slice([1, 2], -1, 2)", ["[2]"]);
 error("print slice([1, 2], 0.5, 2)", /whole numbers/, 1);
 error("print slice(5, 0, 1)", /'slice' needs a list or text/, 1);
 error("print slice([1, 2], 0)", /needs 3 values, but got 2/, 1);
@@ -551,6 +551,7 @@ const expectedExamples = [
   ["Total: 9.85 EUR", "You have 0.15 EUR left"]
 ];
 const expectedNewExamples = {
+  "14. Quiz und Würfel": ["Shuffled questions:","What is the capital of France?","How many legs does a spider have?","Is the moon a planet?","What is the square root of 81?","Answer type: text","What is the square root of 81? -> not sure","Answer type: number","What is the square root of 81? -> 9","Dice: [1, 1, 1]","Average rounded down: 1"],
   "8. Countdown und Überspringen": ["5", "4", "3", "2", "1", "Go!", "0", "2", "6"],
   "9. Für jedes Element": ["APPLE has 5 letters", "PLUM has 4 letters", "L", "u", "n", "e"],
   "10. Vergleiche": ["Sam is old enough", "But still younger than 18", "Alex is on the list"],
@@ -617,6 +618,158 @@ test("guide contains runnable examples", () => {
   }
   assert.ok(checked >= 15);
 });
+
+
+// Lune v0.4.0
+function v04(parts) { return parts.join("\n"); }
+
+output("print sqrt(9), sqrt(0), sqrt(2.25), abs(-3.5), abs(4)", ["3 0 1.5 3.5 4"]);
+output("print floor(2.7), floor(-2.2), ceil(2.1), ceil(-2.7), floor(3)", ["2 -3 3 -2 3"]);
+for (const mathName of ["sqrt", "abs", "floor", "ceil"]) {
+  for (const badValue of ['"4"', "true", "nothing", "[4]", "{}"]) {
+    error("print " + mathName + "(" + badValue + ")", new RegExp("'" + mathName + "' needs a number"), 1);
+  }
+  error("print " + mathName + "()", /needs 1 value/, 1);
+}
+error("print sqrt(-1)", /'sqrt' can't calculate the square root of a negative number/, 1);
+
+output(v04([
+  'let fruits = ["apple", "pear", "apple"]',
+  'print index_of(fruits, "apple"), index_of(fruits, "pear"), index_of(fruits, "plum"), index_of([], 1)',
+  'print index_of([[1, 2], { name: "Sam" }], { name: "Sam" }), index_of([[1, 2]], [1, 2])'
+]), ["0 1 -1 -1", "1 0"]);
+output('print index_of("banana", "an"), index_of("banana", "z"), index_of("😀a😀b", "b"), index_of("abc", "")', ["1 -1 3 0"]);
+error('print index_of(5, 1)', /'index_of' needs a list or text/, 1);
+error('print index_of({ name: 1 }, "name")', /'index_of' needs a list or text/, 1);
+error('print index_of("abc", 1)', /'index_of' can only look for text inside text/, 1);
+
+output(v04([
+  'let cards = ["first", "last"]',
+  'let other = cards',
+  'print insert(cards, 1, "middle")',
+  'insert(cards, 0, "start")',
+  'insert(cards, -1, "before last")',
+  'insert(cards, -5, "very first")',
+  'insert(cards, length(cards), "end")',
+  'print other',
+  'let empty = []',
+  'insert(empty, 0, 7)',
+  'print empty'
+]), ["nothing", '["very first", "start", "first", "middle", "before last", "last", "end"]', "[7]"]);
+for (const position of ["3", "-3", "100"]) {
+  error('print "start"\ninsert([1, 2], ' + position + ', 9)', /'insert' can't use position/, 2);
+}
+error("insert([], -1, 1)", /this list is empty/, 1);
+error("insert([], 1, 1)", /this list is empty/, 1);
+error('insert([1], 0.5, 2)', /'insert' needs a whole number/, 1);
+error('insert([1], "0", 2)', /'insert' needs a whole number/, 1);
+error('insert("abc", 0, "z")', /'insert' needs a list/, 1);
+error("let items = 1..2\ninsert(items, 0)", /'insert' needs 3 values/, 2);
+
+output(v04([
+  'let cards = [1, 2, 3]',
+  'let mixed = shuffle(cards)',
+  'push(mixed, 4)',
+  'print cards, mixed, shuffle([]), shuffle([8])'
+]), ["[1, 2, 3] [2, 3, 1, 4] [] [8]"], { random: () => 0 });
+test("shuffle returns a new copy containing the same items", () => {
+  const result = run('let cards = [1, 2, 3, 4, 5]\nlet mixed = shuffle(cards)\nprint cards\nprint sort(mixed)');
+  assert.strictEqual(result.error, null);
+  assert.deepStrictEqual(result.output, ["[1, 2, 3, 4, 5]", "[1, 2, 3, 4, 5]"]);
+});
+output('print pick(["red", "green", "blue"]), pick([42])', ["red 42"], { random: () => 0 });
+output('print pick(["red", "green", "blue"])', ["blue"], { random: () => 0.99999 });
+output('print pick([4, 5, 6]) == 5', ["true"], { random: () => 0.5 });
+error("print pick([])", /'pick' can't choose an item because this list is empty/, 1);
+error('print pick("abc")', /'pick' needs a list/, 1);
+error('print shuffle("abc")', /'shuffle' needs a list/, 1);
+error("print shuffle(nothing)", /'shuffle' needs a list/, 1);
+
+output(v04([
+  "function greet()",
+  "  return 1",
+  "end",
+  'print type(3), type("hi"), type(true), type(false)',
+  "print type(nothing), type([]), type(1..3), type({}), type(greet), type(length)"
+]), ["number text boolean boolean", "nothing list list record function function"]);
+error("print type()", /'type' needs 1 value/, 1);
+error("print type(1, 2)", /'type' needs 1 value/, 1);
+
+output(v04([
+  'function greet(name = "friend")',
+  '  return "Hi " + name',
+  "end",
+  'print greet()',
+  'print greet("Sam")',
+  'print greet(nothing)'
+]), ["Hi friend", "Hi Sam", "Hi nothing"]);
+output(v04([
+  "let greeting = \"before\"",
+  "function greet(name, message = greeting, extra = message + \"!\", items = [])",
+  "  push(items, name)",
+  "  print name, message, extra, items",
+  "end",
+  'greeting = "after"',
+  'greet("Sam")',
+  'greet("Alex", "Hello")'
+]), ["Sam after after! [\"Sam\"]", "Alex Hello Hello! [\"Alex\"]"]);
+output(v04([
+  "function fail_default()",
+  "  return 1 / 0",
+  "end",
+  "function choose(",
+  "  value = fail_default()",
+  ")",
+  "  return value",
+  "end",
+  "print choose(5)"
+]), ["5"]);
+error(v04(["function greet(name)", "  print name", "end", "greet()"]), /'greet' needs 1 value, but got 0/, 4);
+error(v04(['function greet(name, greeting = "Hi")', "  print name", "end", "greet()"]), /'greet' needs 1 to 2 values, but got 0/, 4);
+error(v04(['function greet(greeting = "Hi")', "  print greeting", "end", "greet(1, 2)"]), /'greet' needs 0 to 1 values, but got 2/, 4);
+error(v04(['print "never"', 'function greet(greeting = "Hi", name)', "  print name", "end"]), /parameter 'name' needs a default value too/, 2);
+error(v04(["function greet(name =)", "  print name", "end"]), /I didn't expect|I expected/, 1);
+error(v04(["function greet(name = 'Hi', name = 'No')", "  print name", "end"]), /used twice/, 1);
+error(v04(["function greet(value = 1 / 0)", "  print value", "end", "greet()"]), /divide by zero/, 1);
+output(v04([
+  "function countdown(value = 2, saved = 0)",
+  "  if value == 0 then",
+  "    return saved",
+  "  end",
+  "  return countdown(value - 1)",
+  "end",
+  "print countdown()"
+]), ["0"]);
+
+output(v04([
+  'let person = { zebra: 1, "2": "two", alpha: 3, "1": "one" }',
+  'print person',
+  'print keys(person)',
+  'for field in person',
+  '  print field',
+  'end',
+  'person.alpha = 9',
+  'remove(person, "zebra")',
+  'person.zebra = 4',
+  'print keys(person), values(person)'
+]), ['{ zebra: 1, "2": "two", alpha: 3, "1": "one" }', '["zebra", "2", "alpha", "1"]', "zebra", "2", "alpha", "1", '["2", "alpha", "1", "zebra"] ["two", 9, "one", 4]']);
+test("duplicate record keys are found before the program runs", () => {
+  for (const source of [
+    'print "never"\nprint { name: "Sam", name: "Alex" }',
+    'print "never"\nprint {\n  name: "Sam",\n  "name": "Alex"\n}'
+  ]) {
+    const result = run(source);
+    assert.strictEqual(result.ok, false);
+    assert.deepStrictEqual(result.output, []);
+    const line = source.includes("{\n") ? 4 : 2;
+    assert.strictEqual(result.error.message, "Line " + line + ": the record has the key 'name' twice.");
+  }
+});
+output('print keys({ outer: { name: 1 }, name: 2, inner: { name: 3 } })', ['["outer", "name", "inner"]']);
+
+output("print slice([1, 2, 3, 4], -3, -1), slice([1, 2, 3, 4], -100, 100), slice([1, 2, 3], -1, -2), slice([], -2, -1)", ["[2, 3] [1, 2, 3, 4] [] []"]);
+output('print slice("a😀bc", -3, -1), slice("hello", 1, -1), slice("hello", -100, -100)', ["😀b ell "]);
+error("print slice([1, 2], 0, -1.5)", /whole numbers/, 1);
 
 for (const failure of failures) console.error("FAIL: " + failure);
 console.log(passed + " passed, " + failures.length + " failed.");
