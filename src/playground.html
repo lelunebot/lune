@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#292929">
+<title>{{NAME}} – Playground</title>
+<style>
+:root {
+  color-scheme: dark;
+  --background: #292929;
+  --surface: #363636;
+  --elevated: #404040;
+  --secondary: #222222;
+  --inset: #191919;
+  --text: #F2F1EE;
+  --text-secondary: #B3B3B3;
+  --muted: #909090;
+  --disabled: #666666;
+  --primary: #F2F1EE;
+  --primary-text: #191919;
+  --hover: #454545;
+  --selected: #505050;
+  --border: #484848;
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --error: #F87171;
+  --info: #60A5FA;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+button, select, textarea { font: inherit; }
+button, select { touch-action: manipulation; }
+button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 24px 24px 40px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+#logo { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.logo-svg { display: block; width: auto; height: 48px; max-width: 100%; flex: none; }
+h1 { font-size: 28px; line-height: 1.1; letter-spacing: -0.8px; margin: 0; font-weight: 650; }
+.subtitle { color: var(--text-secondary); margin: 8px 0 0; font-size: 14px; }
+.version { color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.toolbar { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.example { flex: 1 1 240px; max-width: 420px; }
+.toolbar label { display: block; color: var(--text-secondary); font-size: 13px; margin-bottom: 6px; }
+select, button { min-height: 44px; border-radius: 10px; border: 1px solid var(--border); }
+select { width: 100%; background: var(--inset); color: var(--text); padding: 8px 12px; font-size: 16px; }
+button { background: var(--elevated); color: var(--text); padding: 8px 14px; cursor: pointer; font-size: 14px; font-weight: 500; }
+button:hover:not(:disabled) { background: var(--hover); }
+button:active:not(:disabled) { background: var(--selected); }
+button:disabled { color: var(--disabled); cursor: default; }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); font-weight: 650; min-width: 120px; }
+button.primary:hover:not(:disabled), button.primary:active:not(:disabled) { background: var(--text-secondary); border-color: var(--text-secondary); }
+.spacer { flex: 1; }
+.file-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; min-width: 0; display: flex; flex-direction: column; }
+.panel-head { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; }
+.panel-head h2, .panel-head label { font-size: 14px; font-weight: 600; margin: 0; }
+.meta { color: var(--muted); font-size: 12px; }
+.panel-body { padding: 0 10px 10px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.editor { display: flex; background: var(--inset); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; height: 520px; }
+.editor:focus-within { border-color: var(--muted); }
+#gutter {
+  flex: 0 0 44px; background: var(--secondary); color: var(--muted);
+  overflow: hidden; user-select: none; border-right: 1px solid var(--border);
+  font: 14px/24px var(--mono); text-align: right;
+}
+#line-numbers { padding: 14px 10px 14px 4px; }
+.ln { min-height: 24px; }
+.ln.error-line { color: var(--error); font-weight: 700; }
+#code, #measure {
+  margin: 0; border: 0; padding: 14px;
+  font: 16px/24px var(--mono); letter-spacing: normal;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal;
+  tab-size: 2;
+}
+#code {
+  display: block; flex: 1; width: 100%; min-width: 0; height: 100%;
+  resize: none; background: var(--inset); color: var(--text);
+  caret-color: var(--text); outline: none;
+}
+#code::selection { background: var(--selected); }
+#measure { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none; height: auto; }
+#measure > div { min-height: 24px; }
+#gutter { font-size: 14px; }
+.symbols { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; scrollbar-width: thin; }
+.symbols button {
+  flex: 1 0 auto; min-width: 42px; min-height: 42px; padding: 6px 10px;
+  font: 15px/1 var(--mono); background: var(--elevated);
+}
+.symbols button.word { font-size: 13px; }
+.status { font-size: 12px; color: var(--muted); }
+.status.success { color: var(--success); }
+.status.error { color: var(--error); }
+.status.warning { color: var(--warning); }
+.output {
+  flex: 1; min-height: 240px; max-height: 572px; overflow: auto;
+  background: var(--inset); border: 1px solid var(--border); border-radius: 9px;
+  padding: 14px; font: 15px/24px var(--mono);
+  white-space: normal; overflow-wrap: anywhere;
+}
+#result, #error-message, #error-source {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#result:empty + #error { margin-top: 0; }
+.empty { color: var(--muted); font-family: inherit; }
+#error { margin-top: 12px; padding: 12px; border: 1px solid var(--error); border-radius: 9px; background: var(--secondary); }
+#error-message { color: var(--error); }
+#error-source { color: var(--text-secondary); margin-top: 8px; font-size: 13px; }
+#notice { min-height: 0; margin: -4px 0 12px; color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#undo { min-height: 36px; padding: 4px 12px; }
+.small-button { min-height: 34px; padding: 3px 10px; font-size: 12px; border-radius: 8px; }
+details { margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 16px; }
+summary { cursor: pointer; padding: 14px 0; font-weight: 600; font-size: 14px; }
+.reference { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-bottom: 16px; }
+.reference section { background: var(--inset); border-radius: 9px; padding: 12px 14px; min-width: 0; }
+.reference h3 { margin: 0 0 6px; font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+pre { margin: 0; overflow-x: auto; }
+.reference pre { font: 13px/22px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+@media (max-width: 800px) {
+  .wrap { padding: 16px 12px 28px; }
+  header { margin-bottom: 18px; align-items: flex-start; }
+  h1 { font-size: 26px; }
+  .logo-svg { height: 42px; }
+  .toolbar { gap: 8px; }
+  .example { flex: 1 1 100%; max-width: none; }
+  .spacer { display: none; }
+  .file-actions { width: 100%; }
+  .file-actions button { flex: 1; padding: 6px 8px; font-size: 13px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .editor { height: 360px; min-height: 260px; }
+  #run { width: 100%; margin-top: 10px; }
+  .output { min-height: 160px; max-height: 420px; }
+  .symbols button { flex: 0 0 auto; }
+  .reference { grid-template-columns: minmax(0, 1fr); }
+  #gutter { flex-basis: 36px; }
+  #line-numbers { padding-left: 2px; padding-right: 7px; }
+  #code, #measure { padding-left: 12px; padding-right: 12px; }
+}
+@media (min-width: 801px) {
+  #run { order: 10; }
+  .run-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
+  .run-row .symbols { flex: 1; min-width: 0; padding-top: 0; flex-wrap: wrap; gap: 4px; }
+  .run-row .symbols button { min-width: 34px; padding: 6px 4px; }
+  #run { margin-left: 10px; }
+}
+.run-row { display: flex; flex-wrap: wrap; align-items: center; }
+</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2232%22%20height=%2232%22%20viewBox=%220%200%201024%201024%22%20role=%22img%22%20aria-label=%22Lune%22%3E%3Ctitle%3ELune%3C/title%3E%3Crect%20width=%221024%22%20height=%221024%22%20rx=%22225%22%20fill=%22%23191919%22/%3E%3Cpath%20fill=%22%23F2F1EE%22%20d=%22M317.59%20121.52%20C249.37%20221.76%20181.45%20339.95%20153.91%20458.74%20C131.68%20554.58%20135.84%20654.81%20185.32%20741.91%20C226.73%20814.83%20294.02%20866.62%20374.72%20889.02%20C461.23%20913.04%20550.08%20900.45%20632.92%20869.27%20C725.98%20834.25%20814.12%20775.99%20893.9%20717.22%20C906.84%20707.69%20910.55%20689.95%20902.51%20676.02%20C894.47%20662.1%20877.26%20656.44%20862.53%20662.88%20C781.63%20698.26%20687.99%20728.36%20600.37%20740.18%20C544.4%20747.72%20482.6%20748.45%20429.38%20727.16%20C391.78%20712.12%20361.53%20687.21%20341.02%20652.14%20C311.58%20601.83%20307.44%20539.98%20311.89%20483.09%20C320.02%20379.26%20357.12%20260.67%20397.33%20164.82%20C406.39%20143.22%20397.62%20118.27%20377.04%20107.1%20C356.46%2095.93%20330.77%20102.16%20317.59%20121.52%20Z%22/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="logo">
+        <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="314.84 168 1370.31 464" width="137" height="46" role="img" aria-label="Lune" focusable="false">
+          <path fill="currentColor" d="M417.25 179.57 C377.68 237.71 338.28 306.26 322.31 375.16 C309.42 430.74 311.83 488.88 340.53 539.4 C364.55 581.69 403.58 611.73 450.38 624.72 C500.56 638.65 552.09 631.35 600.14 613.27 C654.11 592.96 705.24 559.17 751.51 525.08 C759.01 519.55 761.16 509.26 756.5 501.18 C751.84 493.11 741.85 489.83 733.31 493.56 C686.39 514.08 632.08 531.54 581.26 538.39 C548.8 542.77 512.95 543.19 482.08 530.84 C460.28 522.12 442.73 507.67 430.83 487.33 C413.76 458.15 411.36 422.28 413.94 389.28 C418.65 329.06 440.17 260.28 463.5 204.68 C468.75 192.16 463.67 177.69 451.73 171.21 C439.79 164.73 424.89 168.34 417.25 179.57 Z"/>
+          <path fill="currentColor" d="M848.96 549.25V254.99H899.04V549.25ZM883.9 549.25V503.78H1036.93V549.25Z M1148.42 553.49Q1122.72 553.49 1102.53 542.13Q1082.33 530.77 1071.08 510.83Q1059.84 490.88 1059.84 464.64V347.39H1107.85V462.73Q1107.85 477.01 1112.57 487.03Q1117.29 497.05 1126.51 502.38Q1135.73 507.71 1148.55 507.71Q1168.01 507.71 1178.49 496.03Q1188.97 484.35 1188.97 462.73V347.39H1236.98V464.68Q1236.98 491.18 1225.74 511.17Q1214.51 531.17 1194.54 542.33Q1174.57 553.49 1148.42 553.49Z M1411.48 549.25V432.93Q1411.48 413.17 1398.97 400.47Q1386.45 387.78 1366.87 387.78Q1353.55 387.78 1343.34 393.51Q1333.13 399.24 1327.39 409.5Q1321.65 419.76 1321.65 432.93L1302.89 422.64Q1302.89 399.43 1313.03 381.57Q1323.16 363.71 1341.05 353.45Q1358.94 343.19 1381.57 343.19Q1404.07 343.19 1421.7 354.66Q1439.33 366.13 1449.41 384.33Q1459.49 402.54 1459.49 422.41V549.25ZM1273.64 549.25V347.39H1321.65V549.25Z M1591.01 553.49Q1560.48 553.49 1536.17 539.84Q1511.86 526.19 1497.73 502.22Q1483.6 478.25 1483.6 448.32Q1483.6 418.42 1497.51 394.66Q1511.42 370.89 1535.27 357.02Q1559.11 343.15 1588.28 343.15Q1616.63 343.15 1638.42 356.18Q1660.21 369.21 1672.68 391.94Q1685.16 414.66 1685.16 443.7Q1685.16 448.8 1684.53 454.14Q1683.9 459.47 1682.6 465.92L1516.06 465.98V427.55L1658.32 427.49L1640.05 442.97Q1639.25 424.57 1633.07 412.06Q1626.88 399.56 1615.51 392.9Q1604.14 386.25 1587.57 386.25Q1570.18 386.25 1557.35 393.74Q1544.52 401.24 1537.5 414.79Q1530.47 428.35 1530.47 447.15Q1530.47 465.96 1537.92 480.1Q1545.36 494.25 1559.03 501.92Q1572.7 509.6 1590.61 509.6Q1606.11 509.6 1619.24 504.17Q1632.36 498.74 1641.6 488.24L1671.59 518.61Q1656.85 535.85 1635.81 544.67Q1614.76 553.49 1591.01 553.49Z"/>
+        </svg>
+      </h1>
+      <p class="subtitle">Schreibe Code, starte ihn und probiere etwas Neues aus.</p>
+    </div>
+    <span class="version">Version 1</span>
+  </header>
+
+  <div class="toolbar">
+    <div class="example">
+      <label for="examples">Beispiel öffnen</label>
+      <select id="examples"></select>
+    </div>
+    <div class="spacer"></div>
+    <div class="file-actions">
+      <button id="new" type="button">Neu</button>
+      <button id="reset" type="button">Zurücksetzen</button>
+      <button id="open" type="button">Datei öffnen</button>
+      <button id="save" type="button">Speichern</button>
+      <input id="file" type="file" accept="{{EXT}},.txt" hidden>
+    </div>
+  </div>
+  <div id="notice" role="status" hidden><span id="notice-text"></span><button id="undo" type="button">Rückgängig</button></div>
+
+  <main class="workspace">
+    <section class="panel" aria-label="Code-Editor">
+      <div class="panel-head">
+        <label for="code">Dein Code</label>
+        <span class="meta">{{EXT}}</span>
+      </div>
+      <div class="panel-body">
+        <div class="editor">
+          <div id="gutter" aria-hidden="true"><div id="line-numbers"></div></div>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editor-help"></textarea>
+        </div>
+        <div class="run-row">
+          <div class="symbols" id="symbols" aria-label="Zeichen einfügen"></div>
+          <button id="run" class="primary" type="button">▶ Starten</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="output-panel" aria-label="Ausgabe">
+      <div class="panel-head">
+        <h2>Ausgabe</h2>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="status" class="status" role="status">Bereit</span>
+          <button id="clear" class="small-button" type="button">Leeren</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="output" class="output" aria-live="polite" aria-atomic="false">
+          <div id="result"></div>
+          <div id="error" role="alert" hidden>
+            <div id="error-message"></div>
+            <div id="error-source"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <details>
+    <summary>Kurzübersicht der Befehle</summary>
+    <div class="reference">
+      <section><h3>Ausgeben und speichern</h3><pre># Das ist ein Kommentar
+let name = "Alex"
+let score = 5
+score = score + 1
+print "Score:", score</pre></section>
+      <section><h3>Entscheiden</h3><pre>if score &gt; 10 then
+  print "Great!"
+else if score == 10 then
+  print "Good!"
+else
+  print "Try again"
+end</pre></section>
+      <section><h3>Wiederholen</h3><pre>repeat 3 times
+  print "Hello"
+end
+
+for i from 1 to 5
+  print i
+end
+
+let n = 0
+while n &lt; 3 do
+  n = n + 1
+end</pre></section>
+      <section><h3>Funktionen</h3><pre>function double(x)
+  return x * 2
+end
+print double(4)</pre></section>
+      <section><h3>Listen</h3><pre>let fruits = ["Apple", "Banana"]
+print fruits[0]   # erstes Element
+push(fruits, "Pear")
+print length(fruits)</pre></section>
+      <section><h3>Nützliche Funktionen</h3><pre>random(1, 6)       # Zufallszahl
+round(3.7)         # runden
+text(5)            # in Text umwandeln
+number("5")        # in Zahl umwandeln
+ask("Your name?")  # Eingabe
+pop(fruits)        # letztes Element entfernen</pre></section>
+    </div>
+  </details>
+  <footer id="editor-help">Dein Code wird automatisch in diesem Browser gespeichert. Jeder Block endet mit <code>end</code>.</footer>
+</div>
+<div id="measure" aria-hidden="true"></div>
+
+<!-- INTERPRETER -->
+<!-- EXAMPLES -->
+<script>
+(function () {
+  "use strict";
+  const lang = window.ProgrammingLanguage;
+  const name = lang.LANGUAGE.name;
+  const examples = window.LanguageExamples.map(function (example) {
+    return { name: example.name, code: example.code.split("__LANGUAGE_NAME__").join(name) };
+  });
+  const $ = function (id) { return document.getElementById(id); };
+  const code = $("code"), select = $("examples"), gutter = $("gutter");
+  const storageKey = "programming-language-playground-v1";
+  let selected = 0;
+  let errorLine = null;
+  let previous = null;
+  let frame = null;
+  let lastGutterKey = "";
+
+  function addOption(label, value) {
+    const option = document.createElement("option");
+    option.textContent = label;
+    option.value = String(value);
+    select.appendChild(option);
+  }
+  examples.forEach(function (example, index) { addOption(example.name, index); });
+  addOption("Eigenes Programm", "custom");
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ code: code.value, selected: selected }));
+    } catch (e) {
+      // The playground still works if the browser blocks local storage.
+    }
+  }
+
+  function syncScroll() {
+    gutter.scrollTop = code.scrollTop;
+  }
+
+  // Measure wrapped lines so that line numbers stay aligned on small screens.
+  function updateLines() {
+    const lines = code.value.split("\n");
+    const width = code.clientWidth;
+    const key = JSON.stringify([code.value, width, errorLine]);
+    if (key !== lastGutterKey) {
+      lastGutterKey = key;
+      const measure = $("measure");
+      measure.style.width = width + "px";
+      const measureFragment = document.createDocumentFragment();
+      lines.forEach(function (line) {
+        const div = document.createElement("div");
+        div.textContent = line || "\u200b";
+        measureFragment.appendChild(div);
+      });
+      measure.replaceChildren(measureFragment);
+      const fragment = document.createDocumentFragment();
+      Array.from(measure.children).forEach(function (measured, index) {
+        const div = document.createElement("div");
+        div.className = "ln" + (errorLine === index + 1 ? " error-line" : "");
+        div.style.height = measured.getBoundingClientRect().height + "px";
+        div.textContent = String(index + 1);
+        fragment.appendChild(div);
+      });
+      $("line-numbers").replaceChildren(fragment);
+      measure.replaceChildren();
+    }
+    syncScroll();
+  }
+
+  function scheduleLines() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(function () { frame = null; updateLines(); });
+  }
+
+  function selectExample(index) {
+    select.value = String(index);
+    selected = index;
+  }
+
+  function showNotice(message) {
+    $("notice-text").textContent = message;
+    $("notice").hidden = false;
+    $("undo").hidden = previous === null;
+  }
+
+  function hideNotice() {
+    $("notice").hidden = true;
+  }
+
+  function replaceCode(value, index, message) {
+    previous = { code: code.value, selected: selected };
+    code.value = value;
+    selectExample(index);
+    code.scrollTop = 0;
+    errorLine = null;
+    clearOutput();
+    if (previous.code === value) {
+      previous = null;
+      hideNotice();
+    } else {
+      showNotice(message);
+    }
+    updateLines();
+    save();
+  }
+
+  function setStatus(text, kind) {
+    $("status").textContent = text;
+    $("status").className = "status" + (kind ? " " + kind : "");
+  }
+
+  function clearOutput() {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Tippe auf „Starten“, um dein Programm auszuführen.";
+    $("result").replaceChildren(empty);
+    $("error").hidden = true;
+    setStatus("Bereit");
+  }
+
+  function runProgram() {
+    const source = code.value;
+    errorLine = null;
+    let result;
+    try {
+      result = lang.run(source, {
+        maxSteps: 200000,
+        timeLimit: 2000,
+        ask: function (question) { return window.prompt(question); }
+      });
+    } catch (e) {
+      result = { ok: false, output: [], error: { line: 1, message: "Line 1: Something unexpected happened: " + e.message } };
+    }
+    const output = result.output;
+    if (output.length) {
+      $("result").textContent = output.join("\n");
+    } else if (!result.error) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = source.trim() ? "Das Programm ist fertig, hat aber nichts ausgegeben." : "Schreibe zuerst etwas Code, zum Beispiel print \"Hello\".";
+      $("result").replaceChildren(empty);
+    } else {
+      $("result").replaceChildren();
+    }
+    if (result.error) {
+      errorLine = result.error.line;
+      $("error-message").textContent = result.error.message;
+      const line = source.split("\n")[errorLine - 1];
+      $("error-source").textContent = line === undefined ? "" : errorLine + " │ " + line;
+      $("error").hidden = false;
+      const stopped = result.error.message.includes("I stopped the program");
+      setStatus(stopped ? "Angehalten" : "Fehler", stopped ? "warning" : "error");
+    } else {
+      $("error").hidden = true;
+      setStatus("Fertig", "success");
+    }
+    updateLines();
+    save();
+    if (window.matchMedia("(max-width: 800px)").matches) {
+      code.blur();
+      $("output-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  select.addEventListener("change", function () {
+    if (select.value === "custom") {
+      replaceCode("", "custom", "Ein leeres Programm wurde geöffnet.");
+    } else {
+      const index = Number(select.value);
+      replaceCode(examples[index].code, index, "Das Beispiel wurde geladen.");
+    }
+  });
+
+  $("undo").addEventListener("click", function () {
+    if (!previous) return;
+    code.value = previous.code;
+    selectExample(previous.selected);
+    previous = null;
+    hideNotice();
+    errorLine = null;
+    clearOutput();
+    updateLines();
+    save();
+  });
+
+  $("new").addEventListener("click", function () {
+    replaceCode("", "custom", "Ein leeres Programm wurde geöffnet.");
+  });
+  $("reset").addEventListener("click", function () {
+    const original = selected === "custom" ? "" : examples[selected].code;
+    replaceCode(original, selected, "Der Code wurde zurückgesetzt.");
+  });
+  $("run").addEventListener("click", runProgram);
+  $("clear").addEventListener("click", function () {
+    clearOutput();
+    errorLine = null;
+    updateLines();
+  });
+
+  code.addEventListener("input", function () {
+    // Keep undo available only until the user starts editing the newly loaded code.
+    if (previous) { previous = null; hideNotice(); }
+    errorLine = null;
+    save();
+    scheduleLines();
+  });
+  code.addEventListener("scroll", syncScroll);
+
+  document.addEventListener("keydown", function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      runProgram();
+    }
+  });
+
+  function insert(text) {
+    const start = code.selectionStart;
+    const end = code.selectionEnd;
+    const selectedText = code.value.slice(start, end);
+    code.focus({ preventScroll: true });
+    let value = text;
+    let cursorOffset = text.length;
+    if (text === '""' || text === "()" || text === "[]") {
+      value = text[0] + selectedText + text[1];
+      cursorOffset = 1 + selectedText.length;
+    }
+    // execCommand keeps the browser's native undo history when available.
+    let inserted = false;
+    try { inserted = document.execCommand("insertText", false, value); } catch (e) { inserted = false; }
+    if (!inserted) {
+      code.setRangeText(value, start, end, "end");
+      code.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    code.setSelectionRange(start + cursorOffset, start + cursorOffset);
+  }
+
+  const symbols = ['"', "=", "(", ")", "[", "]", "+", "-", "*", "/", "%", "<", ">", "#", "  ", "end"];
+  symbols.forEach(function (symbol) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = symbol === "  " ? "Einrücken" : symbol;
+    button.setAttribute("aria-label", symbol === "  " ? "Einrücken" : "Einfügen: " + symbol);
+    if (symbol === "end" || symbol === "  ") button.className = "word";
+    // Prevent the button from taking focus away from the editor.
+    button.addEventListener("mousedown", function (event) { event.preventDefault(); });
+    button.addEventListener("click", function () {
+      insert(symbol === '"' ? '""' : symbol);
+    });
+    $("symbols").appendChild(button);
+  });
+
+  $("save").addEventListener("click", function () {
+    const blob = new Blob([code.value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "program" + lang.LANGUAGE.extension;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  $("open").addEventListener("click", function () { $("file").click(); });
+  $("file").addEventListener("change", async function () {
+    const file = $("file").files[0];
+    if (!file) return;
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Die Datei ist zu groß.");
+      const text = await file.text();
+      replaceCode(text, "custom", "Die Datei „" + file.name + "“ wurde geöffnet.");
+    } catch (e) {
+      previous = null;
+      showNotice("Die Datei konnte nicht geöffnet werden. " + e.message);
+    }
+    $("file").value = "";
+  });
+
+  code.value = examples[0].code;
+  selectExample(0);
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && typeof saved.code === "string") {
+      code.value = saved.code;
+      if (saved.selected === "custom" || (Number.isInteger(saved.selected) && examples[saved.selected])) {
+        selectExample(saved.selected);
+      }
+    }
+  } catch (e) {
+    // Start with the first example.
+  }
+  clearOutput();
+  updateLines();
+  if (window.ResizeObserver) {
+    let lastWidth = code.clientWidth;
+    new ResizeObserver(function () {
+      if (code.clientWidth !== lastWidth) {
+        lastWidth = code.clientWidth;
+        scheduleLines();
+      }
+    }).observe(code);
+  }
+  window.addEventListener("resize", scheduleLines);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#292929">
+<title>Lune – Playground</title>
+<style>
+:root {
+  color-scheme: dark;
+  --background: #292929;
+  --surface: #363636;
+  --elevated: #404040;
+  --secondary: #222222;
+  --inset: #191919;
+  --text: #F2F1EE;
+  --text-secondary: #B3B3B3;
+  --muted: #909090;
+  --disabled: #666666;
+  --primary: #F2F1EE;
+  --primary-text: #191919;
+  --hover: #454545;
+  --selected: #505050;
+  --border: #484848;
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --error: #F87171;
+  --info: #60A5FA;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+button, select, textarea { font: inherit; }
+button, select { touch-action: manipulation; }
+button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 24px 24px 40px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+#logo { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.logo-svg { display: block; width: auto; height: 48px; max-width: 100%; flex: none; }
+h1 { font-size: 28px; line-height: 1.1; letter-spacing: -0.8px; margin: 0; font-weight: 650; }
+.subtitle { color: var(--text-secondary); margin: 8px 0 0; font-size: 14px; }
+.version { color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.toolbar { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.example { flex: 1 1 240px; max-width: 420px; }
+.toolbar label { display: block; color: var(--text-secondary); font-size: 13px; margin-bottom: 6px; }
+select, button { min-height: 44px; border-radius: 10px; border: 1px solid var(--border); }
+select { width: 100%; background: var(--inset); color: var(--text); padding: 8px 12px; font-size: 16px; }
+button { background: var(--elevated); color: var(--text); padding: 8px 14px; cursor: pointer; font-size: 14px; font-weight: 500; }
+button:hover:not(:disabled) { background: var(--hover); }
+button:active:not(:disabled) { background: var(--selected); }
+button:disabled { color: var(--disabled); cursor: default; }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); font-weight: 650; min-width: 120px; }
+button.primary:hover:not(:disabled), button.primary:active:not(:disabled) { background: var(--text-secondary); border-color: var(--text-secondary); }
+.spacer { flex: 1; }
+.file-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; min-width: 0; display: flex; flex-direction: column; }
+.panel-head { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; }
+.panel-head h2, .panel-head label { font-size: 14px; font-weight: 600; margin: 0; }
+.meta { color: var(--muted); font-size: 12px; }
+.panel-body { padding: 0 10px 10px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.editor { display: flex; background: var(--inset); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; height: 520px; }
+.editor:focus-within { border-color: var(--muted); }
+#gutter {
+  flex: 0 0 44px; background: var(--secondary); color: var(--muted);
+  overflow: hidden; user-select: none; border-right: 1px solid var(--border);
+  font: 14px/24px var(--mono); text-align: right;
+}
+#line-numbers { padding: 14px 10px 14px 4px; }
+.ln { min-height: 24px; }
+.ln.error-line { color: var(--error); font-weight: 700; }
+#code, #measure {
+  margin: 0; border: 0; padding: 14px;
+  font: 16px/24px var(--mono); letter-spacing: normal;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal;
+  tab-size: 2;
+}
+#code {
+  display: block; flex: 1; width: 100%; min-width: 0; height: 100%;
+  resize: none; background: var(--inset); color: var(--text);
+  caret-color: var(--text); outline: none;
+}
+#code::selection { background: var(--selected); }
+#measure { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none; height: auto; }
+#measure > div { min-height: 24px; }
+#gutter { font-size: 14px; }
+.symbols { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; scrollbar-width: thin; }
+.symbols button {
+  flex: 1 0 auto; min-width: 42px; min-height: 42px; padding: 6px 10px;
+  font: 15px/1 var(--mono); background: var(--elevated);
+}
+.symbols button.word { font-size: 13px; }
+.status { font-size: 12px; color: var(--muted); }
+.status.success { color: var(--success); }
+.status.error { color: var(--error); }
+.status.warning { color: var(--warning); }
+.output {
+  flex: 1; min-height: 240px; max-height: 572px; overflow: auto;
+  background: var(--inset); border: 1px solid var(--border); border-radius: 9px;
+  padding: 14px; font: 15px/24px var(--mono);
+  white-space: normal; overflow-wrap: anywhere;
+}
+#result, #error-message, #error-source {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#result:empty + #error { margin-top: 0; }
+.empty { color: var(--muted); font-family: inherit; }
+#error { margin-top: 12px; padding: 12px; border: 1px solid var(--error); border-radius: 9px; background: var(--secondary); }
+#error-message { color: var(--error); }
+#error-source { color: var(--text-secondary); margin-top: 8px; font-size: 13px; }
+#notice { min-height: 0; margin: -4px 0 12px; color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#undo { min-height: 36px; padding: 4px 12px; }
+.small-button { min-height: 34px; padding: 3px 10px; font-size: 12px; border-radius: 8px; }
+details { margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 16px; }
+summary { cursor: pointer; padding: 14px 0; font-weight: 600; font-size: 14px; }
+.reference { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-bottom: 16px; }
+.reference section { background: var(--inset); border-radius: 9px; padding: 12px 14px; min-width: 0; }
+.reference h3 { margin: 0 0 6px; font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+pre { margin: 0; overflow-x: auto; }
+.reference pre { font: 13px/22px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+@media (max-width: 800px) {
+  .wrap { padding: 16px 12px 28px; }
+  header { margin-bottom: 18px; align-items: flex-start; }
+  h1 { font-size: 26px; }
+  .logo-svg { height: 42px; }
+  .toolbar { gap: 8px; }
+  .example { flex: 1 1 100%; max-width: none; }
+  .spacer { display: none; }
+  .file-actions { width: 100%; }
+  .file-actions button { flex: 1; padding: 6px 8px; font-size: 13px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .editor { height: 360px; min-height: 260px; }
+  #run { width: 100%; margin-top: 10px; }
+  .output { min-height: 160px; max-height: 420px; }
+  .symbols button { flex: 0 0 auto; }
+  .reference { grid-template-columns: minmax(0, 1fr); }
+  #gutter { flex-basis: 36px; }
+  #line-numbers { padding-left: 2px; padding-right: 7px; }
+  #code, #measure { padding-left: 12px; padding-right: 12px; }
+}
+@media (min-width: 801px) {
+  #run { order: 10; }
+  .run-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
+  .run-row .symbols { flex: 1; min-width: 0; padding-top: 0; flex-wrap: wrap; gap: 4px; }
+  .run-row .symbols button { min-width: 34px; padding: 6px 4px; }
+  #run { margin-left: 10px; }
+}
+.run-row { display: flex; flex-wrap: wrap; align-items: center; }
+</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2232%22%20height=%2232%22%20viewBox=%220%200%201024%201024%22%20role=%22img%22%20aria-label=%22Lune%22%3E%3Ctitle%3ELune%3C/title%3E%3Crect%20width=%221024%22%20height=%221024%22%20rx=%22225%22%20fill=%22%23191919%22/%3E%3Cpath%20fill=%22%23F2F1EE%22%20d=%22M317.59%20121.52%20C249.37%20221.76%20181.45%20339.95%20153.91%20458.74%20C131.68%20554.58%20135.84%20654.81%20185.32%20741.91%20C226.73%20814.83%20294.02%20866.62%20374.72%20889.02%20C461.23%20913.04%20550.08%20900.45%20632.92%20869.27%20C725.98%20834.25%20814.12%20775.99%20893.9%20717.22%20C906.84%20707.69%20910.55%20689.95%20902.51%20676.02%20C894.47%20662.1%20877.26%20656.44%20862.53%20662.88%20C781.63%20698.26%20687.99%20728.36%20600.37%20740.18%20C544.4%20747.72%20482.6%20748.45%20429.38%20727.16%20C391.78%20712.12%20361.53%20687.21%20341.02%20652.14%20C311.58%20601.83%20307.44%20539.98%20311.89%20483.09%20C320.02%20379.26%20357.12%20260.67%20397.33%20164.82%20C406.39%20143.22%20397.62%20118.27%20377.04%20107.1%20C356.46%2095.93%20330.77%20102.16%20317.59%20121.52%20Z%22/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="logo">
+        <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="314.84 168 1370.31 464" width="137" height="46" role="img" aria-label="Lune" focusable="false">
+          <path fill="currentColor" d="M417.25 179.57 C377.68 237.71 338.28 306.26 322.31 375.16 C309.42 430.74 311.83 488.88 340.53 539.4 C364.55 581.69 403.58 611.73 450.38 624.72 C500.56 638.65 552.09 631.35 600.14 613.27 C654.11 592.96 705.24 559.17 751.51 525.08 C759.01 519.55 761.16 509.26 756.5 501.18 C751.84 493.11 741.85 489.83 733.31 493.56 C686.39 514.08 632.08 531.54 581.26 538.39 C548.8 542.77 512.95 543.19 482.08 530.84 C460.28 522.12 442.73 507.67 430.83 487.33 C413.76 458.15 411.36 422.28 413.94 389.28 C418.65 329.06 440.17 260.28 463.5 204.68 C468.75 192.16 463.67 177.69 451.73 171.21 C439.79 164.73 424.89 168.34 417.25 179.57 Z"/>
+          <path fill="currentColor" d="M848.96 549.25V254.99H899.04V549.25ZM883.9 549.25V503.78H1036.93V549.25Z M1148.42 553.49Q1122.72 553.49 1102.53 542.13Q1082.33 530.77 1071.08 510.83Q1059.84 490.88 1059.84 464.64V347.39H1107.85V462.73Q1107.85 477.01 1112.57 487.03Q1117.29 497.05 1126.51 502.38Q1135.73 507.71 1148.55 507.71Q1168.01 507.71 1178.49 496.03Q1188.97 484.35 1188.97 462.73V347.39H1236.98V464.68Q1236.98 491.18 1225.74 511.17Q1214.51 531.17 1194.54 542.33Q1174.57 553.49 1148.42 553.49Z M1411.48 549.25V432.93Q1411.48 413.17 1398.97 400.47Q1386.45 387.78 1366.87 387.78Q1353.55 387.78 1343.34 393.51Q1333.13 399.24 1327.39 409.5Q1321.65 419.76 1321.65 432.93L1302.89 422.64Q1302.89 399.43 1313.03 381.57Q1323.16 363.71 1341.05 353.45Q1358.94 343.19 1381.57 343.19Q1404.07 343.19 1421.7 354.66Q1439.33 366.13 1449.41 384.33Q1459.49 402.54 1459.49 422.41V549.25ZM1273.64 549.25V347.39H1321.65V549.25Z M1591.01 553.49Q1560.48 553.49 1536.17 539.84Q1511.86 526.19 1497.73 502.22Q1483.6 478.25 1483.6 448.32Q1483.6 418.42 1497.51 394.66Q1511.42 370.89 1535.27 357.02Q1559.11 343.15 1588.28 343.15Q1616.63 343.15 1638.42 356.18Q1660.21 369.21 1672.68 391.94Q1685.16 414.66 1685.16 443.7Q1685.16 448.8 1684.53 454.14Q1683.9 459.47 1682.6 465.92L1516.06 465.98V427.55L1658.32 427.49L1640.05 442.97Q1639.25 424.57 1633.07 412.06Q1626.88 399.56 1615.51 392.9Q1604.14 386.25 1587.57 386.25Q1570.18 386.25 1557.35 393.74Q1544.52 401.24 1537.5 414.79Q1530.47 428.35 1530.47 447.15Q1530.47 465.96 1537.92 480.1Q1545.36 494.25 1559.03 501.92Q1572.7 509.6 1590.61 509.6Q1606.11 509.6 1619.24 504.17Q1632.36 498.74 1641.6 488.24L1671.59 518.61Q1656.85 535.85 1635.81 544.67Q1614.76 553.49 1591.01 553.49Z"/>
+        </svg>
+      </h1>
+      <p class="subtitle">Schreibe Code, starte ihn und probiere etwas Neues aus.</p>
+    </div>
+    <span class="version">Version 1</span>
+  </header>
+
+  <div class="toolbar">
+    <div class="example">
+      <label for="examples">Beispiel öffnen</label>
+      <select id="examples"></select>
+    </div>
+    <div class="spacer"></div>
+    <div class="file-actions">
+      <button id="new" type="button">Neu</button>
+      <button id="reset" type="button">Zurücksetzen</button>
+      <button id="open" type="button">Datei öffnen</button>
+      <button id="save" type="button">Speichern</button>
+      <input id="file" type="file" accept=".lune,.txt" hidden>
+    </div>
+  </div>
+  <div id="notice" role="status" hidden><span id="notice-text"></span><button id="undo" type="button">Rückgängig</button></div>
+
+  <main class="workspace">
+    <section class="panel" aria-label="Code-Editor">
+      <div class="panel-head">
+        <label for="code">Dein Code</label>
+        <span class="meta">.lune</span>
+      </div>
+      <div class="panel-body">
+        <div class="editor">
+          <div id="gutter" aria-hidden="true"><div id="line-numbers"></div></div>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editor-help"></textarea>
+        </div>
+        <div class="run-row">
+          <div class="symbols" id="symbols" aria-label="Zeichen einfügen"></div>
+          <button id="run" class="primary" type="button">▶ Starten</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="output-panel" aria-label="Ausgabe">
+      <div class="panel-head">
+        <h2>Ausgabe</h2>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="status" class="status" role="status">Bereit</span>
+          <button id="clear" class="small-button" type="button">Leeren</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="output" class="output" aria-live="polite" aria-atomic="false">
+          <div id="result"></div>
+          <div id="error" role="alert" hidden>
+            <div id="error-message"></div>
+            <div id="error-source"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <details>
+    <summary>Kurzübersicht der Befehle</summary>
+    <div class="reference">
+      <section><h3>Ausgeben und speichern</h3><pre># Das ist ein Kommentar
+let name = "Alex"
+let score = 5
+score = score + 1
+print "Score:", score</pre></section>
+      <section><h3>Entscheiden</h3><pre>if score &gt; 10 then
+  print "Great!"
+else if score == 10 then
+  print "Good!"
+else
+  print "Try again"
+end</pre></section>
+      <section><h3>Wiederholen</h3><pre>repeat 3 times
+  print "Hello"
+end
+
+for i from 1 to 5
+  print i
+end
+
+let n = 0
+while n &lt; 3 do
+  n = n + 1
+end</pre></section>
+      <section><h3>Funktionen</h3><pre>function double(x)
+  return x * 2
+end
+print double(4)</pre></section>
+      <section><h3>Listen</h3><pre>let fruits = ["Apple", "Banana"]
+print fruits[0]   # erstes Element
+push(fruits, "Pear")
+print length(fruits)</pre></section>
+      <section><h3>Nützliche Funktionen</h3><pre>random(1, 6)       # Zufallszahl
+round(3.7)         # runden
+text(5)            # in Text umwandeln
+number("5")        # in Zahl umwandeln
+ask("Your name?")  # Eingabe
+pop(fruits)        # letztes Element entfernen</pre></section>
+    </div>
+  </details>
+  <footer id="editor-help">Dein Code wird automatisch in diesem Browser gespeichert. Jeder Block endet mit <code>end</code>.</footer>
+</div>
+<div id="measure" aria-hidden="true"></div>
+
+<script>
+/* Language implementation. Three stages:
+ *
+ *   source text --[lexer]--> tokens --[parser]--> AST --[interpreter]--> output
+ *
+ * No dependencies. Works in the browser and in Node.js.
+ */
+(function (root) {
+  "use strict";
+
+  // Change the language name and file extension here, then run: node build.js
+  const LANGUAGE = { name: "Lune", extension: ".lune" };
+
+  // Reserved words have a special meaning and cannot be used as variable names.
+  const KEYWORDS = new Set([
+    "print", "let", "if", "then", "else", "end", "while", "do",
+    "repeat", "times", "for", "from", "to", "function", "return",
+    "true", "false", "nothing", "and", "or", "not"
+  ]);
+
+  class LanguageError extends Error {
+    constructor(message, line) {
+      super("Line " + line + ": " + message);
+      this.name = "LanguageError";
+      this.line = line;
+      this.detail = message;
+    }
+  }
+
+  function fail(line, message) {
+    throw new LanguageError(message, line);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 1. LEXER: split the source text into small pieces called tokens.
+  //    Example: let x = 5   ->   let | x | = | 5
+  // ---------------------------------------------------------------------------
+
+  const isDigit = c => c !== undefined && c >= "0" && c <= "9";
+  const isNameStart = c => c !== undefined && /[\p{L}_]/u.test(c);
+  const isNamePart = c => c !== undefined && /[\p{L}\p{N}_]/u.test(c);
+
+  function describe(token) {
+    if (token.type === "EOF") return "the end of the program";
+    if (token.type === "NEWLINE") return "the end of the line";
+    if (token.type === "STRING") return "the text " + JSON.stringify(token.value);
+    return "'" + token.text + "'";
+  }
+
+  function lex(source) {
+    const tokens = [];
+    const chars = Array.from(source); // Keep emoji and other Unicode characters whole.
+    let i = 0;
+    let line = 1;
+    let column = 1;
+    let open = 0; // Inside ( ) or [ ], line breaks do not end a statement.
+
+    const peek = (offset = 0) => chars[i + offset];
+    function advance() {
+      const c = chars[i++];
+      if (c === "\n") { line++; column = 1; } else { column++; }
+      return c;
+    }
+
+    while (i < chars.length) {
+      const c = peek();
+      const startLine = line;
+      const startColumn = column;
+      const emit = (type, text, value) => tokens.push({ type, text, value, line: startLine, column: startColumn });
+
+      if (c === " " || c === "\t" || c === "\r" || c === "\u00a0" || c === "\ufeff") {
+        advance();
+        continue;
+      }
+      if (c === "#") {
+        while (i < chars.length && peek() !== "\n") advance();
+        continue;
+      }
+      if (c === "\n" || c === ";") {
+        advance();
+        if (c === ";" && open > 0) fail(startLine, "I didn't expect ';' inside brackets. Use a comma to separate values.");
+        if (open === 0) {
+          const last = tokens[tokens.length - 1];
+          if (last && last.type !== "NEWLINE") emit("NEWLINE", "\n", null);
+        }
+        continue;
+      }
+
+      // Numbers such as 42, 3.14 or .5
+      if (isDigit(c) || (c === "." && isDigit(peek(1)))) {
+        let text = "";
+        while (isDigit(peek())) text += advance();
+        if (peek() === ".") {
+          text += advance();
+          if (!isDigit(peek())) fail(startLine, "I expected some digits after the decimal point.");
+          while (isDigit(peek())) text += advance();
+        }
+        if (isNameStart(peek())) fail(startLine, "A variable name cannot start with a number. Try a name like 'score1'.");
+        const value = Number(text);
+        if (!Number.isFinite(value)) fail(startLine, "This number is too big.");
+        emit("NUMBER", text, value);
+        continue;
+      }
+
+      // Names and keywords. Uppercase and lowercase letters are different.
+      if (isNameStart(c)) {
+        let text = "";
+        while (isNamePart(peek())) text += advance();
+        emit(KEYWORDS.has(text) ? "KEYWORD" : "NAME", text, text);
+        continue;
+      }
+
+      // Text between quotes. Accept curly double quotes, which phone keyboards may insert.
+      const quoteEnds = new Map([
+        ['"', ['"']], ["'", ["'"]], ["“", ["”"]], ["„", ["“", "”"]]
+      ]);
+      if (quoteEnds.has(c)) {
+        advance();
+        const ends = quoteEnds.get(c);
+        let value = "";
+        let closed = false;
+        while (i < chars.length) {
+          const ch = peek();
+          if (ch === "\n") break;
+          advance();
+          if (ends.includes(ch)) { closed = true; break; }
+          if (ch === "\\") {
+            if (i >= chars.length || peek() === "\n") break;
+            const escaped = advance();
+            const escapes = new Map([
+              ["n", "\n"], ["t", "\t"], ["\\", "\\"], ['"', '"'], ["'", "'"]
+            ]);
+            if (!escapes.has(escaped)) {
+              fail(startLine, "I don't understand the escape sequence '\\" + escaped + "' inside text. Use \\n for a new line.");
+            }
+            value += escapes.get(escaped);
+          } else {
+            value += ch;
+          }
+        }
+        if (!closed) fail(startLine, "This text is missing its closing quote. Text must start and end on the same line.");
+        emit("STRING", JSON.stringify(value), value);
+        continue;
+      }
+
+      // Two-character operators must be checked before one-character operators.
+      const pair = c + (peek(1) || "");
+      const pairHints = new Map([
+        ["**", "Multiplication uses '*'. For example: 3 * 3."],
+        ["&&", "Use the word 'and' instead of '&&'."],
+        ["||", "Use the word 'or' instead of '||'."],
+        ["+=", "Change a variable by writing, for example, x = x + 1."],
+        ["-=", "Change a variable by writing, for example, x = x - 1."],
+        ["++", "Change a variable by writing, for example, x = x + 1."],
+        ["--", "Use a single minus for subtraction, for example x = x - 1."]
+      ]);
+      if (pairHints.has(pair)) fail(startLine, pairHints.get(pair));
+      if (["==", "!=", "<=", ">="].includes(pair)) {
+        advance(); advance();
+        emit("SYMBOL", pair, null);
+        continue;
+      }
+
+      if ("+-*/%<>=()[],".includes(c)) {
+        advance();
+        if (c === "(" || c === "[") open++;
+        if ((c === ")" || c === "]") && open > 0) open--;
+        emit("SYMBOL", c, null);
+        continue;
+      }
+
+      const hints = new Map([
+        ["{", "Blocks don't use curly brackets. Finish a block with the word 'end'."],
+        ["}", "Blocks don't use curly brackets. Finish a block with the word 'end'."],
+        ["!", "Use the word 'not' to invert a condition, or '!=' to compare two values."],
+        ["×", "Use '*' for multiplication."],
+        ["÷", "Use '/' for division."],
+        ["–", "Use a normal '-' for subtraction."],
+        ["—", "Use a normal '-' for subtraction."],
+        ["−", "Use a normal '-' for subtraction."]
+      ]);
+      fail(startLine, hints.get(c) || ("I don't understand the character '" + c + "'."));
+    }
+
+    tokens.push({ type: "EOF", text: "", value: null, line, column });
+    return tokens;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. PARSER: turn tokens into a tree (AST = Abstract Syntax Tree).
+  //    Example: 2 + 3 * 4 becomes an addition whose right side is 3 * 4.
+  //    Each level handles one precedence level, from loosest to tightest.
+  // ---------------------------------------------------------------------------
+
+  class Parser {
+    constructor(tokens) {
+      this.tokens = tokens;
+      this.current = 0;
+      this.functionDepth = 0;
+      this.depth = 0;
+    }
+
+    peek() {
+      return this.tokens[this.current];
+    }
+
+    at(text) {
+      const t = this.peek();
+      return (t.type === "KEYWORD" || t.type === "SYMBOL") && t.text === text;
+    }
+
+    advance() {
+      const t = this.peek();
+      if (t.type !== "EOF") this.current++;
+      return t;
+    }
+
+    match(text) {
+      if (!this.at(text)) return false;
+      this.advance();
+      return true;
+    }
+
+    expect(text, hint) {
+      if (this.at(text)) return this.advance();
+      const t = this.peek();
+      fail(t.line, "I expected '" + text + "' but found " + describe(t) + "." + (hint ? " " + hint : ""));
+    }
+
+    skipNewlines() {
+      while (this.peek().type === "NEWLINE") this.advance();
+    }
+
+    nested(fn) {
+      this.depth++;
+      try {
+        if (this.depth > 100) fail(this.peek().line, "Too many parts of this program are nested inside each other. Try splitting it into smaller parts.");
+        return fn();
+      } finally {
+        this.depth--;
+      }
+    }
+
+    parseProgram() {
+      const body = this.block([]);
+      if (this.peek().type !== "EOF") {
+        const t = this.peek();
+        if (this.at("end")) fail(t.line, "This 'end' doesn't belong to any block. Check whether you wrote one 'end' too many.");
+        if (this.at("else")) fail(t.line, "This 'else' needs an 'if' before it.");
+        fail(t.line, "I didn't expect " + describe(t) + " here.");
+      }
+      return { type: "Program", body };
+    }
+
+    block(stopWords, opener) {
+      const statements = [];
+      while (true) {
+        this.skipNewlines();
+        const t = this.peek();
+        if (t.type === "EOF") {
+          if (opener) fail(opener.line, "This '" + opener.text + "' block is missing its closing 'end'.");
+          break;
+        }
+        if (stopWords.some(word => this.at(word))) break;
+        if (this.at("end") || this.at("else")) break;
+        statements.push(this.statement());
+      }
+      return statements;
+    }
+
+    atEndOfInstruction() {
+      const t = this.peek();
+      return t.type === "NEWLINE" || t.type === "EOF" || this.at("end") || this.at("else");
+    }
+
+    finishStatement() {
+      if (this.atEndOfInstruction()) {
+        if (this.peek().type === "NEWLINE") this.advance();
+        return;
+      }
+      const t = this.peek();
+      if (this.at("=")) fail(t.line, "I can't assign a value here. Put a variable name or a list position on the left, like x = 5.");
+      fail(t.line, "I didn't expect " + describe(t) + " here. Put each instruction on its own line, or check for a missing operator.");
+    }
+
+    readName() {
+      const t = this.peek();
+      if (t.type === "NAME") return this.advance();
+      if (t.type === "KEYWORD") fail(t.line, "'" + t.text + "' is a special word in " + LANGUAGE.name + ". Please choose another name.");
+      fail(t.line, "I expected a name but found " + describe(t) + ".");
+    }
+
+    statement() {
+      return this.nested(() => this.readStatement());
+    }
+
+    readStatement() {
+      const t = this.peek();
+      const line = t.line;
+
+      if (this.match("let")) {
+        const name = this.readName();
+        this.expect("=", "Create a variable like this: let score = 0");
+        this.skipNewlines();
+        const value = this.expression();
+        this.finishStatement();
+        return { type: "Let", name: name.text, value, line };
+      }
+
+      if (this.match("print")) {
+        const values = [];
+        if (!this.atEndOfInstruction()) {
+          do {
+            values.push(this.expression());
+            if (!this.match(",")) break;
+            this.skipNewlines();
+            if (this.atEndOfInstruction()) fail(this.peek().line, "I expected another value after the comma.");
+          } while (true);
+        }
+        this.finishStatement();
+        return { type: "Print", values, line };
+      }
+
+      if (this.match("if")) return this.ifStatement(t);
+
+      if (this.match("while")) {
+        const condition = this.expression();
+        this.expect("do", "Write a loop like this: while count < 5 do");
+        const body = this.block(["end"], t);
+        this.expect("end");
+        return { type: "While", condition, body, line };
+      }
+
+      if (this.match("repeat")) {
+        const count = this.expression();
+        this.expect("times", "Write a loop like this: repeat 5 times");
+        const body = this.block(["end"], t);
+        this.expect("end");
+        return { type: "Repeat", count, body, line };
+      }
+
+      if (this.match("for")) {
+        const name = this.readName();
+        this.expect("from", "Write a counting loop like this: for i from 1 to 10");
+        const start = this.expression();
+        this.expect("to", "Write a counting loop like this: for i from 1 to 10");
+        const stop = this.expression();
+        const body = this.block(["end"], t);
+        this.expect("end");
+        return { type: "For", name: name.text, start, stop, body, line };
+      }
+
+      if (this.match("function")) {
+        const name = this.readName();
+        this.expect("(", "Start a function like this: function greet(name)");
+        const params = [];
+        while (!this.at(")")) {
+          const param = this.readName();
+          if (params.includes(param.text)) fail(param.line, "The parameter '" + param.text + "' is used twice.");
+          params.push(param.text);
+          if (!this.match(",")) break;
+        }
+        this.expect(")");
+        this.functionDepth++;
+        let body;
+        try {
+          body = this.block(["end"], t);
+        } finally {
+          this.functionDepth--;
+        }
+        this.expect("end");
+        return { type: "Function", name: name.text, params, body, line };
+      }
+
+      if (this.match("return")) {
+        if (this.functionDepth === 0) fail(line, "'return' only works inside a function.");
+        let value = { type: "Literal", value: null, line };
+        if (!this.atEndOfInstruction()) value = this.expression();
+        this.finishStatement();
+        return { type: "Return", value, line };
+      }
+
+      const expr = this.expression();
+      if (this.match("=")) {
+        if (expr.type !== "Variable" && expr.type !== "Index") {
+          fail(line, "I can't assign a value to this. Put a variable name or a list position on the left, like x = 5.");
+        }
+        this.skipNewlines();
+        const value = this.expression();
+        this.finishStatement();
+        return { type: "Assign", target: expr, value, line };
+      }
+
+      if (expr.type !== "Call") {
+        fail(line, "This value doesn't do anything on its own. Try showing it with 'print', or save it with 'let'.");
+      }
+      this.finishStatement();
+      return { type: "Expression", expression: expr, line };
+    }
+
+    ifStatement(opener) {
+      const branches = [];
+      let otherwise = null;
+      let start = opener;
+      while (true) {
+        const condition = this.expression();
+        this.expect("then", "Write a decision like this: if score > 10 then");
+        const body = this.block(["else", "end"], start);
+        branches.push({ condition, body });
+        if (this.match("else")) {
+          const elseToken = this.tokens[this.current - 1];
+          // "else if" on the same line continues the chain. One final "end" closes it.
+          if (this.match("if")) {
+            start = elseToken;
+            continue;
+          }
+          otherwise = this.block(["end"], elseToken);
+        }
+        break;
+      }
+      this.expect("end", "Finish the whole if / else if / else chain with one 'end'.");
+      return { type: "If", branches, otherwise, line: opener.line };
+    }
+
+    expression() {
+      return this.nested(() => this.orExpression());
+    }
+
+    binaryLevel(next, operators) {
+      let left = next.call(this);
+      while (operators.some(op => this.at(op))) {
+        const op = this.advance();
+        this.skipNewlines(); // A calculation may continue after an operator on the next line.
+        const right = next.call(this);
+        const logical = op.text === "and" || op.text === "or";
+        left = { type: logical ? "Logical" : "Binary", operator: op.text, left, right, line: op.line };
+      }
+      return left;
+    }
+
+    orExpression() { return this.binaryLevel(this.andExpression, ["or"]); }
+    andExpression() { return this.binaryLevel(this.notExpression, ["and"]); }
+
+    notExpression() {
+      if (this.at("not")) {
+        const t = this.advance();
+        this.skipNewlines();
+        return this.nested(() => ({
+          type: "Unary", operator: "not", operand: this.notExpression(), line: t.line
+        }));
+      }
+      return this.equality();
+    }
+
+    equality() { return this.binaryLevel(this.comparison, ["==", "!="]); }
+    comparison() { return this.binaryLevel(this.addition, ["<", "<=", ">", ">="]); }
+    addition() { return this.binaryLevel(this.multiplication, ["+", "-"]); }
+    multiplication() { return this.binaryLevel(this.unary, ["*", "/", "%"]); }
+
+    unary() {
+      if (this.at("-") || this.at("+")) {
+        const t = this.advance();
+        this.skipNewlines();
+        return this.nested(() => ({
+          type: "Unary", operator: t.text, operand: this.unary(), line: t.line
+        }));
+      }
+      return this.postfix();
+    }
+
+    postfix() {
+      let expr = this.primary();
+      while (true) {
+        if (this.at("(")) {
+          const t = this.advance();
+          expr = { type: "Call", callee: expr, args: this.items(")"), line: t.line };
+        } else if (this.at("[")) {
+          const t = this.advance();
+          const index = this.expression();
+          this.expect("]");
+          expr = { type: "Index", object: expr, index, line: t.line };
+        } else {
+          return expr;
+        }
+      }
+    }
+
+    // Read comma-separated values up to a closing bracket. A final comma is allowed.
+    items(close) {
+      const values = [];
+      while (!this.at(close)) {
+        values.push(this.expression());
+        if (!this.match(",")) break;
+      }
+      this.expect(close, "Separate values with commas.");
+      return values;
+    }
+
+    primary() {
+      const t = this.peek();
+      const line = t.line;
+      if (t.type === "NUMBER" || t.type === "STRING") {
+        this.advance();
+        return { type: "Literal", value: t.value, line };
+      }
+      if (this.match("true")) return { type: "Literal", value: true, line };
+      if (this.match("false")) return { type: "Literal", value: false, line };
+      if (this.match("nothing")) return { type: "Literal", value: null, line };
+      if (t.type === "NAME") {
+        this.advance();
+        return { type: "Variable", name: t.text, line };
+      }
+      if (this.match("(")) {
+        const expr = this.expression();
+        this.expect(")");
+        return expr;
+      }
+      if (this.match("[")) {
+        return { type: "List", elements: this.items("]"), line };
+      }
+      if (this.at("=")) fail(line, "I expected a value. To compare two values, use '=='.");
+      fail(line, "I expected a value but found " + describe(t) + ".");
+    }
+  }
+
+  function parse(source) {
+    try {
+      const tree = new Parser(lex(source)).parseProgram();
+      // Long chains such as 1 + 1 + 1 + ... can also create very deep trees.
+      checkTreeDepth(tree);
+      return tree;
+    } catch (error) {
+      if (error instanceof RangeError) fail(1, "This program is too complex to read. Try splitting it into smaller parts.");
+      throw error;
+    }
+  }
+
+  function checkTreeDepth(tree) {
+    const pending = [{ node: tree, depth: 0, line: 1 }];
+    while (pending.length) {
+      const { node, depth, line } = pending.pop();
+      if (!node || typeof node !== "object") continue;
+      const here = node.line || line;
+      const nextDepth = Array.isArray(node) ? depth : depth + 1;
+      if (nextDepth > 300) fail(here, "This program is nested too deeply. Try splitting it into smaller parts.");
+      if (Array.isArray(node)) {
+        for (const child of node) pending.push({ node: child, depth: nextDepth, line: here });
+      } else {
+        for (const key of Object.keys(node)) {
+          if (key !== "value" || node.type !== "Literal") {
+            const child = node[key];
+            if (child && typeof child === "object") pending.push({ node: child, depth: nextDepth, line: here });
+          }
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. INTERPRETER: walk through the tree and carry out each instruction.
+  // ---------------------------------------------------------------------------
+
+  // An environment stores variables. If a name isn't here, look in the outer one.
+  class Environment {
+    constructor(parent = null) {
+      this.values = new Map();
+      this.parent = parent;
+    }
+    find(name) {
+      for (let env = this; env; env = env.parent) {
+        if (env.values.has(name)) return env;
+      }
+      return null;
+    }
+    names() {
+      const result = new Set();
+      for (let env = this; env; env = env.parent) {
+        for (const name of env.values.keys()) result.add(name);
+      }
+      return [...result];
+    }
+  }
+
+  class UserFunction {
+    constructor(node, closure) {
+      this.node = node;
+      this.closure = closure; // Remember where the function was created.
+    }
+  }
+
+  class Builtin {
+    constructor(name, min, max, fn) {
+      this.name = name;
+      this.min = min;
+      this.max = max;
+      this.fn = fn;
+    }
+  }
+
+  // This signal immediately leaves a function and hands back its value.
+  class ReturnSignal {
+    constructor(value) { this.value = value; }
+  }
+
+  function typeName(value) {
+    if (value === null) return "nothing";
+    if (Array.isArray(value)) return "a list";
+    if (value instanceof UserFunction || value instanceof Builtin) return "a function";
+    if (typeof value === "string") return "text";
+    if (typeof value === "number") return "a number";
+    if (typeof value === "boolean") return "a true/false value";
+    return "an unknown value";
+  }
+
+  const MAX_TEXT = 100000;
+  const MAX_LIST = 100000;
+
+  function format(value, nested = false, seen = new Set(), depth = 0) {
+    if (value === null) return "nothing";
+    if (typeof value === "string") {
+      return nested ? JSON.stringify(value) : value;
+    }
+    if (typeof value === "number") return Object.is(value, -0) ? "0" : String(value);
+    if (typeof value === "boolean") return String(value);
+    if (value instanceof UserFunction) return "<function " + value.node.name + ">";
+    if (value instanceof Builtin) return "<built-in " + value.name + ">";
+    if (Array.isArray(value)) {
+      if (seen.has(value)) return "[...]";
+      if (depth > 50) throw new Error("This list is nested too deeply to display.");
+      seen.add(value);
+      const parts = [];
+      let size = 2;
+      for (const item of value) {
+        const part = format(item, true, seen, depth + 1);
+        size += part.length + 2;
+        if (size > MAX_TEXT) throw new Error("This value is too large to display.");
+        parts.push(part);
+      }
+      seen.delete(value);
+      return "[" + parts.join(", ") + "]";
+    }
+    return String(value);
+  }
+
+  // Count the edits needed to turn one word into another, to suggest corrections.
+  function distance(a, b) {
+    a = Array.from(a);
+    b = Array.from(b);
+    let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(row[j - 1] + 1, previous[j] + 1,
+          previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      previous = row;
+    }
+    return previous[b.length];
+  }
+
+  function suggest(name, candidates) {
+    if (name.length > 40) return "";
+    let best = null;
+    let bestDistance = Infinity;
+    for (const candidate of candidates) {
+      if (candidate.length > 40) continue;
+      const d = candidate.toLowerCase() === name.toLowerCase() ? 0 : distance(name.toLowerCase(), candidate.toLowerCase());
+      if (d < bestDistance) { best = candidate; bestDistance = d; }
+    }
+    const allowed = name.length <= 3 ? 1 : 2;
+    return best !== null && bestDistance <= allowed ? " Did you mean '" + best + "'?" : "";
+  }
+
+  class Interpreter {
+    constructor(options = {}) {
+      this.maxSteps = options.maxSteps ?? 200000;
+      this.maxDepth = options.maxDepth ?? 100;
+      this.timeLimit = options.timeLimit ?? 2000;
+      this.started = Date.now();
+      this.steps = 0;
+      this.depth = 0;
+      this.line = 1;
+      this.output = [];
+      this.outputSize = 0;
+      this.random = options.random || Math.random;
+      this.ask = options.ask || null;
+      this.builtins = new Environment();
+      this.globals = new Environment(this.builtins);
+      this.addBuiltins();
+    }
+
+    tick(line) {
+      this.line = line;
+      this.steps++;
+      if (this.steps > this.maxSteps) {
+        fail(line, "I stopped the program because it took too many steps. Check for a loop that never ends.");
+      }
+      if ((this.steps & 1023) === 0 && this.timeLimit > 0 && Date.now() - this.started > this.timeLimit) {
+        fail(line, "I stopped the program because it ran for too long. Check for a loop that never ends or a very large task.");
+      }
+    }
+
+    show(value, line) {
+      try {
+        return format(value);
+      } catch (error) {
+        if (error instanceof RangeError) fail(line, "This value is nested too deeply to display.");
+        fail(line, error.message);
+      }
+    }
+
+    checkNumber(value, line) {
+      if (!Number.isFinite(value)) fail(line, "The result is too big or is not a valid number.");
+      return value;
+    }
+
+    needNumber(value, label, line) {
+      if (typeof value !== "number") {
+        fail(line, label + " needs a number, but got " + typeName(value) + ".");
+      }
+    }
+
+    condition(value, line) {
+      if (typeof value !== "boolean") {
+        fail(line, "A condition must be true or false, but got " + typeName(value) + ". Try a comparison like x > 0.");
+      }
+      return value;
+    }
+
+    addBuiltins() {
+      const define = (name, min, max, fn) => this.builtins.values.set(name, new Builtin(name, min, max, fn));
+
+      define("length", 1, 1, ([value], line) => {
+        if (Array.isArray(value)) return value.length;
+        if (typeof value === "string") return Array.from(value).length;
+        fail(line, "'length' needs a list or text, but got " + typeName(value) + ".");
+      });
+
+      define("push", 2, 2, ([list, value], line) => {
+        if (!Array.isArray(list)) fail(line, "'push' needs a list as its first value, but got " + typeName(list) + ".");
+        if (list.length >= MAX_LIST) fail(line, "This list is too big.");
+        list.push(value);
+        return null;
+      });
+
+      define("pop", 1, 1, ([list], line) => {
+        if (!Array.isArray(list)) fail(line, "'pop' needs a list, but got " + typeName(list) + ".");
+        if (list.length === 0) fail(line, "I can't remove an item because this list is empty.");
+        return list.pop();
+      });
+
+      // The smallest and largest values are both possible: random(1, 6) rolls a die.
+      define("random", 2, 2, ([min, max], line) => {
+        if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max)) {
+          fail(line, "'random' needs two whole numbers, for example random(1, 6).");
+        }
+        if (min > max) fail(line, "In 'random', the first number must not be bigger than the second.");
+        const range = max - min + 1;
+        if (!Number.isSafeInteger(range)) fail(line, "The range given to 'random' is too big.");
+        return min + Math.floor(this.random() * range);
+      });
+
+      define("round", 1, 2, ([value, digits = 0], line) => {
+        this.needNumber(value, "'round'", line);
+        if (!Number.isInteger(digits) || digits < 0 || digits > 10) {
+          fail(line, "The second value for 'round' must be a whole number from 0 to 10.");
+        }
+        const factor = 10 ** digits;
+        if (!Number.isFinite(value * factor)) return value;
+        // Round halves away from zero: round(-2.5) = -3.
+        const rounded = Math.round(Math.abs(value) * factor) / factor;
+        return rounded === 0 ? 0 : (value < 0 ? -rounded : rounded);
+      });
+
+      define("text", 1, 1, ([value], line) => this.show(value, line));
+
+      define("number", 1, 1, ([value], line) => {
+        if (typeof value === "number") return value;
+        if (typeof value === "string") {
+          const clean = value.trim();
+          if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(clean)) {
+            return this.checkNumber(Number(clean), line);
+          }
+          fail(line, "I can't turn " + JSON.stringify(value) + " into a number. Use digits and a decimal point, like \"3.5\".");
+        }
+        fail(line, "'number' needs text or a number, but got " + typeName(value) + ".");
+      });
+
+      define("ask", 0, 1, ([question = ""], line) => {
+        if (!this.ask) fail(line, "'ask' needs an input method. Run this program in the playground to answer questions.");
+        const q = this.show(question, line);
+        const before = Date.now();
+        let answer;
+        try {
+          answer = this.ask(q);
+        } finally {
+          // Time spent typing an answer does not count as running time.
+          this.started += Date.now() - before;
+        }
+        return answer === null || answer === undefined ? null : String(answer);
+      });
+    }
+
+    unknown(name, env, line) {
+      fail(line, "I don't know the variable '" + name + "'." +
+        (suggest(name, env.names()) || " Create it first with 'let'."));
+    }
+
+    define(name, value, env, line) {
+      if (this.builtins.values.has(name)) {
+        fail(line, "'" + name + "' is a built-in function. Please choose another name.");
+      }
+      if (env.values.has(name)) {
+        fail(line, "'" + name + "' already exists. To change it, write " + name + " = ... without 'let'.");
+      }
+      env.values.set(name, value);
+    }
+
+    executeBlock(body, env) {
+      for (const node of body) this.execute(node, env);
+    }
+
+    execute(node, env) {
+      this.tick(node.line);
+      switch (node.type) {
+        case "Let": {
+          const value = this.evaluate(node.value, env);
+          this.define(node.name, value, env, node.line);
+          return;
+        }
+        case "Assign": {
+          const value = this.evaluate(node.value, env);
+          if (node.target.type === "Variable") {
+            const name = node.target.name;
+            const owner = env.find(name);
+            if (!owner) this.unknown(name, env, node.line);
+            if (owner === this.builtins) fail(node.line, "'" + name + "' is a built-in function and can't be changed.");
+            owner.values.set(name, value);
+          } else {
+            const list = this.evaluate(node.target.object, env);
+            const index = this.evaluate(node.target.index, env);
+            if (typeof list === "string") fail(node.line, "Individual letters of text can't be changed. Create new text instead.");
+            this.checkIndex(list, index, node.line);
+            list[index] = value;
+          }
+          return;
+        }
+        case "Print": {
+          const text = node.values.map(value => this.show(this.evaluate(value, env), node.line)).join(" ");
+          this.outputSize += text.length + 1;
+          if (this.output.length >= 2000 || this.outputSize > 200000) {
+            fail(node.line, "I stopped the program because it printed too much output.");
+          }
+          this.output.push(text);
+          return;
+        }
+        case "Expression":
+          this.evaluate(node.expression, env);
+          return;
+        case "If":
+          // Every block gets its own environment: variables created inside it
+          // disappear at its end. This lets a loop create the same local variable each round.
+          for (const branch of node.branches) {
+            if (this.condition(this.evaluate(branch.condition, env), branch.condition.line)) {
+              this.executeBlock(branch.body, new Environment(env));
+              return;
+            }
+          }
+          if (node.otherwise) this.executeBlock(node.otherwise, new Environment(env));
+          return;
+        case "While":
+          while (this.condition(this.evaluate(node.condition, env), node.condition.line)) {
+            this.tick(node.line);
+            this.executeBlock(node.body, new Environment(env));
+          }
+          return;
+        case "Repeat": {
+          const count = this.evaluate(node.count, env);
+          if (!Number.isSafeInteger(count) || count < 0) {
+            fail(node.line, "'repeat' needs a whole number that is 0 or bigger, like repeat 5 times.");
+          }
+          for (let i = 0; i < count; i++) {
+            this.tick(node.line);
+            this.executeBlock(node.body, new Environment(env));
+          }
+          return;
+        }
+        case "For": {
+          const start = this.evaluate(node.start, env);
+          const stop = this.evaluate(node.stop, env);
+          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(stop)) {
+            fail(node.line, "'for' needs whole numbers for its start and end, for example for i from 1 to 10.");
+          }
+          if (start > stop) {
+            fail(node.line, "This 'for' loop starts at " + start + " and ends at " + stop + ". The start must not be bigger than the end.");
+          }
+          // Both the starting number and the ending number are included.
+          for (let i = start; i <= stop; i++) {
+            this.tick(node.line);
+            const loopEnv = new Environment(env);
+            loopEnv.values.set(node.name, i);
+            this.executeBlock(node.body, loopEnv);
+          }
+          return;
+        }
+        case "Function":
+          this.define(node.name, new UserFunction(node, env), env, node.line);
+          return;
+        case "Return":
+          throw new ReturnSignal(this.evaluate(node.value, env));
+        default:
+          fail(node.line, "I don't know how to run this instruction.");
+      }
+    }
+
+    checkIndex(object, index, line) {
+      const isText = typeof object === "string";
+      if (!Array.isArray(object) && !isText) {
+        fail(line, "I can only use [ ] to get an item from a list or text, but got " + typeName(object) + ".");
+      }
+      if (!Number.isInteger(index)) {
+        fail(line, "A position must be a whole number, but got " + this.show(index, line) + ".");
+      }
+      const chars = isText ? Array.from(object) : object;
+      const kind = isText ? "text" : "list";
+      if (chars.length === 0) fail(line, "This " + kind + " is empty, so there is no position " + index + ".");
+      if (index < 0 || index >= chars.length) {
+        fail(line, "There is no position " + index + " in this " + kind + ". The first position is 0 and the last is " + (chars.length - 1) + ".");
+      }
+      return chars;
+    }
+
+    equal(a, b, line, seen = new Map()) {
+      this.tick(line);
+      if (a === b) return true;
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      // A list can contain itself; remember pairs already compared.
+      if (seen.has(a) && seen.get(a).has(b)) return true;
+      if (!seen.has(a)) seen.set(a, new Set());
+      seen.get(a).add(b);
+      for (let i = 0; i < a.length; i++) {
+        if (!this.equal(a[i], b[i], line, seen)) return false;
+      }
+      return true;
+    }
+
+    evaluate(node, env) {
+      this.tick(node.line);
+      const line = node.line;
+      switch (node.type) {
+        case "Literal":
+          return node.value;
+        case "Variable": {
+          const owner = env.find(node.name);
+          if (!owner) this.unknown(node.name, env, line);
+          return owner.values.get(node.name);
+        }
+        case "List":
+          return node.elements.map(element => this.evaluate(element, env));
+        case "Index": {
+          const object = this.evaluate(node.object, env);
+          const index = this.evaluate(node.index, env);
+          return this.checkIndex(object, index, line)[index];
+        }
+        case "Unary": {
+          const value = this.evaluate(node.operand, env);
+          if (node.operator === "not") return !this.condition(value, line);
+          this.needNumber(value, "The '" + node.operator + "' sign", line);
+          return node.operator === "-" ? -value : value;
+        }
+        case "Logical": {
+          const left = this.condition(this.evaluate(node.left, env), line);
+          // Stop early when the answer is already known.
+          if (node.operator === "and" && !left) return false;
+          if (node.operator === "or" && left) return true;
+          return this.condition(this.evaluate(node.right, env), line);
+        }
+        case "Binary": {
+          const left = this.evaluate(node.left, env);
+          const right = this.evaluate(node.right, env);
+          return this.binary(node.operator, left, right, line);
+        }
+        case "Call": {
+          const fn = this.evaluate(node.callee, env);
+          const args = node.args.map(arg => this.evaluate(arg, env));
+          return this.call(fn, args, line);
+        }
+        default:
+          fail(line, "I don't know how to calculate this expression.");
+      }
+    }
+
+    binary(op, left, right, line) {
+      if (op === "==") return this.equal(left, right, line);
+      if (op === "!=") return !this.equal(left, right, line);
+
+      if (op === "+") {
+        if (typeof left === "number" && typeof right === "number") {
+          return this.checkNumber(left + right, line);
+        }
+        if (typeof left === "string" || typeof right === "string") {
+          const joinable = v => v === null || ["string", "number", "boolean"].includes(typeof v);
+          if (joinable(left) && joinable(right)) {
+            const a = this.show(left, line);
+            const b = this.show(right, line);
+            if (a.length + b.length > MAX_TEXT) fail(line, "This text is too long.");
+            return a + b;
+          }
+          fail(line, "I can't join " + typeName(left) + " and " + typeName(right) + ". Use text(...) to turn a value into text first.");
+        }
+        if (Array.isArray(left) && Array.isArray(right)) {
+          if (left.length + right.length > MAX_LIST) fail(line, "This list is too big.");
+          return left.concat(right);
+        }
+        fail(line, "I can't add " + typeName(left) + " and " + typeName(right) + ". Use two numbers, or add a value to text.");
+      }
+
+      if (["-", "*", "/", "%"].includes(op)) {
+        if (typeof left !== "number" || typeof right !== "number") {
+          fail(line, "'" + op + "' needs two numbers, but got " + typeName(left) + " and " + typeName(right) + ". Use number(...) to turn text into a number.");
+        }
+        if ((op === "/" || op === "%") && right === 0) {
+          fail(line, op === "/" ? "I can't divide by zero." : "I can't calculate a remainder when dividing by zero.");
+        }
+        if (op === "-") return this.checkNumber(left - right, line);
+        if (op === "*") return this.checkNumber(left * right, line);
+        if (op === "/") return this.checkNumber(left / right, line);
+        return this.checkNumber(left % right, line);
+      }
+
+      if (["<", "<=", ">", ">="].includes(op)) {
+        const comparable = (typeof left === "number" && typeof right === "number") ||
+          (typeof left === "string" && typeof right === "string");
+        if (!comparable) {
+          fail(line, "I can't compare " + typeName(left) + " and " + typeName(right) + " with '" + op + "'. Compare two numbers or two pieces of text.");
+        }
+        if (op === "<") return left < right;
+        if (op === "<=") return left <= right;
+        if (op === ">") return left > right;
+        return left >= right;
+      }
+      fail(line, "I don't know the operator '" + op + "'.");
+    }
+
+    call(fn, args, line) {
+      if (!(fn instanceof UserFunction) && !(fn instanceof Builtin)) {
+        fail(line, "I can only call a function, but this is " + typeName(fn) + ".");
+      }
+      const name = fn instanceof UserFunction ? fn.node.name : fn.name;
+      const min = fn instanceof UserFunction ? fn.node.params.length : fn.min;
+      const max = fn instanceof UserFunction ? min : fn.max;
+      if (args.length < min || args.length > max) {
+        const expected = min === max ? String(min) : min + " to " + max;
+        fail(line, "'" + name + "' needs " + expected + (max === 1 ? " value" : " values") + ", but got " + args.length + ".");
+      }
+      if (fn instanceof Builtin) return fn.fn(args, line);
+
+      if (this.depth >= this.maxDepth) {
+        fail(line, "Too many function calls are nested inside each other. Check that '" + name + "' eventually stops calling itself.");
+      }
+      const local = new Environment(fn.closure);
+      fn.node.params.forEach((param, index) => local.values.set(param, args[index]));
+      this.depth++;
+      try {
+        this.executeBlock(fn.node.body, local);
+        return null; // A function without a return gives back nothing.
+      } catch (signal) {
+        if (signal instanceof ReturnSignal) return signal.value;
+        throw signal;
+      } finally {
+        this.depth--;
+      }
+    }
+  }
+
+  // Public entry point. Language errors are returned as data, together with
+  // any output that was printed before the error happened.
+  function run(source, options = {}) {
+    const interpreter = new Interpreter(options);
+    try {
+      // Read the entire program first, so typing mistakes are found before anything runs.
+      const program = parse(source);
+      interpreter.executeBlock(program.body, interpreter.globals);
+      return { ok: true, output: interpreter.output, error: null, steps: interpreter.steps };
+    } catch (error) {
+      let known = error;
+      if (error instanceof RangeError) {
+        known = new LanguageError("This program is too complex or nested too deeply. Try splitting it into smaller parts.", interpreter.line);
+      }
+      if (!(known instanceof LanguageError)) throw error;
+      return {
+        ok: false,
+        output: interpreter.output,
+        error: { message: known.message, line: known.line, detail: known.detail },
+        steps: interpreter.steps
+      };
+    }
+  }
+
+  const api = { LANGUAGE, lex, parse, run, LanguageError };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.ProgrammingLanguage = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>
+/* Example programs shown in the playground. */
+(function (root) {
+  "use strict";
+  const examples = [
+    {
+      name: "1. Hallo Welt",
+      code: [
+        '# Dein erstes Programm',
+        'let name = "__LANGUAGE_NAME__"',
+        'print "Hello, world!"',
+        'print "My language is called " + name'
+      ]
+    },
+    {
+      name: "2. Zählen und Würfeln",
+      code: [
+        'let count = 0',
+        '',
+        'while count < 3 do',
+        '  count = count + 1',
+        '  print "Count:", count',
+        'end',
+        '',
+        'repeat 2 times',
+        '  let dice = random(1, 6)',
+        '  print "You rolled", dice',
+        'end',
+        '',
+        'let number_to_round = 3.7',
+        'print "Rounded:", round(number_to_round)'
+      ]
+    },
+    {
+      name: "3. FizzBuzz",
+      code: [
+        '# % ist der Rest einer Division',
+        'for i from 1 to 15',
+        '  if i % 15 == 0 then',
+        '    print "FizzBuzz"',
+        '  else if i % 3 == 0 then',
+        '    print "Fizz"',
+        '  else if i % 5 == 0 then',
+        '    print "Buzz"',
+        '  else',
+        '    print i',
+        '  end',
+        'end'
+      ]
+    },
+    {
+      name: "4. Funktionen",
+      code: [
+        'function greet(name)',
+        '  return "Hello, " + name + "!"',
+        'end',
+        '',
+        'function factorial(n)',
+        '  if n <= 1 then',
+        '    return 1',
+        '  end',
+        '  return n * factorial(n - 1)',
+        'end',
+        '',
+        'print greet("Alex")',
+        'print "5 factorial =", factorial(5)'
+      ]
+    },
+    {
+      name: "5. Einkaufsliste",
+      code: [
+        'let shopping = ["Apples", "Bread", "Milk"]',
+        'push(shopping, "Chocolate")',
+        '',
+        'for i from 0 to length(shopping) - 1',
+        '  print i + 1, shopping[i]',
+        'end',
+        '',
+        'shopping[1] = "Rolls"',
+        'let removed = pop(shopping)',
+        'print "Removed:", removed',
+        'print shopping'
+      ]
+    },
+    {
+      name: "6. Zahlen raten",
+      code: [
+        'let secret = random(1, 10)',
+        'let found = false',
+        'let tries = 0',
+        '',
+        'while not found and tries < 3 do',
+        '  let answer = ask("Guess a number from 1 to 10:")',
+        '  if answer == nothing then',
+        '    tries = 3',
+        '  else',
+        '    tries = tries + 1',
+        '    let guess = number(answer)',
+        '    if guess == secret then',
+        '      print "Correct!"',
+        '      found = true',
+        '    else if guess < secret then',
+        '      print "Too small!"',
+        '    else',
+        '      print "Too big!"',
+        '    end',
+        '  end',
+        'end',
+        '',
+        'if not found then',
+        '  print "The number was", secret',
+        'end'
+      ]
+    },
+    {
+      name: "7. Ausgaben zusammenrechnen",
+      code: [
+        'let prices = [2.50, 4.25, 3.10]',
+        'let total = 0',
+        '',
+        'for i from 0 to length(prices) - 1',
+        '  total = total + prices[i]',
+        'end',
+        '',
+        'let budget = 10',
+        'print "Total:", text(round(total, 2)) + " EUR"',
+        '',
+        'if total <= budget then',
+        '  print "You have", round(budget - total, 2), "EUR left"',
+        'else',
+        '  print "Over budget!"',
+        'end'
+      ]
+    },
+    {
+      name: "8. Einen Fehler entdecken",
+      code: [
+        '# Ändere scor in score und starte erneut',
+        'let score = 10',
+        'print "You have points!"',
+        'print scor'
+      ]
+    }
+  ].map(example => ({ name: example.name, code: example.code.join("\n") }));
+
+  if (typeof module !== "undefined" && module.exports) module.exports = examples;
+  else root.LanguageExamples = examples;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>
+(function () {
+  "use strict";
+  const lang = window.ProgrammingLanguage;
+  const name = lang.LANGUAGE.name;
+  const examples = window.LanguageExamples.map(function (example) {
+    return { name: example.name, code: example.code.split("__LANGUAGE_NAME__").join(name) };
+  });
+  const $ = function (id) { return document.getElementById(id); };
+  const code = $("code"), select = $("examples"), gutter = $("gutter");
+  const storageKey = "programming-language-playground-v1";
+  let selected = 0;
+  let errorLine = null;
+  let previous = null;
+  let frame = null;
+  let lastGutterKey = "";
+
+  function addOption(label, value) {
+    const option = document.createElement("option");
+    option.textContent = label;
+    option.value = String(value);
+    select.appendChild(option);
+  }
+  examples.forEach(function (example, index) { addOption(example.name, index); });
+  addOption("Eigenes Programm", "custom");
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ code: code.value, selected: selected }));
+    } catch (e) {
+      // The playground still works if the browser blocks local storage.
+    }
+  }
+
+  function syncScroll() {
+    gutter.scrollTop = code.scrollTop;
+  }
+
+  // Measure wrapped lines so that line numbers stay aligned on small screens.
+  function updateLines() {
+    const lines = code.value.split("\n");
+    const width = code.clientWidth;
+    const key = JSON.stringify([code.value, width, errorLine]);
+    if (key !== lastGutterKey) {
+      lastGutterKey = key;
+      const measure = $("measure");
+      measure.style.width = width + "px";
+      const measureFragment = document.createDocumentFragment();
+      lines.forEach(function (line) {
+        const div = document.createElement("div");
+        div.textContent = line || "\u200b";
+        measureFragment.appendChild(div);
+      });
+      measure.replaceChildren(measureFragment);
+      const fragment = document.createDocumentFragment();
+      Array.from(measure.children).forEach(function (measured, index) {
+        const div = document.createElement("div");
+        div.className = "ln" + (errorLine === index + 1 ? " error-line" : "");
+        div.style.height = measured.getBoundingClientRect().height + "px";
+        div.textContent = String(index + 1);
+        fragment.appendChild(div);
+      });
+      $("line-numbers").replaceChildren(fragment);
+      measure.replaceChildren();
+    }
+    syncScroll();
+  }
+
+  function scheduleLines() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(function () { frame = null; updateLines(); });
+  }
+
+  function selectExample(index) {
+    select.value = String(index);
+    selected = index;
+  }
+
+  function showNotice(message) {
+    $("notice-text").textContent = message;
+    $("notice").hidden = false;
+    $("undo").hidden = previous === null;
+  }
+
+  function hideNotice() {
+    $("notice").hidden = true;
+  }
+
+  function replaceCode(value, index, message) {
+    previous = { code: code.value, selected: selected };
+    code.value = value;
+    selectExample(index);
+    code.scrollTop = 0;
+    errorLine = null;
+    clearOutput();
+    if (previous.code === value) {
+      previous = null;
+      hideNotice();
+    } else {
+      showNotice(message);
+    }
+    updateLines();
+    save();
+  }
+
+  function setStatus(text, kind) {
+    $("status").textContent = text;
+    $("status").className = "status" + (kind ? " " + kind : "");
+  }
+
+  function clearOutput() {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Tippe auf „Starten“, um dein Programm auszuführen.";
+    $("result").replaceChildren(empty);
+    $("error").hidden = true;
+    setStatus("Bereit");
+  }
+
+  function runProgram() {
+    const source = code.value;
+    errorLine = null;
+    let result;
+    try {
+      result = lang.run(source, {
+        maxSteps: 200000,
+        timeLimit: 2000,
+        ask: function (question) { return window.prompt(question); }
+      });
+    } catch (e) {
+      result = { ok: false, output: [], error: { line: 1, message: "Line 1: Something unexpected happened: " + e.message } };
+    }
+    const output = result.output;
+    if (output.length) {
+      $("result").textContent = output.join("\n");
+    } else if (!result.error) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = source.trim() ? "Das Programm ist fertig, hat aber nichts ausgegeben." : "Schreibe zuerst etwas Code, zum Beispiel print \"Hello\".";
+      $("result").replaceChildren(empty);
+    } else {
+      $("result").replaceChildren();
+    }
+    if (result.error) {
+      errorLine = result.error.line;
+      $("error-message").textContent = result.error.message;
+      const line = source.split("\n")[errorLine - 1];
+      $("error-source").textContent = line === undefined ? "" : errorLine + " │ " + line;
+      $("error").hidden = false;
+      const stopped = result.error.message.includes("I stopped the program");
+      setStatus(stopped ? "Angehalten" : "Fehler", stopped ? "warning" : "error");
+    } else {
+      $("error").hidden = true;
+      setStatus("Fertig", "success");
+    }
+    updateLines();
+    save();
+    if (window.matchMedia("(max-width: 800px)").matches) {
+      code.blur();
+      $("output-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  select.addEventListener("change", function () {
+    if (select.value === "custom") {
+      replaceCode("", "custom", "Ein leeres Programm wurde geöffnet.");
+    } else {
+      const index = Number(select.value);
+      replaceCode(examples[index].code, index, "Das Beispiel wurde geladen.");
+    }
+  });
+
+  $("undo").addEventListener("click", function () {
+    if (!previous) return;
+    code.value = previous.code;
+    selectExample(previous.selected);
+    previous = null;
+    hideNotice();
+    errorLine = null;
+    clearOutput();
+    updateLines();
+    save();
+  });
+
+  $("new").addEventListener("click", function () {
+    replaceCode("", "custom", "Ein leeres Programm wurde geöffnet.");
+  });
+  $("reset").addEventListener("click", function () {
+    const original = selected === "custom" ? "" : examples[selected].code;
+    replaceCode(original, selected, "Der Code wurde zurückgesetzt.");
+  });
+  $("run").addEventListener("click", runProgram);
+  $("clear").addEventListener("click", function () {
+    clearOutput();
+    errorLine = null;
+    updateLines();
+  });
+
+  code.addEventListener("input", function () {
+    // Keep undo available only until the user starts editing the newly loaded code.
+    if (previous) { previous = null; hideNotice(); }
+    errorLine = null;
+    save();
+    scheduleLines();
+  });
+  code.addEventListener("scroll", syncScroll);
+
+  document.addEventListener("keydown", function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      runProgram();
+    }
+  });
+
+  function insert(text) {
+    const start = code.selectionStart;
+    const end = code.selectionEnd;
+    const selectedText = code.value.slice(start, end);
+    code.focus({ preventScroll: true });
+    let value = text;
+    let cursorOffset = text.length;
+    if (text === '""' || text === "()" || text === "[]") {
+      value = text[0] + selectedText + text[1];
+      cursorOffset = 1 + selectedText.length;
+    }
+    // execCommand keeps the browser's native undo history when available.
+    let inserted = false;
+    try { inserted = document.execCommand("insertText", false, value); } catch (e) { inserted = false; }
+    if (!inserted) {
+      code.setRangeText(value, start, end, "end");
+      code.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    code.setSelectionRange(start + cursorOffset, start + cursorOffset);
+  }
+
+  const symbols = ['"', "=", "(", ")", "[", "]", "+", "-", "*", "/", "%", "<", ">", "#", "  ", "end"];
+  symbols.forEach(function (symbol) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = symbol === "  " ? "Einrücken" : symbol;
+    button.setAttribute("aria-label", symbol === "  " ? "Einrücken" : "Einfügen: " + symbol);
+    if (symbol === "end" || symbol === "  ") button.className = "word";
+    // Prevent the button from taking focus away from the editor.
+    button.addEventListener("mousedown", function (event) { event.preventDefault(); });
+    button.addEventListener("click", function () {
+      insert(symbol === '"' ? '""' : symbol);
+    });
+    $("symbols").appendChild(button);
+  });
+
+  $("save").addEventListener("click", function () {
+    const blob = new Blob([code.value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "program" + lang.LANGUAGE.extension;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  $("open").addEventListener("click", function () { $("file").click(); });
+  $("file").addEventListener("change", async function () {
+    const file = $("file").files[0];
+    if (!file) return;
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Die Datei ist zu groß.");
+      const text = await file.text();
+      replaceCode(text, "custom", "Die Datei „" + file.name + "“ wurde geöffnet.");
+    } catch (e) {
+      previous = null;
+      showNotice("Die Datei konnte nicht geöffnet werden. " + e.message);
+    }
+    $("file").value = "";
+  });
+
+  code.value = examples[0].code;
+  selectExample(0);
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && typeof saved.code === "string") {
+      code.value = saved.code;
+      if (saved.selected === "custom" || (Number.isInteger(saved.selected) && examples[saved.selected])) {
+        selectExample(saved.selected);
+      }
+    }
+  } catch (e) {
+    // Start with the first example.
+  }
+  clearOutput();
+  updateLines();
+  if (window.ResizeObserver) {
+    let lastWidth = code.clientWidth;
+    new ResizeObserver(function () {
+      if (code.clientWidth !== lastWidth) {
+        lastWidth = code.clientWidth;
+        scheduleLines();
+      }
+    }).observe(code);
+  }
+  window.addEventListener("resize", scheduleLines);
+})();
+</script>
+</body>
+</html>
