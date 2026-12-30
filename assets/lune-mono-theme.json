@@ -1,0 +1,201 @@
+{
+  "name": "Lune Mono",
+  "background": "#191919",
+  "contrastThreshold": 4.5,
+  "tokens": {
+    "keywords": {
+      "description": "Schlüsselwörter",
+      "color": "#F2F1EE",
+      "bold": true,
+      "fontWeight": 600,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-kw",
+      "contrast": 15.57
+    },
+    "literals": {
+      "description": "true, false, nothing",
+      "color": "#F2F1EE",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": true,
+      "underline": false,
+      "cssVariable": "--lune-literal",
+      "contrast": 15.57
+    },
+    "names": {
+      "description": "Namen, Variablen, Funktionsaufrufe",
+      "color": "#B3B3B3",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-name",
+      "contrast": 8.39
+    },
+    "functionNames": {
+      "description": "Funktionsname in function name(",
+      "color": "#F2F1EE",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-function",
+      "contrast": 15.57
+    },
+    "numbers": {
+      "description": "Zahlen",
+      "color": "#F2F1EE",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-number",
+      "contrast": 15.57
+    },
+    "strings": {
+      "description": "Text in Anführungszeichen",
+      "color": "#909090",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-string",
+      "contrast": 5.51
+    },
+    "interpolationBraces": {
+      "description": "{ … } innerhalb von Text",
+      "color": "#F2F1EE",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-interpolation",
+      "contrast": 15.57
+    },
+    "operators": {
+      "description": "Operatoren",
+      "color": "#B3B3B3",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-operator",
+      "contrast": 8.39
+    },
+    "punctuation": {
+      "description": "Satzzeichen ( ) [ ] { } , . :",
+      "color": "#909090",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-punctuation",
+      "contrast": 5.51
+    },
+    "recordKeys": {
+      "description": "Datensatzschlüssel vor : und nach .",
+      "color": "#B3B3B3",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": true,
+      "underline": false,
+      "cssVariable": "--lune-key",
+      "contrast": 8.39
+    },
+    "comments": {
+      "description": "Kommentare",
+      "color": "#909090",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": true,
+      "underline": false,
+      "cssVariable": "--lune-comment",
+      "contrast": 5.51
+    },
+    "lineNumbers": {
+      "description": "Zeilennummern",
+      "color": "#909090",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-line-number",
+      "contrast": 5.51
+    },
+    "currentLineNumber": {
+      "description": "Aktuelle Zeilennummer",
+      "color": "#B3B3B3",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-line-number-current",
+      "contrast": 8.39
+    },
+    "cursor": {
+      "description": "Cursor",
+      "color": "#F2F1EE",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": false,
+      "cssVariable": "--lune-cursor",
+      "contrast": 15.57
+    },
+    "error": {
+      "description": "Fehlerunterstreichung und Zeilennummer bei Fehlern",
+      "color": "#F87171",
+      "bold": false,
+      "fontWeight": 400,
+      "italic": false,
+      "underline": true,
+      "cssVariable": "--lune-error",
+      "contrast": 6.36
+    }
+  },
+  "editor": {
+    "background": {
+      "color": "#191919",
+      "cssVariable": "--lune-bg"
+    },
+    "currentLineBackground": {
+      "color": "#222222",
+      "cssVariable": "--lune-current-line"
+    },
+    "selectionBackground": {
+      "color": "#505050",
+      "cssVariable": "--lune-selection"
+    },
+    "interpolationBackground": {
+      "color": "transparent",
+      "cssVariable": "--lune-interpolation-bg"
+    }
+  },
+  "contrastAdjustments": [
+    {
+      "token": "punctuation",
+      "oldColor": "#666666",
+      "newColor": "#909090",
+      "oldContrast": 3.06,
+      "newContrast": 5.51,
+      "reason": "Eine Stufe heller aus der Lune-Palette, weil der Kontrast auf #191919 unter 4.5:1 lag."
+    },
+    {
+      "token": "comments",
+      "oldColor": "#666666",
+      "newColor": "#909090",
+      "oldContrast": 3.06,
+      "newContrast": 5.51,
+      "reason": "Eine Stufe heller aus der Lune-Palette, weil der Kontrast auf #191919 unter 4.5:1 lag."
+    },
+    {
+      "token": "lineNumbers",
+      "oldColor": "#666666",
+      "newColor": "#909090",
+      "oldContrast": 3.06,
+      "newContrast": 5.51,
+      "reason": "Eine Stufe heller aus der Lune-Palette, weil der Kontrast auf #191919 unter 4.5:1 lag."
+    }
+  ]
+}

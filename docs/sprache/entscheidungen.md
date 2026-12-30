@@ -77,7 +77,7 @@ end
 Fehlermeldung:
 
 ```text
-Line 2: A condition must be true or false, but got a number. Try a comparison like x > 0.
+Line 2: A condition must be true or false, but got a number. Try a comparison like score > 0.
 ```
 
 So ist es richtig:
@@ -95,16 +95,16 @@ Ausgabe:
 There are items
 ```
 
-Bedingungen kannst du auch mit Wörtern vergleichen, zum Beispiel `if points is at least 10 then`. Das bedeutet dasselbe wie `points >= 10`. Mit `contains` prüfst du, ob etwas in einer Liste oder einem Text vorkommt:
+Bedingungen vergleichen Werte mit den Zeichen `==`, `!=`, `<`, `>`, `<=` und `>=`. Mit `in` prüfst du, ob etwas in einer Liste oder einem Text vorkommt:
 
 ```lune
 let fruits = ["Apple", "Banana"]
 
-if fruits contains "Banana" then
+if "Banana" in fruits then
   print "We have bananas"
 end
 
-if "Moonlight" contains "sun" then
+if "sun" in "Moonlight" then
   print "Sunny"
 else
   print "Not sunny"
@@ -118,7 +118,7 @@ We have bananas
 Not sunny
 ```
 
-Alle Wortvergleiche stehen unter [Rechnen und Vergleichen](rechnen-und-vergleichen.md#vergleiche-mit-wörtern).
+Alle Vergleiche stehen unter [Rechnen und Vergleichen](rechnen-und-vergleichen.md).
 
 Mit `and`, `or` und `not` kombinierst du mehrere Bedingungen. Siehe [Rechnen und Vergleichen](rechnen-und-vergleichen.md).
 

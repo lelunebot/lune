@@ -1,8 +1,38 @@
 # Text bearbeiten
 
-Text steht in Lune in Anführungszeichen. Wie du Text speicherst, verbindest und einzelne Zeichen liest, steht unter [Variablen und Werte](variablen-und-werte.md). Diese Seite zeigt die Werkzeuge, mit denen du Text seit Version 0.2 umwandeln, zerlegen und durchsuchen kannst.
+Text steht in Lune in Anführungszeichen. Wie du Text speicherst, verbindest und einzelne Zeichen liest, steht unter [Variablen und Werte](variablen-und-werte.md). Diese Seite zeigt die Werkzeuge, mit denen du Text umwandeln, zerlegen und durchsuchen kannst.
 
 Die meisten dieser Funktionen geben einen **neuen** Text zurück. Der ursprüngliche Text bleibt unverändert.
+
+## Werte in Text einsetzen
+
+In einem Text kannst du einen Wert in geschweifte Klammern schreiben. Lune setzt dort den Wert ein:
+
+```lune
+let name = "Sam"
+let score = 4
+print "Hi {name}, you have {score} points"
+print "Next year you are {score + 1}"
+```
+
+Ausgabe:
+
+```text
+Hi Sam, you have 4 points
+Next year you are 5
+```
+
+Innerhalb von `{ }` darf jeder Ausdruck stehen, zum Beispiel eine Rechnung oder ein Funktionsaufruf. Wenn du eine geschweifte Klammer selbst ausgeben möchtest, schreibe sie doppelt: `{{` oder `}}`. Das funktioniert mit doppelten und einfachen Anführungszeichen.
+
+```lune
+print "Braces look like {{ this }}"
+```
+
+Ausgabe:
+
+```text
+Braces look like { this }
+```
 
 ## Groß- und Kleinschreibung: uppercase und lowercase
 
@@ -25,7 +55,7 @@ Das ist praktisch, um Eingaben zu vergleichen, ohne auf Groß- und Kleinschreibu
 
 ```lune
 let answer = "YES"
-if lowercase(answer) is "yes" then
+if lowercase(answer) == "yes" then
   print "Great!"
 end
 ```
@@ -88,7 +118,7 @@ Danach kannst du die Teile wie jede andere [Liste](listen.md) verwenden:
 ```lune
 let words = split("I like the moon")
 print length(words)
-for each word in words
+for word in words
   print uppercase(word)
 end
 ```
@@ -179,14 +209,14 @@ light
 
 Start und Ende müssen ganze Zahlen ab 0 sein. Negative Positionen führen zu einem Fehler. Liegt eine Position hinter dem Ende des Textes oder der Liste, wird stattdessen das Ende verwendet. Ist der Start größer als das Ende, ist das Ergebnis leer.
 
-## Teiltext suchen: contains
+## Teiltext suchen: in
 
-Mit `contains` prüfst du, ob ein Text einen anderen Text enthält:
+Mit `in` prüfst du, ob ein Text einen anderen Text enthält. Der gesuchte Teil steht vor `in`:
 
 ```lune
-print "Moonlight" contains "light"
-print "Moonlight" contains "Light"
-print "Moonlight" contains ""
+print "light" in "Moonlight"
+print "Light" in "Moonlight"
+print "" in "Moonlight"
 ```
 
 Ausgabe:
@@ -197,14 +227,14 @@ false
 true
 ```
 
-`contains` achtet auf Groß- und Kleinschreibung. Wenn das keine Rolle spielen soll, wandle beide Seiten vorher mit `lowercase` um. Das Ergebnis ist `true` oder `false` und kann deshalb in `if` oder `while` stehen.
+`in` achtet auf Groß- und Kleinschreibung. Wenn das keine Rolle spielen soll, wandle beide Seiten vorher mit `lowercase` um. Das Ergebnis ist `true` oder `false` und kann deshalb in `if` oder `while` stehen.
 
 ## Text Zeichen für Zeichen durchgehen
 
 ```lune
 let count = 0
-for each letter in "banana"
-  if letter is "a" then
+for letter in "banana"
+  if letter == "a" then
     count = count + 1
   end
 end
@@ -217,7 +247,7 @@ Ausgabe:
 3
 ```
 
-Mehr zu `for each` steht unter [Schleifen](schleifen.md#jedes-element-durchgehen-for-each).
+Mehr zu `for` … `in` steht unter [Schleifen](schleifen.md#durch-werte-gehen-for--in).
 
 ## Übersicht
 
@@ -232,6 +262,6 @@ Mehr zu `for each` steht unter [Schleifen](schleifen.md#jedes-element-durchgehen
 | `reverse(text)` | Umgedrehter Text |
 | `slice(text, start, ende)` | Ausschnitt von `start` bis vor `ende` |
 | `length(text)` | Anzahl der Zeichen |
-| `text contains teil` | `true` oder `false` |
+| `teil in text` | `true` oder `false` |
 
 [Zurück zur Übersicht](../README.md)

@@ -23,7 +23,23 @@ Banana
 
 **Achtung:** Das erste Element hat die Position **0**, nicht 1. Bei drei Elementen ist die letzte Position 2. Allgemein ist die letzte Position `length(liste) - 1`.
 
-Die Position muss eine vorhandene ganze Zahl sein. Negative Positionen und Positionen hinter dem Ende führen zu einem Fehler.
+Die Position muss eine ganze Zahl sein. Negative Positionen zählen seit Version 0.3 vom Ende: `-1` ist das letzte Element, `-2` das vorletzte. Positionen hinter dem Ende oder vor dem Anfang führen zu einem Fehler.
+
+```lune
+let fruits = ["Apple", "Banana", "Cherry"]
+print fruits[-1]
+print fruits[-2]
+fruits[-1] = "Cherry pie"
+print fruits
+```
+
+Ausgabe:
+
+```text
+Cherry
+Banana
+["Apple", "Banana", "Cherry pie"]
+```
 
 Eine Liste kann leer sein oder verschiedene Arten von Werten enthalten. Nach dem letzten Element ist ein Komma erlaubt.
 
@@ -71,34 +87,13 @@ Mango
 
 ## Alle Elemente durchgehen
 
-```lune
-let numbers = [4, 8, 15]
-let total = 0
-
-for i from 0 to length(numbers) - 1
-  print numbers[i]
-  total = total + numbers[i]
-end
-
-print "Total:", total
-```
-
-Ausgabe:
-
-```text
-4
-8
-15
-Total: 27
-```
-
-Einfacher geht es seit Version 0.2 mit `for each`. Diese Schleife funktioniert auch bei einer leeren Liste:
+Mit `for` … `in` gehst du alle Elemente einer Liste der Reihe nach durch. Diese Schleife funktioniert auch bei einer leeren Liste:
 
 ```lune
 let numbers = [4, 8, 15]
 let total = 0
 
-for each value in numbers
+for value in numbers
   total = total + value
 end
 
@@ -111,36 +106,42 @@ Ausgabe:
 Total: 27
 ```
 
-Mehr dazu steht unter [Schleifen](schleifen.md#jedes-element-durchgehen-for-each).
+Mehr dazu steht unter [Schleifen](schleifen.md#durch-werte-gehen-for--in).
 
-Die Schleife mit Positionen passt nur für Listen, die nicht leer sind. Prüfe vorher mit `if`, ob etwas darin steht, oder verwende `while`:
+Wenn du die Position brauchst, kannst du über die Positionen zählen:
 
 ```lune
-let numbers = []
-let i = 0
+let numbers = [4, 8, 15]
+let total = 0
 
-while i < length(numbers) do
-  print numbers[i]
-  i = i + 1
+for position in 0..length(numbers) - 1
+  print position, numbers[position]
+  total = total + numbers[position]
 end
 
-print "Done"
+print "Total:", total
 ```
 
 Ausgabe:
 
 ```text
-Done
+0 4
+1 8
+2 15
+Total: 27
 ```
 
-## Prüfen, ob ein Wert enthalten ist: contains
+Bei einer leeren Liste ist das Ende `length(numbers) - 1` gleich `-1`. Der Start `0` ist dann größer als das Ende, deshalb zählt die Schleife rückwärts und gibt unerwartete Werte aus. Verwende für Listen, die leer sein können, deshalb `for value in numbers`.
+
+## Prüfen, ob ein Wert enthalten ist: in
 
 ```lune
 let fruits = ["Apple", "Banana", "Cherry"]
-print fruits contains "Banana"
-print fruits contains "Pear"
+print "Banana" in fruits
+print "Pear" in fruits
+print "Pear" not in fruits
 
-if fruits contains "Apple" then
+if "Apple" in fruits then
   print "Found an apple"
 end
 ```
@@ -150,10 +151,11 @@ Ausgabe:
 ```text
 true
 false
+true
 Found an apple
 ```
 
-`contains` vergleicht die Werte so wie `==`.
+Der gesuchte Wert steht vor `in`. `in` vergleicht die Werte so wie `==`.
 
 ## Listen umdrehen und sortieren
 
@@ -200,11 +202,12 @@ Ausgabe:
 
 Bei einer leeren Liste ergibt `sum([])` den Wert 0. `min([])` und `max([])` führen zu einem Fehler, weil es ohne Elemente keinen kleinsten oder größten Wert gibt.
 
-## Eine Liste mit Zahlen erstellen: range
+## Eine Liste mit Zahlen erstellen: Bereiche
 
 ```lune
-print range(1, 5)
-print range(0, 10)
+print 1..5
+print 0..10
+print 3..1
 ```
 
 Ausgabe:
@@ -212,9 +215,10 @@ Ausgabe:
 ```text
 [1, 2, 3, 4, 5]
 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+[3, 2, 1]
 ```
 
-`range(a, b)` enthält alle ganzen Zahlen von `a` bis `b`, einschließlich beider Grenzen. Ist `a` größer als `b`, zählt die Liste rückwärts: `range(3, 1)` ergibt `[3, 2, 1]`.
+`start..ende` enthält alle ganzen Zahlen von `start` bis `ende`, einschließlich beider Grenzen. Ist der Start größer als das Ende, zählt die Liste rückwärts.
 
 ## Einen Ausschnitt nehmen: slice
 

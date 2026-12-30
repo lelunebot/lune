@@ -20,7 +20,7 @@ Ausgabe:
 
 - Mit `let` erstellst du eine neue Variable. Du musst ihr dabei einen Wert geben.
 - Ohne `let` änderst du eine Variable, die es schon gibt.
-- `score = score + 1` bedeutet: Nimm den bisherigen Wert, rechne 1 dazu und speichere das Ergebnis wieder in `score`.
+- `score = score + 1` bedeutet: Nimm den bisherigen Wert, rechne 1 dazu und speichere das Ergebnis wieder in `score`. Kürzer geht das mit `score += 1`. Genauso gibt es `-=`, `*=` und `/=`. Siehe [Rechnen und Vergleichen](rechnen-und-vergleichen.md#werte-direkt-verändern).
 
 Eine Variable muss erstellt sein, bevor du sie verwendest. Im selben Bereich kannst du denselben Namen nicht noch einmal mit `let` erstellen.
 
@@ -47,7 +47,7 @@ Five
 
 Diese Wörter haben eine feste Bedeutung und sind ebenfalls nicht als Namen erlaubt:
 
-`print`, `let`, `if`, `then`, `else`, `end`, `while`, `do`, `repeat`, `times`, `for`, `from`, `to`, `function`, `return`, `true`, `false`, `nothing`, `and`, `or`, `not`
+`print`, `let`, `if`, `then`, `else`, `end`, `while`, `do`, `repeat`, `times`, `for`, `in`, `by`, `function`, `return`, `true`, `false`, `nothing`, `and`, `or`, `not`, `stop`, `skip`
 
 ## Arten von Werten
 
@@ -83,6 +83,8 @@ nothing
 | Wahrheitswert | `true` bedeutet wahr, `false` bedeutet falsch | `true`, `false` |
 | Nichts | Es ist kein Wert vorhanden | `nothing` |
 | [Liste](listen.md) | Mehrere Werte in einer festen Reihenfolge | `[1, 2, 3]` |
+| [Datensatz](records.md) | Werte unter eigenen Schlüsseln | `{ name: "Sam" }` |
+| Bereich | Ganze Zahlen von einem Start bis zu einem Ende | `1..10` |
 | [Funktion](funktionen.md) | Wiederverwendbare Anweisungen | `function greet()` |
 
 Dezimalzahlen schreibst du mit einem **Punkt**: `2.5`, nicht `2,5`. `""` und `''` sind leere Texte.
@@ -135,6 +137,7 @@ Die Position steht in eckigen Klammern. Das erste Zeichen hat die Position **0**
 let word = "Moon"
 print word[0]
 print word[length(word) - 1]
+print word[-1]
 print length(word)
 ```
 
@@ -143,8 +146,11 @@ Ausgabe:
 ```text
 M
 n
+n
 4
 ```
+
+Seit Version 0.3 zählen negative Positionen vom Ende: `-1` ist das letzte Zeichen, `-2` das vorletzte. Das gilt auch für [Listen](listen.md).
 
 Einzelne Zeichen eines bestehenden Textes kannst du nicht ändern. Erstelle stattdessen einen neuen Text.
 
@@ -167,7 +173,7 @@ Ausgabe:
 6
 ```
 
-`points` gibt es nach dem `end` nicht mehr. `total` wurde vorher erstellt und kann deshalb verändert und danach verwendet werden. Jeder Durchlauf einer Schleife beginnt mit neuen eigenen Blockvariablen. Die Zählvariable eines `for` gibt es ebenfalls nur innerhalb dieser Schleife.
+`points` gibt es nach dem `end` nicht mehr. `total` wurde vorher erstellt und kann deshalb verändert und danach verwendet werden. Jeder Durchlauf einer Schleife beginnt mit neuen eigenen Blockvariablen. Die Laufvariable eines `for` gibt es ebenfalls nur innerhalb dieser Schleife.
 
 Wenn du in einem inneren Block mit `let` denselben Namen wie außen verwendest, entsteht eine neue Variable, die die äußere nur innerhalb dieses Blocks verdeckt:
 

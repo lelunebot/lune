@@ -1,0 +1,43 @@
+/* Lune Mono — offizielles Farbschema für Lune-Code. */
+:root {
+  /* Lune Mono */
+  --lune-kw: #F2F1EE;
+  --lune-literal: #F2F1EE;
+  --lune-name: #B3B3B3;
+  --lune-function: #F2F1EE;
+  --lune-number: #F2F1EE;
+  --lune-string: #909090;
+  --lune-interpolation: #F2F1EE;
+  --lune-operator: #B3B3B3;
+  --lune-punctuation: #909090;
+  --lune-key: #B3B3B3;
+  --lune-comment: #909090;
+  --lune-line-number: #909090;
+  --lune-line-number-current: #B3B3B3;
+  --lune-cursor: #F2F1EE;
+  --lune-error: #F87171;
+  --lune-bg: #191919;
+  --lune-current-line: #222222;
+  --lune-selection: #505050;
+  --lune-interpolation-bg: transparent;
+}
+
+::selection { background: var(--lune-selection); }
+.tok-keyword { color: var(--lune-kw); font-weight: 600; }
+.tok-literal { color: var(--lune-literal); font-style: italic; }
+.tok-name { color: var(--lune-name); }
+.tok-function { color: var(--lune-function); font-weight: 400; }
+.tok-number { color: var(--lune-number); }
+.tok-string { color: var(--lune-string); }
+.tok-brace { color: var(--lune-interpolation); }
+.tok-interp { background: var(--lune-interpolation-bg); }
+.tok-operator { color: var(--lune-operator); }
+.tok-punctuation { color: var(--lune-punctuation); }
+.tok-key { color: var(--lune-key); font-style: italic; }
+.tok-comment { color: var(--lune-comment); font-style: italic; }
+.tok-error { text-decoration: underline wavy var(--lune-error); text-underline-offset: 3px; }
+.lune-code { background: var(--lune-bg); color: var(--lune-name); caret-color: var(--lune-cursor); }
+.lune-current-line { background: var(--lune-current-line); }
+.lune-line-number { color: var(--lune-line-number); }
+.lune-line-number.current-line { color: var(--lune-line-number-current); }
+.lune-line-number.error-line { color: var(--lune-error); font-weight: 700; }

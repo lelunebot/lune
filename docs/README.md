@@ -1,10 +1,18 @@
 # Lune-Dokumentation
 
-**Stand: Lune v0.2.0**
+**Stand: Lune v0.3.0**
 
 Lune ist eine kleine Programmiersprache für Anfänger. Die Befehle sind englische Wörter. Diese Dokumentation erklärt sie auf Deutsch, Schritt für Schritt. Vorkenntnisse brauchst du nicht.
 
 - [Erste Schritte](erste-schritte.md): die Spielwiese benutzen und dein erstes Programm starten
+
+## Das System und die Referenz
+
+- [Das Lune-Sprachsystem](sprachsystem.md): die Regel „Zeichen für Werte, Wörter für den Ablauf“ und ein Weg pro Konzept
+- [Referenz](referenz.md): die vollständige, genaue Beschreibung der Sprache mit Rangfolge, allen Befehlen, allen eingebauten Funktionen und Grammatik
+- [Stil-Guide](stil.md): einheitlicher Code, Einrückung und Namen
+- [Umstieg von 0.2 auf 0.3](migration-0.3.md): alte Schreibweisen und ihre neue Form
+- [Farben und Code-Design](design/farben.md): die offizielle Farbpalette und das Code-Farbschema „Lune Mono“
 
 ## Die Sprache
 
@@ -12,13 +20,14 @@ Lune ist eine kleine Programmiersprache für Anfänger. Die Befehle sind englisc
 | --- | --- |
 | [Ausgabe und Kommentare](sprache/ausgabe-und-kommentare.md) | `print`, Sonderzeichen im Text, Kommentare mit `#` |
 | [Variablen und Werte](sprache/variablen-und-werte.md) | `let`, Zahlen, Text, Wahrheitswerte, `nothing` und Gültigkeitsbereiche |
-| [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md) | Rechenzeichen, Vergleiche mit Zeichen oder Wörtern, `contains`, `and`, `or` und `not` |
+| [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md) | Rechenzeichen, `+=`, Vergleiche, `in`, Bereiche, `and`, `or` und `not` |
 | [Entscheidungen](sprache/entscheidungen.md) | `if`, `else if` und `else` |
-| [Schleifen](sprache/schleifen.md) | `repeat`, `for`, `for each` und `while`, rückwärts zählen, `by`, `stop` und `skip` |
+| [Schleifen](sprache/schleifen.md) | `repeat`, `for` … `in` und `while`, Bereiche, rückwärts zählen, `by`, `stop` und `skip` |
 | [Funktionen](sprache/funktionen.md) | Eigene Funktionen mit `function` und `return`, Rekursion |
 | [Listen](sprache/listen.md) | Mehrere Werte speichern und bearbeiten, auch sortieren, umdrehen und durchsuchen |
+| [Datensätze](sprache/records.md) | Werte unter eigenen Schlüsseln speichern |
 | [Text bearbeiten](sprache/text.md) | Text umwandeln, zerlegen, verbinden, ersetzen und durchsuchen |
-| [Eingebaute Funktionen](sprache/eingebaute-funktionen.md) | Alle 21 fertigen Funktionen, auch `ask` für Eingaben |
+| [Eingebaute Funktionen](sprache/eingebaute-funktionen.md) | Alle 24 fertigen Funktionen, auch `ask` für Eingaben |
 | [Fehlermeldungen](sprache/fehlermeldungen.md) | Fehler verstehen und beheben |
 
 ## Weitere Seiten
@@ -36,7 +45,7 @@ Die ganze Grundanleitung auf einer einzigen Seite findest du außerdem in [GUIDE
 
 1. Ändere das erste Beispiel der Spielwiese so, dass es deinen Namen ausgibt.
 2. Gib mit einer Schleife alle Zahlen von 1 bis 10 aus und dazu jeweils das Doppelte.
-3. Schreibe eine Funktion `add(a, b)`, die zwei Zahlen addiert.
+3. Schreibe eine Funktion `add(first, second)`, die zwei Zahlen addiert.
 4. Erstelle eine Liste mit deinen Lieblingsessen und gib alle aus.
 5. Spiele das Beispiel „Zahlen raten“ und gib dir danach mehr Versuche.
 

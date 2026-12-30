@@ -37,8 +37,8 @@ function hello()
   print "Hello!"
 end
 
-function add(a, b)
-  return a + b
+function add(first, second)
+  return first + second
 end
 
 hello()
@@ -110,13 +110,13 @@ Ausgabe:
 Eine Funktion darf sich auch selbst aufrufen. Das nennt man **Rekursion**:
 
 ```lune
-function countdown(n)
-  if n == 0 then
+function countdown(start)
+  if start == 0 then
     print "Go!"
     return
   end
-  print n
-  countdown(n - 1)
+  print start
+  countdown(start - 1)
 end
 
 countdown(3)
@@ -138,8 +138,8 @@ Wichtig ist, dass die Funktion irgendwann aufhört, sich selbst aufzurufen. Höc
 Du kannst eine Funktion in einer Variable speichern, an eine andere Funktion übergeben oder zurückgeben.
 
 ```lune
-function double(x)
-  return x * 2
+function double(value)
+  return value * 2
 end
 
 function apply(action, value)

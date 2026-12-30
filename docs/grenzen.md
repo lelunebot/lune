@@ -1,6 +1,6 @@
 # Aktuelle Grenzen
 
-**Stand: Lune v0.2.0**
+**Stand: Lune v0.3.0**
 
 Lune ist eine erste, kleine Version zum Lernen. Sie läuft im Browser oder mit Node.js.
 
@@ -8,7 +8,6 @@ Lune ist eine erste, kleine Version zum Lernen. Sie läuft im Browser oder mit N
 
 | Fehlt in dieser Version | Was du stattdessen tun kannst |
 | --- | --- |
-| Dictionaries oder Objekte (Werte unter eigenen Schlüsseln speichern) | Einzelne Variablen oder [Listen](sprache/listen.md) verwenden |
 | Imports: Code aus anderen Dateien laden | Das ganze Programm in eine Datei schreiben |
 | Potenzrechnung mit eigenem Operator | Mehrfach multiplizieren oder eine Schleife verwenden |
 | Grafiken, Webseiten-Erstellung oder Zugriff auf Dateien und das Internet aus einem Lune-Programm | Das Programm gibt Text aus und kann mit `ask` Eingaben abfragen |
@@ -18,17 +17,20 @@ Diese Version hat außerdem keine Klassen, keine Standardwerte für Funktionspar
 ## Regeln, die du beachten musst
 
 - **Gültigkeitsbereiche:** Variablen, die in einem `if`, einer Schleife oder einer Funktion mit `let` erstellt werden, gibt es nur innerhalb dieses Blocks.
-- **`for`-Schleifen:** Start und Ende müssen ganze Zahlen sein. Ohne `by` zählt die Schleife in Einerschritten, aufwärts oder rückwärts, einschließlich Start und Ende. Mit `by` bestimmst du die Schrittweite; sie muss eine ganze Zahl ungleich 0 sein. Zeigt die Schrittweite vom Ende weg, wird die Schleife kein einziges Mal ausgeführt.
+- **`for`-Schleifen:** `for name in werte` geht Listen, Text, die Schlüssel eines Datensatzes oder einen Bereich durch. Bei einem Bereich müssen Start und Ende ganze Zahlen sein. Ohne `by` ist die Schrittweite 1, oder -1, wenn der Start größer als das Ende ist. Mit `by` bestimmst du die Schrittweite; sie muss eine ganze Zahl ungleich 0 sein. Zeigt die Schrittweite vom Ende weg, wird die Schleife kein einziges Mal ausgeführt.
+- **`then` und `do`:** Nach der Bedingung von `if` und `else if` steht `then`, nach der Bedingung von `while` steht `do`.
 - **`stop` und `skip`:** Diese Befehle wirken nur auf die innerste Schleife und sind außerhalb einer Schleife ein Fehler. Eine Funktion kann mit `stop` oder `skip` keine Schleife außerhalb dieser Funktion verlassen, auch wenn sie innerhalb einer Schleife definiert wurde. Das ist ein Fehler.
-- **`for each`:** Die Schleife geht eine Kopie der Liste vom Anfang der Schleife durch. Änderungen an der Liste während der Schleife ändern nicht mehr, welche Elemente durchlaufen werden. Innere Listen werden dabei nicht kopiert.
-- **`range(a, b)`:** Ist `a` größer als `b`, zählt die Liste rückwärts bis `b`.
+- **Bereiche:** `start..ende` ergibt eine Liste. Beide Grenzen müssen ganze Zahlen sein. Ist der Start größer als das Ende, zählt der Bereich rückwärts. In einer `for`-Schleife wird ein Bereich Zahl für Zahl durchlaufen.
+- **Indexe:** Die erste Position ist 0. Negative Positionen zählen vom Ende: `-1` ist das letzte Element.
+- **Datensätze:** Das Lesen eines fehlenden Feldes ist ein Fehler. Ein neues Feld entsteht, wenn du ihm einen Wert zuweist.
+- **Einsetzung im Text:** `{` und `}` im Text haben eine besondere Bedeutung. Eine einzelne Klammer schreibst du als `{{` oder `}}`.
 - **`split`:** Ohne Trennzeichen wird an Leerzeichen, Tabulatoren und Zeilenumbrüchen getrennt. Ein leeres Trennzeichen `""` zerlegt den Text in einzelne Zeichen.
 - **`replace`:** Der gesuchte Text darf nicht leer sein, sonst gibt es einen Fehler.
 - **Leere Listen:** `sum([])` ergibt 0. `min([])` und `max([])` führen zu einem Fehler.
 - **`slice`:** Die Positionen müssen ganze Zahlen ab 0 sein. Negative Positionen sind ein Fehler. Positionen hinter dem Ende werden auf das Ende gesetzt. Ist der Start größer als das Ende, ist das Ergebnis leer.
-- **Reservierte Wörter:** Seit Version 0.2 sind zusätzlich `stop`, `skip`, `each`, `in`, `is`, `greater`, `less`, `than`, `least`, `most`, `contains` und `by` reserviert. Sie können nicht als Variablennamen verwendet werden. Ältere Programme, die einen dieser Namen für eine Variable benutzen, müssen angepasst werden.
+- **Reservierte Wörter:** `print`, `let`, `if`, `then`, `else`, `end`, `while`, `do`, `repeat`, `times`, `for`, `in`, `by`, `function`, `return`, `true`, `false`, `nothing`, `and`, `or`, `not`, `stop` und `skip`. Sie können nicht als Variablennamen verwendet werden. `each`, `from`, `to`, `is`, `greater`, `less`, `than`, `least`, `most` und `contains` sind seit Version 0.3 nicht mehr reserviert.
 - **Bedingungen:** `if`, `while`, `and`, `or` und `not` brauchen echte Wahrheitswerte `true` oder `false`.
-- **Listenpositionen:** Die erste Position ist 0. Negative Positionen sind nicht erlaubt.
+- **Listenpositionen:** Die erste Position ist 0. Negative Positionen zählen vom Ende.
 - **Text:** Einzelne Zeichen eines Textes können nicht direkt geändert werden. Ein Text in Anführungszeichen muss in derselben Zeile enden.
 
 ## Schutzgrenzen

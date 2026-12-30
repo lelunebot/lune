@@ -13,9 +13,9 @@
   // Reserved words have a special meaning and cannot be used as variable names.
   const KEYWORDS = new Set([
     "print", "let", "if", "then", "else", "end", "while", "do",
-    "repeat", "times", "for", "from", "to", "function", "return",
+    "repeat", "times", "for", "in", "by", "function", "return",
     "true", "false", "nothing", "and", "or", "not",
-    "stop", "skip", "each", "in", "is", "greater", "less", "than", "least", "most", "contains", "by"
+    "stop", "skip"
   ]);
 
   class LanguageError extends Error {
@@ -47,13 +47,13 @@
     return "'" + token.text + "'";
   }
 
-  function lex(source) {
+  function lex(source, firstLine = 1) {
     const tokens = [];
     const chars = Array.from(source); // Keep emoji and other Unicode characters whole.
     let i = 0;
-    let line = 1;
+    let line = firstLine;
     let column = 1;
-    let open = 0; // Inside ( ) or [ ], line breaks do not end a statement.
+    let open = 0; // Inside ( ), [ ] or { }, line breaks do not end a statement.
 
     const peek = (offset = 0) => chars[i + offset];
     function advance() {
@@ -90,7 +90,7 @@
       if (isDigit(c) || (c === "." && isDigit(peek(1)))) {
         let text = "";
         while (isDigit(peek())) text += advance();
-        if (peek() === ".") {
+        if (peek() === "." && peek(1) !== ".") { // "1..3" is a range, not a decimal number.
           text += advance();
           if (!isDigit(peek())) fail(startLine, "I expected some digits after the decimal point.");
           while (isDigit(peek())) text += advance();
@@ -111,6 +111,8 @@
       }
 
       // Text between quotes. Accept curly double quotes, which phone keyboards may insert.
+      // Inside text, {expression} inserts the value of an expression (string interpolation).
+      // {{ and }} stand for a single literal brace.
       const quoteEnds = new Map([
         ['"', ['"']], ["'", ["'"]], ["“", ["”"]], ["„", ["“", "”"]]
       ]);
@@ -119,11 +121,69 @@
         const ends = quoteEnds.get(c);
         let value = "";
         let closed = false;
+        let parts = null; // Set as soon as the text contains an interpolation.
+        const addText = text => {
+          value += text;
+          if (parts) {
+            const last = parts[parts.length - 1];
+            if (last && last.kind === "text") last.value += text;
+            else parts.push({ kind: "text", value: text });
+          }
+        };
         while (i < chars.length) {
           const ch = peek();
           if (ch === "\n") break;
+          if (ch === "{") {
+            advance();
+            if (peek() === "{") { advance(); addText("{"); continue; }
+            // Read the expression up to the matching }, keeping nested { } and text together.
+            const exprLine = line;
+            let expr = "";
+            let depth = 0;
+            let done = false;
+            while (i < chars.length && peek() !== "\n") {
+              const e = peek();
+              if (e === "}" && depth === 0) { advance(); done = true; break; }
+              if (quoteEnds.has(e)) {
+                const innerEnds = quoteEnds.get(e);
+                expr += advance();
+                while (i < chars.length && peek() !== "\n") {
+                  const s = advance();
+                  expr += s;
+                  if (s === "\\" && i < chars.length && peek() !== "\n") { expr += advance(); continue; }
+                  if (innerEnds.includes(s)) break;
+                }
+                continue;
+              }
+              if (e === "{") depth++;
+              if (e === "}") depth--;
+              expr += advance();
+            }
+            if (!done) {
+              if (peek() === "\n" || i >= chars.length) {
+                // Maybe the text simply forgot its closing quote.
+                let j = i;
+                while (j < chars.length && chars[j] !== "\n") j++;
+                const rest = chars.slice(i, j);
+                if (!rest.some(x => ends.includes(x))) break;
+              }
+              fail(exprLine, "This { in text is missing its closing '}'. To show a single '{', write '{{'.");
+            }
+            if (expr.trim() === "") fail(exprLine, "The { } in this text is empty. Put a value or a calculation inside, like \"Hi {name}\".");
+            if (!parts) {
+              parts = [];
+              if (value !== "") parts.push({ kind: "text", value });
+            }
+            parts.push({ kind: "expr", source: expr, line: exprLine });
+            continue;
+          }
           advance();
           if (ends.includes(ch)) { closed = true; break; }
+          if (ch === "}") {
+            if (peek() === "}") { advance(); addText("}"); continue; }
+            addText("}");
+            continue;
+          }
           if (ch === "\\") {
             if (i >= chars.length || peek() === "\n") break;
             const escaped = advance();
@@ -133,13 +193,14 @@
             if (!escapes.has(escaped)) {
               fail(startLine, "I don't understand the escape sequence '\\" + escaped + "' inside text. Use \\n for a new line.");
             }
-            value += escapes.get(escaped);
+            addText(escapes.get(escaped));
           } else {
-            value += ch;
+            addText(ch);
           }
         }
         if (!closed) fail(startLine, "This text is missing its closing quote. Text must start and end on the same line.");
         emit("STRING", JSON.stringify(value), value);
+        if (parts) tokens[tokens.length - 1].parts = parts;
         continue;
       }
 
@@ -149,29 +210,26 @@
         ["**", "Multiplication uses '*'. For example: 3 * 3."],
         ["&&", "Use the word 'and' instead of '&&'."],
         ["||", "Use the word 'or' instead of '||'."],
-        ["+=", "Change a variable by writing, for example, x = x + 1."],
-        ["-=", "Change a variable by writing, for example, x = x - 1."],
-        ["++", "Change a variable by writing, for example, x = x + 1."],
-        ["--", "Use a single minus for subtraction, for example x = x - 1."]
+        ["++", "Change a variable by writing, for example, score = score + 1."],
+        ["--", "Use a single minus for subtraction, for example score = score - 1."]
       ]);
       if (pairHints.has(pair)) fail(startLine, pairHints.get(pair));
-      if (["==", "!=", "<=", ">="].includes(pair)) {
+      if (["==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", ".."].includes(pair)) {
         advance(); advance();
         emit("SYMBOL", pair, null);
         continue;
       }
 
-      if ("+-*/%<>=()[],".includes(c)) {
+      if ("+-*/%<>=()[],{}.:".includes(c)) {
         advance();
-        if (c === "(" || c === "[") open++;
-        if ((c === ")" || c === "]") && open > 0) open--;
+        if (c === "(" || c === "[" || c === "{") open++;
+        if ((c === ")" || c === "]" || c === "}") && open > 0) open--;
         emit("SYMBOL", c, null);
         continue;
       }
 
       const hints = new Map([
-        ["{", "Blocks don't use curly brackets. Finish a block with the word 'end'."],
-        ["}", "Blocks don't use curly brackets. Finish a block with the word 'end'."],
+        ["}", "I didn't expect '}'. Records are written like { name: 'Sam' }."],
         ["!", "Use the word 'not' to invert a condition, or '!=' to compare two values."],
         ["×", "Use '*' for multiplication."],
         ["÷", "Use '/' for division."],
@@ -280,7 +338,7 @@
         return;
       }
       const t = this.peek();
-      if (this.at("=")) fail(t.line, "I can't assign a value here. Put a variable name or a list position on the left, like x = 5.");
+      if (this.at("=")) fail(t.line, "I can't assign a value here. Put a variable name or a list position on the left, like score = 5.");
       fail(t.line, "I didn't expect " + describe(t) + " here. Put each instruction on its own line, or check for a missing operator.");
     }
 
@@ -351,28 +409,29 @@
       }
 
       if (this.match("for")) {
-        if (this.match("each")) {
-          const name = this.readName();
-          this.expect("in", "Write a loop like this: for each fruit in fruits");
-          const items = this.expression();
-          this.match("do"); // An optional 'do' after the header is allowed.
-          const body = this.loopBlock(t);
-          this.expect("end");
-          return { type: "ForEach", name: name.text, items, body, line };
+        const first = this.peek();
+        // v0.2 wrote "for each item in list". Now it is simply "for item in list".
+        if (first.type === "NAME" && first.text === "each" && this.peekAhead(1).type === "NAME" &&
+            this.peekAhead(2).type === "KEYWORD" && this.peekAhead(2).text === "in") {
+          const item = this.peekAhead(1).text;
+          fail(line, "'for each' was removed in Lune 0.3. Use: for " + item + " in ...");
         }
         const name = this.readName();
-        this.expect("from", "Write a counting loop like this: for i from 1 to 10");
-        const start = this.expression();
-        this.expect("to", "Write a counting loop like this: for i from 1 to 10");
-        const stop = this.expression();
+        if (this.peek().type === "NAME" && this.peek().text === "from") {
+          const suggested = name.text; // repeat the name the user wrote, as in the spec hint "Use: for i in 1..10"
+          fail(this.peek().line, "'for ... from ... to ...' was removed in Lune 0.3. Use: for " + suggested + " in 1..10");
+        }
+        this.expect("in", "Write a loop like this: for item in items");
+        const iterable = this.expression();
         let step = null;
         if (this.match("by")) {
           this.skipNewlines();
           step = this.expression();
         }
+        this.match("do"); // An optional 'do' after the header is allowed.
         const body = this.loopBlock(t);
         this.expect("end");
-        return { type: "For", name: name.text, start, stop, step, body, line };
+        return { type: "ForIn", name: name.text, iterable, step, body, line };
       }
 
       if (this.at("stop") || this.at("skip")) {
@@ -416,14 +475,17 @@
       }
 
       const expr = this.expression();
-      if (this.match("=")) {
-        if (expr.type !== "Variable" && expr.type !== "Index") {
-          fail(line, "I can't assign a value to this. Put a variable name or a list position on the left, like x = 5.");
+      const assignOps = ["=", "+=", "-=", "*=", "/="];
+      const assignOp = assignOps.find(op => this.at(op));
+      if (assignOp) {
+        this.advance();
+        if (expr.type !== "Variable" && expr.type !== "Index" && expr.type !== "Field") {
+          fail(line, "I can't assign a value to this. Put a variable name, a list position or a record field on the left, like score = 5.");
         }
         this.skipNewlines();
         const value = this.expression();
         this.finishStatement();
-        return { type: "Assign", target: expr, value, line };
+        return { type: "Assign", target: expr, value, op: assignOp, line };
       }
 
       if (expr.type !== "Call") {
@@ -496,57 +558,75 @@
       return token.type === "KEYWORD" && token.text === word;
     }
 
-    // Word comparisons with the same meaning as the symbol operators:
-    //   is -> ==, is not -> !=, is greater than -> >, is less than -> <,
-    //   is at least -> >=, is at most -> <=
-    // 'ordering' selects the <, > family; otherwise the == / != family.
-    wordComparison(ordering) {
-      if (!this.at("is")) return null;
+    isName(token, word) {
+      return token.type === "NAME" && token.text === word;
+    }
+
+    // v0.2 word comparisons were removed. At operator position, give a migration hint.
+    checkRemovedOperator() {
+      const t = this.peek();
+      if (this.isName(t, "contains")) {
+        fail(t.line, "'contains' was removed in Lune 0.3. Use: value in list");
+      }
+      if (!this.isName(t, "is")) return;
       const next = this.peekAhead(1);
       const after = this.peekAhead(2);
-      if (this.isWord(next, "greater") || this.isWord(next, "less")) {
-        if (!ordering) return null;
-        const word = next.text;
-        this.advance(); this.advance();
-        this.expect("than", "Write a comparison like this: a is " + word + " than b");
-        return { operator: word === "greater" ? ">" : "<", line: this.tokens[this.current - 3].line };
-      }
-      // 'at' is not a reserved word, so it can still be a variable name: "x is at" compares x with 'at'.
-      if (next.type === "NAME" && next.text === "at" && (this.isWord(after, "least") || this.isWord(after, "most"))) {
-        if (!this.isWord(after, "least") && !this.isWord(after, "most")) {
-          fail(after.line, "I expected 'least' or 'most' after 'is at' but found " + describe(after) + ". Write a comparison like this: a is at least b");
-        }
-        this.advance(); this.advance(); this.advance();
-        return { operator: after.text === "least" ? ">=" : "<=", line: this.tokens[this.current - 3].line };
-      }
-      if (ordering) return null;
-      if (this.isWord(next, "not")) {
-        this.advance(); this.advance();
-        return { operator: "!=", line: next.line };
-      }
-      const t = this.advance();
-      return { operator: "==", line: t.line };
+      let phrase = "is";
+      let symbol = "==";
+      if (this.isWord(next, "not")) { phrase = "is not"; symbol = "!="; }
+      else if (this.isName(next, "greater") && this.isName(after, "than")) { phrase = "is greater than"; symbol = ">"; }
+      else if (this.isName(next, "less") && this.isName(after, "than")) { phrase = "is less than"; symbol = "<"; }
+      else if (next.type === "NAME" && next.text === "at" && this.isName(after, "least")) { phrase = "is at least"; symbol = ">="; }
+      else if (next.type === "NAME" && next.text === "at" && this.isName(after, "most")) { phrase = "is at most"; symbol = "<="; }
+      fail(t.line, "'" + phrase + "' was removed in Lune 0.3. Use '" + symbol + "' instead.");
     }
 
-    wordLevel(next, symbols, ordering) {
-      let left = next.call(this);
+    // ==, !=, in and not in share one precedence level.
+    equality() {
+      let left = this.comparison();
       while (true) {
         let op = null;
-        if (symbols.some(symbol => this.at(symbol)) || (!ordering && this.at("contains"))) {
-          const t = this.advance();
-          op = { operator: t.text, line: t.line };
+        if (this.at("==") || this.at("!=") || this.at("in")) {
+          op = this.advance().text;
+        } else if (this.at("not") && this.peekAhead(1).type === "KEYWORD" && this.peekAhead(1).text === "in") {
+          this.advance();
+          this.advance();
+          op = "not in";
         } else {
-          op = this.wordComparison(ordering);
+          this.checkRemovedOperator();
+          return left;
         }
-        if (!op) return left;
         this.skipNewlines(); // A comparison may continue on the next line.
-        const right = next.call(this);
-        left = { type: "Binary", operator: op.operator, left, right, line: op.line };
+        const right = this.comparison();
+        left = { type: "Binary", operator: op, left, right, line: left.line };
       }
     }
 
-    equality() { return this.wordLevel(this.comparison, ["==", "!="], false); }
-    comparison() { return this.wordLevel(this.addition, ["<", "<=", ">", ">="], true); }
+    comparison() {
+      let left = this.range();
+      while (["<", "<=", ">", ">="].some(op => this.at(op))) {
+        const op = this.advance();
+        this.skipNewlines();
+        const right = this.range();
+        left = { type: "Binary", operator: op.text, left, right, line: op.line };
+      }
+      if (!["==", "!=", "in"].some(op => this.at(op)) && !(this.at("not") && this.peekAhead(1).text === "in")) {
+        this.checkRemovedOperator();
+      }
+      return left;
+    }
+
+    // a..b is an inclusive range of whole numbers.
+    range() {
+      const left = this.addition();
+      if (!this.at("..")) return left;
+      const op = this.advance();
+      this.skipNewlines();
+      const right = this.addition();
+      if (this.at("..")) fail(this.peek().line, "A range can only have one '..'. Write it like this: 1..10");
+      return { type: "Range", start: left, end: right, line: op.line };
+    }
+
     addition() { return this.binaryLevel(this.multiplication, ["+", "-"]); }
     multiplication() { return this.binaryLevel(this.unary, ["*", "/", "%"]); }
 
@@ -572,10 +652,47 @@
           const index = this.expression();
           this.expect("]");
           expr = { type: "Index", object: expr, index, line: t.line };
+        } else if (this.at(".")) {
+          const t = this.advance();
+          const field = this.peek();
+          if (field.type !== "NAME" && field.type !== "KEYWORD") {
+            fail(field.line, "I expected a field name after '.' but found " + describe(field) + ". Read a field like this: person.name");
+          }
+          this.advance();
+          expr = { type: "Field", object: expr, name: field.text, line: t.line };
         } else {
           return expr;
         }
       }
+    }
+
+    // A record literal: { name: "Sam", "full name": "Sam Lee" }. Line breaks and a trailing comma are allowed.
+    record(line) {
+      const entries = [];
+      this.skipNewlines();
+      while (!this.at("}")) {
+        const keyToken = this.peek();
+        let key;
+        if (keyToken.type === "NAME" || keyToken.type === "KEYWORD") {
+          key = { kind: "text", value: keyToken.text };
+          this.advance();
+        } else if (keyToken.type === "STRING") {
+          this.advance();
+          if (keyToken.parts) fail(keyToken.line, "A record key in quotes can't contain { }. Use plain text as the key.");
+          key = { kind: "text", value: keyToken.value };
+        } else {
+          fail(keyToken.line, "I expected a field name but found " + describe(keyToken) + ". Write a record like this: { name: \"Sam\" }");
+        }
+        this.expect(":", "Write a record like this: { name: \"Sam\" }");
+        this.skipNewlines();
+        const value = this.expression();
+        entries.push({ key: key.value, value });
+        this.skipNewlines();
+        if (!this.match(",")) break;
+        this.skipNewlines();
+      }
+      this.expect("}", "Separate fields with commas.");
+      return { type: "Record", entries, line };
     }
 
     // Read comma-separated values up to a closing bracket. A final comma is allowed.
@@ -592,9 +709,38 @@
     primary() {
       const t = this.peek();
       const line = t.line;
-      if (t.type === "NUMBER" || t.type === "STRING") {
+      if (t.type === "NUMBER") {
         this.advance();
         return { type: "Literal", value: t.value, line };
+      }
+      if (t.type === "STRING") {
+        this.advance();
+        if (!t.parts) return { type: "Literal", value: t.value, line };
+        // Text with {expressions}: parse each expression on its own.
+        const parts = t.parts.map(part => {
+          if (part.kind === "text") return { kind: "text", value: part.value };
+          let tokens;
+          try {
+            tokens = lex(part.source, part.line);
+          } catch (error) {
+            if (error instanceof LanguageError) fail(line, "Inside the { } in this text: " + error.detail);
+            throw error;
+          }
+          const inner = new Parser(tokens);
+          inner.functionDepth = this.functionDepth;
+          let expr;
+          try {
+            expr = inner.expression();
+            if (inner.peek().type !== "EOF") {
+              fail(line, "Inside the { } in this text: I didn't expect " + describe(inner.peek()) + " after the value.");
+            }
+          } catch (error) {
+            if (error instanceof LanguageError) fail(line, "Inside the { } in this text: " + error.detail);
+            throw error;
+          }
+          return { kind: "expr", expr };
+        });
+        return { type: "Interpolation", parts, line };
       }
       if (this.match("true")) return { type: "Literal", value: true, line };
       if (this.match("false")) return { type: "Literal", value: false, line };
@@ -611,6 +757,7 @@
       if (this.match("[")) {
         return { type: "List", elements: this.items("]"), line };
       }
+      if (this.match("{")) return this.record(line);
       if (this.at("=")) fail(line, "I expected a value. To compare two values, use '=='.");
       fail(line, "I expected a value but found " + describe(t) + ".");
     }
@@ -703,9 +850,17 @@
     constructor(line) { this.line = line; }
   }
 
+  // A record stores named fields, in the order they were added.
+  class Record {
+    constructor() {
+      this.fields = new Map();
+    }
+  }
+
   function typeName(value) {
     if (value === null) return "nothing";
     if (Array.isArray(value)) return "a list";
+    if (value instanceof Record) return "a record";
     if (value instanceof UserFunction || value instanceof Builtin) return "a function";
     if (typeof value === "string") return "text";
     if (typeof value === "number") return "a number";
@@ -725,6 +880,22 @@
     if (typeof value === "boolean") return String(value);
     if (value instanceof UserFunction) return "<function " + value.node.name + ">";
     if (value instanceof Builtin) return "<built-in " + value.name + ">";
+    if (value instanceof Record) {
+      if (seen.has(value)) return "{...}";
+      if (depth > 50) throw new Error("This record is nested too deeply to display.");
+      seen.add(value);
+      const parts = [];
+      let size = 2;
+      for (const [key, item] of value.fields) {
+        const shownKey = /^[\p{L}_][\p{L}\p{N}_]*$/u.test(key) ? key : JSON.stringify(key);
+        const part = shownKey + ": " + format(item, true, seen, depth + 1);
+        size += part.length + 2;
+        if (size > MAX_TEXT) throw new Error("This value is too large to display.");
+        parts.push(part);
+      }
+      seen.delete(value);
+      return parts.length ? "{ " + parts.join(", ") + " }" : "{}";
+    }
     if (Array.isArray(value)) {
       if (seen.has(value)) return "[...]";
       if (depth > 50) throw new Error("This list is nested too deeply to display.");
@@ -824,7 +995,7 @@
 
     condition(value, line) {
       if (typeof value !== "boolean") {
-        fail(line, "A condition must be true or false, but got " + typeName(value) + ". Try a comparison like x > 0.");
+        fail(line, "A condition must be true or false, but got " + typeName(value) + ". Try a comparison like score > 0.");
       }
       return value;
     }
@@ -835,7 +1006,31 @@
       define("length", 1, 1, ([value], line) => {
         if (Array.isArray(value)) return value.length;
         if (typeof value === "string") return Array.from(value).length;
-        fail(line, "'length' needs a list or text, but got " + typeName(value) + ".");
+        if (value instanceof Record) return value.fields.size;
+        fail(line, "'length' needs a list, text or record, but got " + typeName(value) + ".");
+      });
+
+      const needRecord = (value, name, line) => {
+        if (!(value instanceof Record)) fail(line, "'" + name + "' needs a record, but got " + typeName(value) + ".");
+      };
+
+      define("keys", 1, 1, ([value], line) => {
+        needRecord(value, "keys", line);
+        return [...value.fields.keys()];
+      });
+
+      define("values", 1, 1, ([value], line) => {
+        needRecord(value, "values", line);
+        return [...value.fields.values()];
+      });
+
+      define("remove", 2, 2, ([value, key], line) => {
+        needRecord(value, "remove", line);
+        if (typeof key !== "string") fail(line, "A field name must be text, but got " + typeName(key) + ".");
+        if (!value.fields.has(key)) this.missingField(value, key, line);
+        const removed = value.fields.get(key);
+        value.fields.delete(key);
+        return removed;
       });
 
       define("push", 2, 2, ([list, value], line) => {
@@ -1100,20 +1295,40 @@
           return;
         }
         case "Assign": {
-          const value = this.evaluate(node.value, env);
-          if (node.target.type === "Variable") {
-            const name = node.target.name;
+          const line = node.line;
+          const target = node.target;
+          const compound = node.op && node.op !== "=" ? node.op[0] : null;
+          const combine = (old) => {
+            const value = this.evaluate(node.value, env);
+            return compound ? this.binary(compound, old, value, line) : value;
+          };
+          if (target.type === "Variable") {
+            const name = target.name;
             const owner = env.find(name);
-            if (!owner) this.unknown(name, env, node.line, true);
-            if (owner === this.builtins) fail(node.line, "'" + name + "' is a built-in function and can't be changed.");
-            owner.values.set(name, value);
-          } else {
-            const list = this.evaluate(node.target.object, env);
-            const index = this.evaluate(node.target.index, env);
-            if (typeof list === "string") fail(node.line, "Individual letters of text can't be changed. Create new text instead.");
-            this.checkIndex(list, index, node.line);
-            list[index] = value;
+            if (!owner) this.unknown(name, env, line, true);
+            if (owner === this.builtins) fail(line, "'" + name + "' is a built-in function and can't be changed.");
+            owner.values.set(name, combine(owner.values.get(name)));
+            return;
           }
+          const object = this.evaluate(target.object, env);
+          if (target.type === "Field") {
+            if (!(object instanceof Record)) {
+              fail(line, "I can only use '.' with a record, but this is " + typeName(object) + ".");
+            }
+            if (compound && !object.fields.has(target.name)) this.missingField(object, target.name, line);
+            object.fields.set(target.name, combine(object.fields.get(target.name)));
+            return;
+          }
+          const index = this.evaluate(target.index, env);
+          if (typeof object === "string") fail(line, "Individual letters of text can't be changed. Create new text instead.");
+          if (object instanceof Record) {
+            if (typeof index !== "string") fail(line, "A field name must be text, but got " + typeName(index) + ".");
+            if (compound && !object.fields.has(index)) this.missingField(object, index, line);
+            object.fields.set(index, combine(object.fields.get(index)));
+            return;
+          }
+          const position = this.checkIndex(object, index, line);
+          object[position] = combine(object[position]);
           return;
         }
         case "Print": {
@@ -1156,46 +1371,8 @@
           }
           return;
         }
-        case "For": {
-          const start = this.evaluate(node.start, env);
-          const stop = this.evaluate(node.stop, env);
-          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(stop)) {
-            fail(node.line, "'for' needs whole numbers for its start and end, for example for i from 1 to 10.");
-          }
-          let step;
-          if (node.step) {
-            step = this.evaluate(node.step, env);
-            if (!Number.isSafeInteger(step)) {
-              fail(node.step.line, "'for' needs a whole number after 'by', for example for i from 0 to 10 by 2.");
-            }
-            if (step === 0) fail(node.step.line, "The step after 'by' can't be 0, because the loop would never move forward.");
-          } else {
-            // Without 'by', count up or down by 1, depending on the start and end.
-            step = start <= stop ? 1 : -1;
-          }
-          // Both the starting number and the ending number are included.
-          // If the step points away from the end, the loop does not run at all.
-          for (let i = start; step > 0 ? i <= stop : i >= stop; i += step) {
-            this.tick(node.line);
-            const loopEnv = new Environment(env);
-            loopEnv.values.set(node.name, i);
-            if (!this.runLoopBody(node.body, loopEnv)) break;
-          }
-          return;
-        }
-        case "ForEach": {
-          const items = this.evaluate(node.items, env);
-          if (!Array.isArray(items) && typeof items !== "string") {
-            fail(node.line, "'for each' needs a list or text, but got " + typeName(items) + ".");
-          }
-          // Go through a snapshot, so changing the list inside the loop doesn't confuse it.
-          const values = typeof items === "string" ? Array.from(items) : items.slice();
-          for (const value of values) {
-            this.tick(node.line);
-            const loopEnv = new Environment(env);
-            loopEnv.values.set(node.name, value);
-            if (!this.runLoopBody(node.body, loopEnv)) break;
-          }
+        case "ForIn": {
+          this.runForIn(node, env);
           return;
         }
         case "Stop":
@@ -1214,6 +1391,63 @@
       }
     }
 
+    // Run "for name in values", optionally with "by step".
+    runForIn(node, env) {
+      let step = null;
+      if (node.step) {
+        step = this.evaluate(node.step, env);
+        if (!Number.isSafeInteger(step)) {
+          fail(node.step.line, "'for' needs a whole number after 'by', for example for count in 0..10 by 2.");
+        }
+        if (step === 0) fail(node.step.line, "The step after 'by' can't be 0, because the loop would never move forward.");
+      }
+      const runValue = value => {
+        this.tick(node.line);
+        const loopEnv = new Environment(env);
+        loopEnv.values.set(node.name, value);
+        return this.runLoopBody(node.body, loopEnv);
+      };
+
+      // A range written directly in the loop is counted lazily, so huge ranges don't fill memory.
+      if (node.iterable.type === "Range") {
+        const start = this.evaluate(node.iterable.start, env);
+        const stop = this.evaluate(node.iterable.end, env);
+        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(stop)) {
+          fail(node.line, "A range needs whole numbers on both sides of '..', for example for count in 1..10.");
+        }
+        if (step === null) step = start <= stop ? 1 : -1;
+        for (let value = start; step > 0 ? value <= stop : value >= stop; value += step) {
+          if (!runValue(value)) break;
+        }
+        return;
+      }
+
+      const items = this.evaluate(node.iterable, env);
+      let values;
+      if (Array.isArray(items)) values = items.slice();
+      else if (typeof items === "string") values = Array.from(items);
+      else if (items instanceof Record) values = [...items.fields.keys()];
+      else fail(node.line, "'for ... in' needs a list, text, record or range, but got " + typeName(items) + ".");
+      // Go through a snapshot, so changing the list inside the loop doesn't confuse it.
+      if (step === null) step = 1;
+      if (step > 0) {
+        for (let index = 0; index < values.length; index += step) {
+          if (!runValue(values[index])) break;
+        }
+      } else {
+        for (let index = values.length - 1; index >= 0; index += step) {
+          if (!runValue(values[index])) break;
+        }
+      }
+    }
+
+    missingField(record, key, line) {
+      const names = [...record.fields.keys()];
+      const hint = suggest(key, names);
+      fail(line, "This record has no field '" + key + "'." + (hint || (names.length ? " Its fields are: " + names.join(", ") + "." : " It has no fields yet.")));
+    }
+
+    // Returns the real position in the list or text. Negative positions count from the end: -1 is the last item.
     checkIndex(object, index, line) {
       const isText = typeof object === "string";
       if (!Array.isArray(object) && !isText) {
@@ -1225,16 +1459,18 @@
       const chars = isText ? Array.from(object) : object;
       const kind = isText ? "text" : "list";
       if (chars.length === 0) fail(line, "This " + kind + " is empty, so there is no position " + index + ".");
-      if (index < 0 || index >= chars.length) {
-        fail(line, "There is no position " + index + " in this " + kind + ". The first position is 0 and the last is " + (chars.length - 1) + ".");
+      const position = index < 0 ? chars.length + index : index;
+      if (position < 0 || position >= chars.length) {
+        fail(line, "There is no position " + index + " in this " + kind + ". The first position is 0 and the last is " + (chars.length - 1) + " (or -1, counting from the end).");
       }
-      return chars;
+      return position;
     }
 
-    contains(container, value, line) {
+    // value in container: list membership, substring of text, or field name of a record.
+    isIn(value, container, line) {
       if (typeof container === "string") {
         if (typeof value !== "string") {
-          fail(line, "'contains' can only look for text inside text, but got " + typeName(value) + ".");
+          fail(line, "'in' can only look for text inside text, but got " + typeName(value) + ".");
         }
         return container.includes(value);
       }
@@ -1244,12 +1480,28 @@
         }
         return false;
       }
-      fail(line, "'contains' needs a list or text on its left, but got " + typeName(container) + ".");
+      if (container instanceof Record) {
+        if (typeof value !== "string") {
+          fail(line, "'in' can only look for a field name (text) in a record, but got " + typeName(value) + ".");
+        }
+        return container.fields.has(value);
+      }
+      fail(line, "'in' needs a list, text or record on its right, but got " + typeName(container) + ".");
     }
 
     equal(a, b, line, seen = new Map()) {
       this.tick(line);
       if (a === b) return true;
+      if (a instanceof Record && b instanceof Record) {
+        if (a.fields.size !== b.fields.size) return false;
+        if (seen.has(a) && seen.get(a).has(b)) return true;
+        if (!seen.has(a)) seen.set(a, new Set());
+        seen.get(a).add(b);
+        for (const [key, item] of a.fields) {
+          if (!b.fields.has(key) || !this.equal(item, b.fields.get(key), line, seen)) return false;
+        }
+        return true;
+      }
       if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
       // A list can contain itself; remember pairs already compared.
       if (seen.has(a) && seen.get(a).has(b)) return true;
@@ -1274,10 +1526,50 @@
         }
         case "List":
           return node.elements.map(element => this.evaluate(element, env));
+        case "Record": {
+          const record = new Record();
+          for (const entry of node.entries) record.fields.set(entry.key, this.evaluate(entry.value, env));
+          return record;
+        }
+        case "Field": {
+          const object = this.evaluate(node.object, env);
+          if (!(object instanceof Record)) {
+            fail(line, "I can only use '.' to read a field of a record, but this is " + typeName(object) + ".");
+          }
+          if (!object.fields.has(node.name)) this.missingField(object, node.name, line);
+          return object.fields.get(node.name);
+        }
+        case "Range": {
+          const start = this.evaluate(node.start, env);
+          const stop = this.evaluate(node.end, env);
+          if (!Number.isSafeInteger(start) || !Number.isSafeInteger(stop)) {
+            fail(line, "A range needs whole numbers on both sides of '..', for example 1..10.");
+          }
+          const size = Math.abs(stop - start) + 1;
+          if (size > MAX_LIST) fail(line, "This list is too big.");
+          const step = start <= stop ? 1 : -1;
+          const result = [];
+          for (let value = start; step > 0 ? value <= stop : value >= stop; value += step) result.push(value);
+          return result;
+        }
+        case "Interpolation": {
+          let result = "";
+          for (const part of node.parts) {
+            const piece = part.kind === "text" ? part.value : this.show(this.evaluate(part.expr, env), line);
+            if (result.length + piece.length > MAX_TEXT) fail(line, "This text is too long.");
+            result += piece;
+          }
+          return result;
+        }
         case "Index": {
           const object = this.evaluate(node.object, env);
           const index = this.evaluate(node.index, env);
-          return this.checkIndex(object, index, line)[index];
+          if (object instanceof Record) {
+            if (typeof index !== "string") fail(line, "A field name must be text, but got " + typeName(index) + ".");
+            if (!object.fields.has(index)) this.missingField(object, index, line);
+            return object.fields.get(index);
+          }
+          return object instanceof Record ? null : (typeof object === "string" ? Array.from(object) : object)[this.checkIndex(object, index, line)];
         }
         case "Unary": {
           const value = this.evaluate(node.operand, env);
@@ -1310,7 +1602,10 @@
     binary(op, left, right, line) {
       if (op === "==") return this.equal(left, right, line);
       if (op === "!=") return !this.equal(left, right, line);
-      if (op === "contains") return this.contains(left, right, line);
+      if (op === "in" || op === "not in") {
+        const found = this.isIn(left, right, line);
+        return op === "in" ? found : !found;
+      }
 
       if (op === "+") {
         if (typeof left === "number" && typeof right === "number") {

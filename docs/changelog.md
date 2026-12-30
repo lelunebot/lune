@@ -2,6 +2,37 @@
 
 Hier steht, was sich in jeder Version von Lune geändert hat. Die neueste Version steht oben.
 
+## v0.3.0 – veröffentlicht – 2026-12-30
+
+Version 0.3 führt das [Lune-Sprachsystem](sprachsystem.md) ein: **Zeichen zum Rechnen, Vergleichen und für Daten, Wörter für den Ablauf und für Blöcke.** Für jedes Konzept gibt es genau eine empfohlene Schreibweise.
+
+### Sprache
+
+- Vergleiche werden nur noch mit Zeichen geschrieben: `==`, `!=`, `<`, `>`, `<=`, `>=`. Die Wortvergleiche aus Version 0.2 wurden entfernt und führen zu einer Fehlermeldung, die die neue Schreibweise nennt.
+- Neuer Operator `in` mit derselben Rangstufe wie die Vergleiche: `wert in liste`, `teil in text`, `schlüssel in datensatz`. Dazu `not in`. Er ersetzt den Operator `contains`.
+- `for name in werte` geht Listen, Text, die Schlüssel eines Datensatzes und Bereiche durch. Es ersetzt `for each`.
+- Bereiche `start..ende` mit beiden Grenzen, auch rückwärts. In `for`-Schleifen: `for count in 1..10`, `for countdown in 10..1`, `for even_number in 0..10 by 2`. Bereiche in Schleifen werden Zahl für Zahl durchlaufen.
+- Die alte Zählschleife mit `from` und `to` wurde entfernt und führt zu einer Fehlermeldung mit der neuen Schreibweise.
+- Zusammengesetzte Zuweisung `+=`, `-=`, `*=`, `/=` für Variablen, Listenelemente und Datensatzfelder. `+=` hängt bei Text an.
+- Datensätze: `{ name: "Sam", score: 0 }`, Zugriff mit `person.name` oder `person["full name"]`, neue Felder durch Zuweisung, `keys`, `values`, `remove`, `length`.
+- Einsetzung im Text: `"Hi {name}, you have {score} points"`. `{{` und `}}` ergeben einzelne geschweifte Klammern.
+- Negative Indexe: `liste[-1]` ist das letzte Element, auch bei Text.
+- `then` nach `if` und `else if` sowie `do` nach `while` bleiben erforderlich wie in Version 0.2.
+- Nicht mehr reserviert: `each`, `from`, `to`, `is`, `greater`, `less`, `than`, `least`, `most`, `contains`.
+
+### Spielwiese
+
+- Werkzeugleiste mit den Wörtern und Zeichen des neuen Systems. Die Schaltflächen für `for each` und `is` entfallen.
+- Syntaxhervorhebung für die neuen Schlüsselwörter, Operatoren, Einsetzungen im Text und Schlüssel von Datensätzen.
+- Automatisches Einrücken auch nach `for` … `in`.
+- Versionsanzeige: „Version 0.3“.
+- Das offizielle Code-Farbschema „Lune Mono“ verwendet nur die einfarbige Palette. Siehe [Farben und Code-Design](design/farben.md).
+
+### Dokumentation
+
+- Neu: [Sprachsystem](sprachsystem.md), [Referenz](referenz.md) mit Grammatik, [Stil-Guide](stil.md), [Umstieg von 0.2](migration-0.3.md), [Datensätze](sprache/records.md) und [Farben und Code-Design](design/farben.md).
+- Alle Seiten verwenden die neue Schreibweise und beschreibende Namen.
+
 ## v0.2.0 – veröffentlicht – 2026-12-30
 
 ### Sprache
@@ -11,7 +42,7 @@ Hier steht, was sich in jeder Version von Lune geändert hat. Die neueste Versio
 - Vergleiche mit Wörtern: `is`, `is not`, `is greater than`, `is less than`, `is at least` und `is at most`. Die Zeichen `==`, `!=`, `>`, `<`, `>=` und `<=` funktionieren weiterhin.
 - `contains` prüft, ob eine Liste einen Wert oder ein Text einen Teiltext enthält.
 - Neue eingebaute Funktionen: `uppercase`, `lowercase`, `trim`, `split`, `join`, `replace`, `reverse`, `sort`, `range`, `sum`, `min`, `max` und `slice`.
-- `for i from 10 to 1` zählt jetzt rückwärts, statt einen Fehler zu melden. Mit `by` lässt sich die Schrittweite festlegen, zum Beispiel `for i from 0 to 10 by 2`. Negative Schrittweiten sind erlaubt, `by 0` ist ein Fehler.
+- `for countdown from 10 to 1` zählt jetzt rückwärts, statt einen Fehler zu melden. Mit `by` lässt sich die Schrittweite festlegen, zum Beispiel `for even_number from 0 to 10 by 2`. Negative Schrittweiten sind erlaubt, `by 0` ist ein Fehler.
 - Neue reservierte Wörter: `stop`, `skip`, `each`, `in`, `is`, `greater`, `less`, `than`, `least`, `most`, `contains` und `by`.
 - Alle übrigen Programme aus Version 0.1 funktionieren weiterhin.
 - Fehlermeldungen schlagen beim Lesen zuerst eine ähnliche eigene Variable oder Funktion vor, erst danach eine eingebaute Funktion. Beim Ändern einer unbekannten Variablen werden nur eigene Namen vorgeschlagen.

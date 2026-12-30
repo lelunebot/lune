@@ -120,14 +120,14 @@ print colors[2]
 Fehlermeldung:
 
 ```text
-Line 2: There is no position 2 in this list. The first position is 0 and the last is 1.
+Line 2: There is no position 2 in this list. The first position is 0 and the last is 1 (or -1, counting from the end).
 ```
 
 ### Eine Funktion bekommt die falsche Anzahl an Werten
 
 ```lune-error
-function add(a, b)
-  return a + b
+function add(first, second)
+  return first + second
 end
 
 print add(1)
@@ -150,8 +150,12 @@ end
 Fehlermeldung:
 
 ```text
-Line 1: A condition must be true or false, but got a number. Try a comparison like x > 0.
+Line 1: A condition must be true or false, but got a number. Try a comparison like score > 0.
 ```
+
+### Eine Schreibweise aus Version 0.2
+
+Version 0.3 hat einige Schreibweisen ersetzt. Lune erkennt die alte Schreibweise und nennt die neue. Welche das sind, steht unter [Umstieg von 0.2](../migration-0.3.md).
 
 ## Schreibweisen aus anderen Sprachen
 
@@ -161,10 +165,9 @@ Lune weist bei einigen Schreibweisen auf die passende Alternative hin:
 | --- | --- |
 | `&&`, `||` | `and`, `or` |
 | `!` zum Umkehren | `not` |
-| `x += 1`, `x++` | `x = x + 1` |
-| `x -= 1` | `x = x - 1` |
+| `score++` | `score += 1` |
 | `**` | Mehrfach mit `*` multiplizieren oder eine Schleife verwenden |
-| `{` und `}` für Blöcke | Blöcke mit `end` abschließen |
+| `{` und `}` für Blöcke | Blöcke mit `end` abschließen. `{ }` wird für [Datensätze](records.md) und für Einsetzungen im Text verwendet |
 | `×`, `÷` | `*`, `/` |
 
 Schreibe Befehle immer klein, zum Beispiel `print` und nicht `Print`.

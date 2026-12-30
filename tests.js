@@ -101,9 +101,9 @@ output("if false then\n print 1\nelse\n if true then\n print 2\n end\nend", [2])
 output("let n = 0\nwhile n < 3 do\n n = n + 1\n print n\nend", [1, 2, 3]);
 output("while false do print 1 end", []);
 output("let n = 0\nrepeat 3 times\n let x = 2\n n = n + x\nend\nrepeat 0 times\n print 99\nend\nprint n", [6]);
-output("for i from 1 to 4\n print i\nend", [1, 2, 3, 4]);
-output("for i from -1 to 0\n for j from 1 to 2\n print i, j\n end\nend", ["-1 1", "-1 2", "0 1", "0 2"]);
-output("let endValue = 2\nfor i from 1 to endValue\n endValue = 1\n print i\nend", [1, 2]);
+output("for i in 1..4\n print i\nend", [1, 2, 3, 4]);
+output("for i in -1..0\n for j in 1..2\n print i, j\n end\nend", ["-1 1", "-1 2", "0 1", "0 2"]);
+output("let endValue = 2\nfor i in 1..endValue\n endValue = 1\n print i\nend", [1, 2]);
 
 output('function greet(name)\n return "Hello " + name\nend\nprint greet("Sam")', ["Hello Sam"]);
 output("function nothingHere()\n print 1\nend\nprint nothingHere()", ["1", "nothing"]);
@@ -176,7 +176,7 @@ error('print 1 < "a"', /can't compare/, 1);
 error("print not 1", /condition must be true or false/, 1);
 error('print -"a"', /needs a number/, 1);
 error("print [1, 2][2]", /first position is 0 and the last is 1/, 1);
-error("print [1][-1]", /no position -1/, 1);
+output("print [1][-1]", [1]);
 error("print [1][0.5]", /position must be a whole number/, 1);
 error("print [][0]", /list is empty/, 1);
 error("print 5[0]", /only use/, 1);
@@ -190,9 +190,9 @@ error("if true then\n let hidden = 1\nend\nprint hidden", /don't know the variab
 error("repeat -1 times\nend", /whole number/, 1);
 error("repeat 1.5 times\nend", /whole number/, 1);
 // v0.2: counting down is allowed now (see the v0.2 tests below).
-output("for i from 3 to 1\n print i\nend", [3, 2, 1]);
-error("for i from 1 to 2.5\nend", /whole numbers/, 1);
-error("print length(3)", /needs a list or text/, 1);
+output("for i in 3..1\n print i\nend", [3, 2, 1]);
+error("for i in 1..2.5\nend", /whole numbers/, 1);
+error("print length(3)", /needs a list, text or record/, 1);
 error("push(3, 1)", /needs a list/, 1);
 error("pop([])", /list is empty/, 1);
 error("print random(5, 1)", /must not be bigger/, 1);
@@ -204,7 +204,7 @@ error("print round(1, 20)", /second value/, 1);
 error("print ask()", /needs an input method/, 1);
 error("let length = 1", /built-in function/, 1);
 error("length = 1", /built-in function/, 1);
-error("let x = 1\nx++", /x = x \+ 1/, 2);
+error("let x = 1\nx++", /score = score \+ 1/, 2);
 error("let 2x = 1", /cannot start with a number/, 1);
 error("while true do\nend", /too many steps/, 1, { maxSteps: 1000 });
 error("repeat 5 times\n print 1\nend", /too many steps/, undefined, { maxSteps: 3 });
@@ -229,19 +229,19 @@ test("syntax errors prevent any execution", () => {
 // ---------------------------------------------------------------------------
 
 // 1. Loop control: stop and skip
-output("for i from 1 to 5\n if i == 3 then stop end\n print i\nend\nprint \"done\"", [1, 2, "done"]);
-output("for i from 1 to 5\n if i == 3 then skip end\n print i\nend", [1, 2, 4, 5]);
+output("for i in 1..5\n if i == 3 then stop end\n print i\nend\nprint \"done\"", [1, 2, "done"]);
+output("for i in 1..5\n if i == 3 then skip end\n print i\nend", [1, 2, 4, 5]);
 output("let n = 0\nwhile n < 10 do\n n = n + 1\n if n == 2 then skip end\n if n == 4 then stop end\n print n\nend", [1, 3]);
 output("repeat 5 times\n stop\n print \"never\"\nend\nprint \"after\"", ["after"]);
 output("repeat 3 times\n skip\n print \"never\"\nend\nprint \"after\"", ["after"]);
 output("repeat 3 times stop end\nprint 1", [1]);
-output("let fruits = [\"a\", \"b\", \"c\", \"d\"]\nfor each f in fruits\n if f is \"b\" then skip end\n if f is \"d\" then stop end\n print f\nend", ["a", "c"]);
-output("for i from 1 to 3\n for j from 1 to 3\n  if j == 2 then stop end\n  print i, j\n end\nend", ["1 1", "2 1", "3 1"]);
-output("for i from 1 to 3\n for j from 1 to 3\n  if j == 2 then skip end\n  print i, j\n end\n if i == 2 then stop end\nend", ["1 1", "1 3", "2 1", "2 3"]);
-output("for i from 1 to 2\n if true then\n  stop\n end\n print \"never\"\nend\nprint \"after\"", ["after"]);
-output("for i from 5 to 1\n if i == 3 then stop end\n print i\nend", [5, 4]);
-output("function firstEven(list)\n for each n in list\n  if n % 2 == 0 then return n end\n end\n return nothing\nend\nprint firstEven([1, 3, 4, 6])", [4]);
-output("function f()\n repeat 3 times\n  stop\n end\n return \"finished\"\nend\nfor i from 1 to 2\n print f()\nend", ["finished", "finished"]);
+output("let fruits = [\"a\", \"b\", \"c\", \"d\"]\nfor f in fruits\n if f == \"b\" then skip end\n if f == \"d\" then stop end\n print f\nend", ["a", "c"]);
+output("for i in 1..3\n for j in 1..3\n  if j == 2 then stop end\n  print i, j\n end\nend", ["1 1", "2 1", "3 1"]);
+output("for i in 1..3\n for j in 1..3\n  if j == 2 then skip end\n  print i, j\n end\n if i == 2 then stop end\nend", ["1 1", "1 3", "2 1", "2 3"]);
+output("for i in 1..2\n if true then\n  stop\n end\n print \"never\"\nend\nprint \"after\"", ["after"]);
+output("for i in 5..1\n if i == 3 then stop end\n print i\nend", [5, 4]);
+output("function firstEven(list)\n for n in list\n  if n % 2 == 0 then return n end\n end\n return nothing\nend\nprint firstEven([1, 3, 4, 6])", [4]);
+output("function f()\n repeat 3 times\n  stop\n end\n return \"finished\"\nend\nfor i in 1..2\n print f()\nend", ["finished", "finished"]);
 output("repeat 2 times\n function f()\n  repeat 1 times\n   stop\n  end\n  return \"inner\"\n end\n print f()\nend", ["inner", "inner"]);
 test("'skip' in a loop that never ends still respects the step limit", () => {
   const result = run("while true do\n skip\nend", { maxSteps: 200 });
@@ -260,59 +260,26 @@ error("let skip = 1", /'skip' is a special word/, 1);
 error("repeat 2 times\n stop 5\nend", /didn't expect '5'/, 2);
 
 // 2. For each
-output("let fruits = [\"apple\", \"pear\", \"plum\"]\nfor each fruit in fruits\n print fruit\nend", ["apple", "pear", "plum"]);
-output("for each fruit in [\"apple\", \"pear\"] do\n print uppercase(fruit)\nend", ["APPLE", "PEAR"]);
-output("for each letter in \"Lune\"\n print letter\nend", ["L", "u", "n", "e"]);
-output("for each letter in \"a😀b\" do print letter end", ["a", "😀", "b"]);
-output("for each x in []\n print x\nend\nfor each x in \"\"\n print x\nend\nprint \"empty\"", ["empty"]);
-output("for each row in [[1, 2], [3]]\n print sum(row)\nend", [3, 3]);
-output("let total = 0\nfor each n in [1, 2, 3]\n total = total + n\nend\nprint total", [6]);
-output("for each n in range(1, 3)\n for each m in range(1, 2)\n  print n, m\n end\nend", ["1 1", "1 2", "2 1", "2 2", "3 1", "3 2"]);
-output("let list = [1, 2]\nfor each n in list\n push(list, 9)\n print n\nend\nprint length(list)", [1, 2, 4]);
-output("for each n in [1, 2]\n n = 5\n print n\nend", [5, 5]);
-error("for each n in [1]\nend\nprint n", /don't know the variable 'n'/, 3);
-error("for each x in 5\nend", /'for each' needs a list or text, but got a number/, 1);
-error("for each x in true\nend", /'for each' needs a list or text/, 1);
-error("for each x in nothing\nend", /'for each' needs a list or text, but got nothing/, 1);
-error("for each x of [1]\nend", /expected 'in'/, 1);
-error("for each each in [1]\nend", /'each' is a special word/, 1);
-error("for each x in [1]\n print x", /missing its closing 'end'/, 1);
+output("let fruits = [\"apple\", \"pear\", \"plum\"]\nfor fruit in fruits\n print fruit\nend", ["apple", "pear", "plum"]);
+output("for fruit in [\"apple\", \"pear\"] do\n print uppercase(fruit)\nend", ["APPLE", "PEAR"]);
+output("for letter in \"Lune\"\n print letter\nend", ["L", "u", "n", "e"]);
+output("for letter in \"a😀b\" do print letter end", ["a", "😀", "b"]);
+output("for x in []\n print x\nend\nfor x in \"\"\n print x\nend\nprint \"empty\"", ["empty"]);
+output("for row in [[1, 2], [3]]\n print sum(row)\nend", [3, 3]);
+output("let total = 0\nfor n in [1, 2, 3]\n total = total + n\nend\nprint total", [6]);
+output("for n in range(1, 3)\n for m in range(1, 2)\n  print n, m\n end\nend", ["1 1", "1 2", "2 1", "2 2", "3 1", "3 2"]);
+output("let list = [1, 2]\nfor n in list\n push(list, 9)\n print n\nend\nprint length(list)", [1, 2, 4]);
+output("for n in [1, 2]\n n = 5\n print n\nend", [5, 5]);
+error("for n in [1]\nend\nprint n", /don't know the variable 'n'/, 3);
+error("for x in 5\nend", /'for ... in' needs a list, text, record or range, but got a number/, 1);
+error("for x in true\nend", /'for ... in' needs a list, text, record or range/, 1);
+error("for x in nothing\nend", /'for ... in' needs a list, text, record or range, but got nothing/, 1);
+error("for x of [1]\nend", /expected 'in'/, 1);
+output("for each in [1]\n print each\nend", [1]);
+error("for x in [1]\n print x", /missing its closing 'end'/, 1);
 error("let in = 1", /'in' is a special word/, 1);
 
-// 3. Word comparisons
-output("print 1 is 1, 1 is 2, \"a\" is \"a\", true is true, nothing is nothing", ["true false true true true"]);
-output("print 1 is not 2, 1 is not 1, [1, 2] is [1, 2], [1] is not [2]", ["true false true true"]);
-output("print 3 is greater than 2, 2 is greater than 2, 2 is less than 3, 3 is less than 3", ["true false true false"]);
-output("print 2 is at least 2, 1 is at least 2, 2 is at most 2, 3 is at most 2", ["true false true false"]);
-output("print \"b\" is greater than \"a\", \"a\" is at most \"a\", \"apple\" is less than \"banana\"", ["true true true"]);
-output("let age = 12\nif age is at least 12 then print \"ok\" end\nwhile age is greater than 10 do\n age = age - 1\nend\nprint age", ["ok", 10]);
-output("print not 1 is 2, 1 is 1 and 2 is 2, 1 is 2 or 3 is 3", ["true true true"]);
-output("print 1 + 2 is 3, 2 * 3 is greater than 5, -1 is less than 0", ["true true true"]);
-output("print 1 is less than 2 == true, 1 == 2 is less than 3, (1 is 2) is false", ["true false true"]);
-output("print 1 is\n2, 1 is not\n1", ["false false"]);
-output("let at = 5\nprint 5 is at, at is at least 5, at is at most 4", ["true true false"]);
-output("print 1 is 1 is true", [true]);
-
-error("print 1 is greater 2", /expected 'than'/, 1);
-error("print 1 is less 2", /expected 'than'/, 1);
-output('print 1 is "1"', [false]);
-error("print 1 is greater than \"a\"", /can't compare/, 1);
-error("print true is less than false", /can't compare/, 1);
-error("print 1 is", /expected a value/, 1);
-error("print 1 is at least", /expected a value/, 1);
-error("let is = 1", /'is' is a special word/, 1);
-
-// 4. contains
-output("print [1, 2, 3] contains 2, [1, 2] contains 5, [] contains 1", ["true false false"]);
-output("print [[1]] contains [1], [\"a\"] contains \"a\", [1] contains \"1\", [nothing] contains nothing", ["true true false true"]);
-output('print "hello" contains "ell", "hello" contains "z", "hello" contains "", "" contains ""', ["true false true true"]);
-output("print not [1] contains 2, [1] contains 1 and \"ab\" contains \"b\"", ["true true"]);
-output("print [1] contains 1 == true, \"x\" + \"y\" contains \"xy\"", ["true true"]);
-output("let fruits = [\"apple\"]\nif fruits contains \"apple\" then print \"yes\" end", ["yes"]);
-error("print 5 contains 5", /'contains' needs a list or text on its left, but got a number/, 1);
-error("print \"abc\" contains 1", /'contains' can only look for text inside text, but got a number/, 1);
-error("print [1] contains", /expected a value/, 1);
-error("let contains = 1", /'contains' is a special word/, 1);
+// 3. Word comparisons and 'contains' were removed in v0.3 (see the migration tests below).
 
 // 5. New built-ins
 output('print uppercase("Hello!")', ["HELLO!"]);
@@ -364,22 +331,22 @@ error("print slice([1, 2], 0)", /needs 3 values, but got 2/, 1);
 error("let sum = 1", /built-in function/, 1);
 
 // 6. Counting down and 'by'
-output("for i from 3 to 1\n print i\nend", [3, 2, 1]);
-output("for i from 0 to -2\n print i\nend", [0, -1, -2]);
-output("for i from 2 to 2\n print i\nend", [2]);
-output("for i from 0 to 10 by 2\n print i\nend", [0, 2, 4, 6, 8, 10]);
-output("for i from 0 to 9 by 2\n print i\nend", [0, 2, 4, 6, 8]);
-output("for i from 10 to 0 by -3\n print i\nend", [10, 7, 4, 1]);
-output("for i from 1 to 5 by -1\n print \"never\"\nend\nfor i from 5 to 1 by 1\n print \"never\"\nend\nprint \"done\"", ["done"]);
-output("let step = 3\nfor i from 1 to 7 by step\n print i\nend", [1, 4, 7]);
-output("for i from 1 to 5 by\n 2\n print i\nend", [1, 3, 5]);
-output("for i from 1 to 3 by 1\n if i == 2 then skip end\n print i\nend", [1, 3]);
+output("for i in 3..1\n print i\nend", [3, 2, 1]);
+output("for i in 0..-2\n print i\nend", [0, -1, -2]);
+output("for i in 2..2\n print i\nend", [2]);
+output("for i in 0..10 by 2\n print i\nend", [0, 2, 4, 6, 8, 10]);
+output("for i in 0..9 by 2\n print i\nend", [0, 2, 4, 6, 8]);
+output("for i in 10..0 by -3\n print i\nend", [10, 7, 4, 1]);
+output("for i in 1..5 by -1\n print \"never\"\nend\nfor i in 5..1 by 1\n print \"never\"\nend\nprint \"done\"", ["done"]);
+output("let step = 3\nfor i in 1..7 by step\n print i\nend", [1, 4, 7]);
+output("for i in 1..5 by\n 2\n print i\nend", [1, 3, 5]);
+output("for i in 1..3 by 1\n if i == 2 then skip end\n print i\nend", [1, 3]);
 
-error("for i from 1 to 3 by 0\nend", /can't be 0/, 1);
-error("for i from 1 to 3 by 0.5\nend", /whole number after 'by'/, 1);
-error('for i from 1 to 3 by "2"\nend', /whole number after 'by'/, 1);
-error("for i from 1 to 3 by\nend", /expected a value/, 2);
-error("for i from 1.5 to 3\nend", /whole numbers/, 1);
+error("for i in 1..3 by 0\nend", /can't be 0/, 1);
+error("for i in 1..3 by 0.5\nend", /whole number after 'by'/, 1);
+error('for i in 1..3 by "2"\nend', /whole number after 'by'/, 1);
+error("for i in 1..3 by\nend", /expected a value/, 2);
+error("for i in 1.5..3\nend", /whole numbers/, 1);
 error("let by = 1", /'by' is a special word/, 1);
 
 // Assignment to an unknown name never suggests a built-in function.
@@ -412,6 +379,163 @@ test("reading an unknown name prefers a close user variable over built-ins", () 
   assert.strictEqual(run("let unrelated = 1\nprint score").error.message, "Line 2: I don't know the variable 'score'. Did you mean 'sort'?");
 });
 
+// ---------------------------------------------------------------------------
+// Lune v0.3: the language system
+// ---------------------------------------------------------------------------
+
+// 1. Removed v0.2 word comparisons and 'contains' give migration errors
+error("print 1 is 1", /^Line 1: 'is' was removed in Lune 0\.3\. Use '==' instead\.$/, 1);
+error("print 1 is not 2", /'is not' was removed in Lune 0\.3\. Use '!=' instead\./, 1);
+error("print 3 is greater than 2", /'is greater than' was removed in Lune 0\.3\. Use '>' instead\./, 1);
+error("print 3 is less than 2", /'is less than' was removed in Lune 0\.3\. Use '<' instead\./, 1);
+error("print\n\n2 is at least 1", /^Line 3: 'is at least' was removed in Lune 0\.3\. Use '>=' instead\.$/, 3);
+error("print 2 is at most 1", /'is at most' was removed in Lune 0\.3\. Use '<=' instead\./, 1);
+error("print [1, 2] contains 2", /^Line 1: 'contains' was removed in Lune 0\.3\. Use: value in list$/, 1);
+error('print "hello" contains "ell"', /'contains' was removed/, 1);
+error("if 1 is 1 then print 1 end", /'is' was removed/, 1);
+error("let age = 3\nwhile age is greater than 1 do\n age = age - 1\nend", /'is greater than' was removed/, 2);
+// The removed words are no longer reserved, so they can be variable names again.
+output("let is = 1\nlet contains = 2\nlet from = 3\nlet each = 4\nlet greater = 5\nprint is, contains, from, each, greater", ["1 2 3 4 5"]);
+output("let least = 7\nprint least", [7]);
+
+// 2. 'in' and 'not in'
+output("print 2 in [1, 2, 3], 5 in [1, 2], 1 in []", ["true false false"]);
+output('print "ell" in "hello", "z" in "hello", "" in "abc"', ["true false true"]);
+output("print [1] in [[1], [2]], [1] in [1], \"1\" in [1]", ["true false false"]);
+output('let person = { name: "Sam" }\nprint "name" in person, "age" in person, "age" not in person', ["true false true"]);
+output("print 3 not in [1, 2], 1 not in [1, 2]", ["true false"]);
+output("print not 1 in [1], not (1 in [2])", ["false true"]);
+output('print "a" + "b" in "xaby", 1 + 1 in [2]', ["true true"]);
+output("print 2 in [1, 2] == true, 2 in 1..3", ["true true"]);
+output('if "Sam" in ["Sam", "Alex"] then print "yes" end', ["yes"]);
+output("print 1 in\n[1]", [true]);
+error("print 1 in 5", /'in' needs a list, text or record on its right, but got a number/, 1);
+error('print 1 in "abc"', /'in' can only look for text inside text, but got a number/, 1);
+error('print 1 in { a: 1 }', /field name \(text\) in a record/, 1);
+error("print 1 in", /expected a value/, 1);
+error("print 1 not 2", /didn't expect/, 1);
+
+// 3. 'then' and 'do' stay required
+error("if true print 2 end", /expected 'then'/, 1);
+error("while true print 2 end", /expected 'do'/, 1);
+error("if true\n print 2\nend", /expected 'then'/, 1);
+error("while true\n print 2\nend", /expected 'do'/, 1);
+error("if false then\n print 1\nelse if true\n print 2\nend", /expected 'then'/, 3);
+output("if true then print 1 else print 2 end\nwhile false do print 3 end", [1]);
+
+// 4. Ranges and 'for ... in'
+output("print 1..5, 5..1, 3..3, -2..1, 0..0", ["[1, 2, 3, 4, 5] [5, 4, 3, 2, 1] [3] [-2, -1, 0, 1] [0]"]);
+output("print 1 + 1..2 * 2, length(1..100)", ["[2, 3, 4] 100"]);
+output("let numbers = 2..4\nprint numbers, numbers[-1], 3 in numbers", ["[2, 3, 4] 4 true"]);
+output("for count in 1..4\n print count\nend", [1, 2, 3, 4]);
+output("for count in 4..1\n print count\nend", [4, 3, 2, 1]);
+output("for count in 0..10 by 2\n print count\nend", [0, 2, 4, 6, 8, 10]);
+output("for count in 10..0 by -2\n print count\nend", [10, 8, 6, 4, 2, 0]);
+output("for count in 1..5 by -1\n print \"never\"\nend\nfor count in 5..1 by 1\n print \"never\"\nend\nprint \"done\"", ["done"]);
+output("let step = 3\nfor count in 1..7 by step\n print count\nend", [1, 4, 7]);
+output("for count in 1..3 do\n print count\nend", [1, 2, 3]);
+output("for fruit in [\"apple\", \"pear\"]\n print fruit\nend", ["apple", "pear"]);
+output("for letter in \"a😀b\"\n print letter\nend", ["a", "😀", "b"]);
+output('for field in { name: "Sam", score: 1 }\n print field\nend', ["name", "score"]);
+output("for fruit in [\"a\", \"b\", \"c\", \"d\"] by 2\n print fruit\nend\nfor fruit in [\"a\", \"b\", \"c\"] by -1\n print fruit\nend", ["a", "c", "c", "b", "a"]);
+output("for count in 1..3\n if count == 2 then skip end\n print count\nend\nfor count in 1..9\n if count == 3 then stop end\n print count\nend", [1, 3, 1, 2]);
+output("let total = 0\nfor count in 1..5\n total += count\nend\nprint total", [15]);
+output("for outer in 1..2\n for inner in 1..2\n  print outer, inner\n end\nend", ["1 1", "1 2", "2 1", "2 2"]);
+test("a huge range in a for loop is counted lazily", () => {
+  const result = run("for count in 1..1000000000000\n if count == 3 then stop end\n print count\nend");
+  assert.strictEqual(result.error, null, result.error && result.error.message);
+  assert.deepStrictEqual(result.output, ["1", "2"]);
+});
+error("for count in 1..2\nend\nprint count", /don't know the variable 'count'/, 3);
+error("for each fruit in fruits\nend", /^Line 1: 'for each' was removed in Lune 0\.3\. Use: for fruit in \.\.\.$/, 1);
+error("for i from 1 to 10\nend", /^Line 1: 'for \.\.\. from \.\.\. to \.\.\.' was removed in Lune 0\.3\. Use: for i in 1\.\.10$/, 1);
+error("for day from 1 to 7\nend", /Use: for day in 1\.\.10$/, 1);
+error("for count in 1..3 by 0\nend", /can't be 0/, 1);
+error("for count in 1..3 by 0.5\nend", /whole number after 'by'/, 1);
+error('for count in 1..3 by "2"\nend', /whole number after 'by'/, 1);
+error("for count in 1.5..3\nend", /whole numbers on both sides/, 1);
+error("print 1.5..3", /A range needs whole numbers/, 1);
+error('print "a".."c"', /A range needs whole numbers/, 1);
+error("print 1..2..3", /only have one '\.\.'/, 1);
+error("print 1..1000000000000", /too big/, 1);
+error("for count of 1..3\nend", /expected 'in'/, 1);
+error("for count in 1..3\n print count", /missing its closing 'end'/, 1);
+
+// 5. Compound assignment
+output("let score = 5\nscore += 3\nscore -= 2\nscore *= 4\nscore /= 3\nprint score", [8]);
+output('let greeting = "Hi"\ngreeting += " there"\ngreeting += "!"\nprint greeting', ["Hi there!"]);
+output("let items = [1, 2, 3]\nitems[0] += 10\nitems[-1] *= 5\nprint items", ["[11, 2, 15]"]);
+output("let lists = [[1]]\nlists[0] += [2]\nprint lists", ["[[1, 2]]"]);
+output("let person = { score: 2 }\nperson.score += 5\nperson.score *= 3\nperson[\"score\"] -= 1\nprint person.score", [20]);
+output("let score = 1\nscore +=\n 2\nprint score", [3]);
+error("missing += 1", /don't know the variable 'missing'/, 1);
+error("score += 1", /Create it first with 'let'\./, 1);
+error("let word = \"a\"\nword -= \"b\"", /needs two numbers/, 2);
+error("let score = 1\nscore /= 0", /divide by zero/, 2);
+error("let person = { score: 1 }\nperson.missing += 1", /no field 'missing'/, 2);
+error('let word = "abc"\nword[0] += "x"', /can't be changed/, 2);
+error("5 += 1", /can't assign/, 1);
+error("let score = 1\nscore +=", /expected a value/, 2);
+
+// 6. Records
+output('let person = { name: "Sam", score: 0 }\nprint person', ['{ name: "Sam", score: 0 }']);
+output('print { "full name": "Sam Lee", age: 12 }', ['{ "full name": "Sam Lee", age: 12 }']);
+output("print {}, { }", ["{} {}"]);
+output('print {\n  name: "Sam",\n  score: 0,\n}', ['{ name: "Sam", score: 0 }']);
+output('let person = { name: "Sam" }\nprint person.name\nperson.age = 12\nperson["full name"] = "Sam Lee"\nprint person, person["full name"]', ['Sam', '{ name: "Sam", age: 12, "full name": "Sam Lee" } Sam Lee']);
+output('let person = { name: "Sam", score: 0 }\nprint keys(person), values(person), length(person)', ['["name", "score"] ["Sam", 0] 2']);
+output('let person = { name: "Sam", score: 0 }\nprint remove(person, "score"), person, remove(person, "name"), person', ['0 { name: "Sam" } Sam {}']);
+output('let first = { a: 1 }\nlet second = first\nsecond.a = 2\nprint first', ["{ a: 2 }"]);
+output('print { a: 1, b: [1, 2] } == { b: [1, 2], a: 1 }, { a: 1 } == { a: 2 }, { a: 1 } == { a: 1, b: 2 }, { a: 1 } == [1], { a: 1 } != { a: 2 }', ["true false false false true"]);
+output('let node = {}\nnode.self = node\nprint node, node == node', ["{ self: {...} } true"]);
+output('print { end: 1, if: 2 }.end, { a: { b: { c: 3 } } }.a.b.c', ["1 3"]);
+output('let person = { name: "Sam" }\nperson.name = "Alex"\nprint keys(person)', ['["name"]']);
+error('let person = { name: "Sam" }\nprint person.nam', /^Line 2: This record has no field 'nam'\. Did you mean 'name'\?$/, 2);
+error('let person = { name: "Sam", score: 0 }\nprint person.xyz', /no field 'xyz'\. Its fields are: name, score\./, 2);
+error('print {}.anything', /no field 'anything'\. It has no fields yet\./, 1);
+error('let person = { name: "Sam" }\nprint person["nome"]', /Did you mean 'name'\?/, 2);
+error('let person = { name: "Sam" }\nprint person[1]', /field name must be text, but got a number/, 2);
+error('print "abc".length', /can only use '\.' to read a field of a record, but this is text/, 1);
+error('let score = 1\nscore.x = 2', /can only use '\.' with a record, but this is a number/, 2);
+error('print { name }', /expected ':'/, 1);
+error('print { 1: 2 }', /expected a field name/, 1);
+error('print { name: "Sam"', /expected '}'/, 1);
+error('print keys([1])', /'keys' needs a record, but got a list/, 1);
+error('print values(1)', /'values' needs a record/, 1);
+error('print remove({ a: 1 }, "b")', /no field 'b'/, 1);
+error('let keys = 1', /built-in function/, 1);
+
+// 7. String interpolation
+output('let name = "Sam"\nlet score = 3\nprint "Hi {name}, you have {score + 1} points"', ["Hi Sam, you have 4 points"]);
+output('let name = "Sam"\nprint \'Hello {name}\'', ["Hello Sam"]);
+output('print "{{literal}} {{name}}"', ["{literal} {name}"]);
+output('print "a } b", "{{ {{ }}"', ["a } b { { }"]);
+output('let name = "Sam"\nprint "{name}{name}", "{ uppercase(name) }", "{join([name], \"\")}"', ['SamSam SAM Sam']);
+output('print "{ {a: 1}.a }", "{{name}: {1 + 2}}"', ["1 {name}: 3}"]);
+output('print "{[1, 2]} {true} {nothing}"', ['[1, 2] true nothing']);
+output('let person = { name: "Sam" }\nprint "{person.name} {person}"', ['Sam { name: "Sam" }']);
+output('let items = ["a", "b"]\nprint "{items[-1]}"', ["b"]);
+output('print "{ join(["x"], "") }"', ["x"]);
+error('print "a"\nprint "{missing}"', /don't know the variable 'missing'/, 2);
+error('print "{1 +}"', /Inside the \{ \} in this text/, 1);
+error('print "{1 2}"', /Inside the \{ \} in this text: I didn't expect '2'/, 1);
+error('print "{ }"', /empty/, 1);
+error('print "abc {name"', /closing/, 1);
+error('print "{1 / 0}"', /divide by zero/, 1);
+
+// 8. Negative indexes
+output('let items = [10, 20, 30]\nprint items[-1], items[-2], items[-3], "abc"[-1], "a😀"[-1]', ["30 20 10 c 😀"]);
+output('let items = [10, 20, 30]\nitems[-1] = 99\nprint items', ["[10, 20, 99]"]);
+output('let items = [[1, 2], [3, 4]]\nprint items[-1][-2]', [3]);
+error("print [1, 2][-3]", /There is no position -3 in this list\. The first position is 0 and the last is 1 \(or -1, counting from the end\)\./, 1);
+error('print ""[-1]', /empty/, 1);
+error("print [][-1]", /empty/, 1);
+error("print [1, 2][2]", /no position 2/, 1);
+error("print [1, 2][-1.5]", /whole number/, 1);
+
+// Limits still apply
+error("let total = 0\nfor count in 1..1000000000\n total += count\nend", /too many steps/, undefined, { maxSteps: 5000 });
+
 // Examples and build
 test("there are at least 5 examples", () => {
   // v0.2 adds examples for the new features, so there is no upper limit any more.
@@ -429,7 +553,9 @@ const expectedExamples = [
 const expectedNewExamples = {
   "8. Countdown und Überspringen": ["5", "4", "3", "2", "1", "Go!", "0", "2", "6"],
   "9. Für jedes Element": ["APPLE has 5 letters", "PLUM has 4 letters", "L", "u", "n", "e"],
-  "10. Wörter vergleichen": ["Sam is old enough", "But still younger than 18", "Alex is on the list"],
+  "10. Vergleiche": ["Sam is old enough", "But still younger than 18", "Alex is on the list"],
+  "12. Datensätze": ['{ name: "Sam", score: 10, "high score": 25, level: 2 }', "Sam 25", "name = Sam", "score = 10", "high score = 25", "level = 2", "Level is set", '["name", "score", "high score", "level"] 4'],
+  "13. Text mit Werten": ["Hi Alex, you have 7 points.", "Next time you will have 8 points.", "The last item is plum.", "Curly brackets look like this: { }"],
   "11. Text und Listen": ['["lune", "is", "fun", "to", "learn"]', "lune-is-fun-to-learn learn to fun is lune", "  lune is easy to learn  ", "[1, 3, 4, 7] [3, 7, 1, 4]", "Sum: 15 Smallest: 1 Biggest: 7", "[1, 2, 3, 4, 5] [1, 7]"]
 };
 examples.forEach((example, index) => {

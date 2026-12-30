@@ -82,6 +82,26 @@ Apples: 3
 
 Wenn du einen Text direkt ausgibst, werden keine Anführungszeichen angezeigt. Texte innerhalb einer ausgegebenen Liste stehen dagegen in Anführungszeichen.
 
+## Werte in Text einsetzen
+
+Innerhalb eines Textes setzt `{ }` einen Wert ein:
+
+```lune
+let name = "Sam"
+let age = 20
+print "Hello {name}, you are {age} years old"
+print "Next year: {age + 1}"
+```
+
+Ausgabe:
+
+```text
+Hello Sam, you are 20 years old
+Next year: 21
+```
+
+Doppelte Klammern `{{` und `}}` ergeben eine einzelne geschweifte Klammer. Mehr dazu steht unter [Text bearbeiten](text.md#werte-in-text-einsetzen).
+
 ## Kommentare mit #
 
 Ein Kommentar ist eine Notiz für dich. Lune ignoriert alles ab `#` bis zum Ende der Zeile.

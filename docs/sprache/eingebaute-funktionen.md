@@ -1,10 +1,10 @@
 # Eingebaute Funktionen
 
-Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version 0.2 sind es 21.
+Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version 0.3 sind es 24.
 
 | Funktion | Was sie tut |
 | --- | --- |
-| `length(wert)` | Gibt die Anzahl der Elemente einer Liste oder der Zeichen eines Textes zurück |
+| `length(wert)` | Gibt die Anzahl der Elemente einer Liste, der Zeichen eines Textes oder der Felder eines Datensatzes zurück |
 | `push(liste, wert)` | Hängt einen Wert an eine Liste an |
 | `pop(liste)` | Entfernt das letzte Element einer Liste und gibt es zurück |
 | `random(min, max)` | Gibt eine zufällige ganze Zahl zwischen `min` und `max` zurück |
@@ -20,7 +20,10 @@ Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version
 | `replace(text, alt, neu)` | Ersetzt alle Vorkommen eines Teiltextes |
 | `reverse(liste)` oder `reverse(text)` | Gibt eine umgedrehte Kopie zurück |
 | `sort(liste)` | Gibt eine sortierte Kopie einer Liste zurück |
-| `range(a, b)` | Erstellt die Liste der ganzen Zahlen von `a` bis `b` |
+| `range(start, ende)` | Erstellt die Liste der ganzen Zahlen von `start` bis `ende` (empfohlen ist `start..ende`) |
+| `keys(datensatz)` | Gibt die Schlüssel eines Datensatzes als Liste zurück |
+| `values(datensatz)` | Gibt die Werte eines Datensatzes als Liste zurück |
+| `remove(datensatz, schlüssel)` | Entfernt ein Feld aus einem Datensatz |
 | `sum(liste)` | Addiert alle Zahlen einer Liste |
 | `min(liste)` | Gibt die kleinste Zahl einer Liste zurück |
 | `max(liste)` | Gibt die größte Zahl einer Liste zurück |
@@ -46,7 +49,7 @@ Ausgabe:
 1
 ```
 
-`length` funktioniert nur mit Text und Listen.
+`length` funktioniert mit Text, Listen und [Datensätzen](records.md).
 
 ## push und pop
 
@@ -288,7 +291,7 @@ Ausgabe:
 [3, 2, 1]
 ```
 
-Start und Ende gehören dazu. Ist der Start größer als das Ende, zählt die Liste rückwärts.
+Start und Ende gehören dazu. Ist der Start größer als das Ende, zählt die Liste rückwärts. Empfohlen ist die Schreibweise `start..ende`, zum Beispiel `1..5`. Siehe [Listen](listen.md#eine-liste-mit-zahlen-erstellen-bereiche).
 
 ## sum, min und max
 
@@ -326,5 +329,27 @@ Moon
 Die Position `start` gehört dazu, die Position `ende` nicht. Gezählt wird ab 0.
 
 Start und Ende müssen ganze Zahlen ab 0 sein. Negative Positionen führen zu einem Fehler. Liegt eine Position hinter dem Ende des Textes oder der Liste, wird stattdessen das Ende verwendet. Ist der Start größer als das Ende, ist das Ergebnis leer.
+
+
+
+## keys, values und remove
+
+```lune
+let person = { name: "Sam", score: 7 }
+print keys(person)
+print values(person)
+remove(person, "score")
+print person
+```
+
+Ausgabe:
+
+```text
+["name", "score"]
+["Sam", 7]
+{ name: "Sam" }
+```
+
+Mehr dazu steht unter [Datensätze](records.md).
 
 [Zurück zur Übersicht](../README.md)

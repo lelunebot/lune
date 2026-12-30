@@ -120,23 +120,15 @@ Punktrechnung kommt vor Strichrechnung. Mit Klammern bestimmst du selbst, was zu
 
 **Ein** Gleichheitszeichen **=** speichert einen Wert. **Zwei** Gleichheitszeichen **==** vergleichen zwei Werte.
 
-Vergleiche kannst du auch mit Wörtern schreiben:
-
-| Mit Wörtern | Mit Zeichen | Bedeutung |
-| --- | --- | --- |
-| a is b | a == b | gleich |
-| a is not b | a != b | ungleich |
-| a is less than b | a < b | kleiner |
-| a is at most b | a <= b | kleiner oder gleich |
-| a is greater than b | a > b | größer |
-| a is at least b | a >= b | größer oder gleich |
-
-Mit **contains** prüfst du, ob eine Liste einen Wert oder ein Text einen Teiltext enthält:
+Mit **in** prüfst du, ob ein Wert in einer Liste vorkommt oder ein Text einen Teiltext enthält. **not in** ist die Umkehrung:
 
 ~~~
-print ["Apple", "Banana"] contains "Banana"   # true
-print "Moonlight" contains "light"            # true
+print "Banana" in ["Apple", "Banana"]   # true
+print "light" in "Moonlight"            # true
+print "Pear" not in ["Apple"]           # true
 ~~~
+
+Mit **+=**, **-=**, ***=** und **/=** veränderst du eine Variable direkt: **score += 1** ist dasselbe wie **score = score + 1**.
 
 ~~~
 let age = 20
@@ -175,11 +167,11 @@ repeat 3 times
 end
 ~~~
 
-Mit einer Zählvariable:
+Mit einem Bereich:
 
 ~~~
-for i from 1 to 5
-  print i
+for count in 1..5
+  print count
 end
 ~~~
 
@@ -188,12 +180,12 @@ Das gibt 1, 2, 3, 4 und 5 aus. Die letzte Zahl gehört mit dazu.
 Ist der Start größer als das Ende, zählt **for** rückwärts. Mit **by** bestimmst du die Schrittweite:
 
 ~~~
-for i from 5 to 1
-  print i
+for countdown in 5..1
+  print countdown
 end
 
-for i from 0 to 10 by 2
-  print i
+for even_number in 0..10 by 2
+  print even_number
 end
 ~~~
 
@@ -203,7 +195,7 @@ Jedes Element einer Liste oder jedes Zeichen eines Textes durchgehen:
 
 ~~~
 let fruits = ["Apple", "Banana", "Cherry"]
-for each fruit in fruits
+for fruit in fruits
   print fruit
 end
 ~~~
@@ -211,14 +203,14 @@ end
 **stop** beendet eine Schleife sofort, **skip** überspringt den Rest des aktuellen Durchlaufs:
 
 ~~~
-for i from 1 to 10
-  if i is 3 then
+for count in 1..10
+  if count == 3 then
     skip
   end
-  if i is 6 then
+  if count == 6 then
     stop
   end
-  print i
+  print count
 end
 ~~~
 
@@ -264,13 +256,13 @@ Schreibe eine Funktion am besten auf, bevor du sie aufrufst. Wenn eine Funktion 
 Eine Funktion darf sich auch selbst aufrufen. Das nennt man **Rekursion**:
 
 ~~~
-function countdown(n)
-  if n == 0 then
+function countdown(start)
+  if start == 0 then
     print "Go!"
     return
   end
-  print n
-  countdown(n - 1)
+  print start
+  countdown(start - 1)
 end
 
 countdown(3)
@@ -323,12 +315,12 @@ Mit einer Schleife gehst du durch alle Elemente:
 
 ~~~
 let numbers = [4, 8, 15]
-for i from 0 to length(numbers) - 1
-  print numbers[i]
+for value in numbers
+  print value
 end
 ~~~
 
-Diese Schleife passt nur für Listen, die nicht leer sind. Für eine möglicherweise leere Liste kannst du vorher mit **if length(numbers) > 0 then** prüfen, ob etwas darin steht. Einfacher ist **for each value in numbers**.
+Diese Schleife funktioniert auch bei einer leeren Liste. Mit **numbers[-1]** liest du das letzte Element.
 
 Weitere fertige Funktionen für Listen:
 
@@ -338,7 +330,7 @@ print reverse([1, 2, 3])     # [3, 2, 1]
 print sum([4, 8, 15])        # 27
 print min([4, 8, 15])        # 4
 print max([4, 8, 15])        # 15
-print range(1, 5)            # [1, 2, 3, 4, 5]
+print 1..5                   # [1, 2, 3, 4, 5]
 print slice([10, 20, 30], 0, 2) # [10, 20]
 ~~~
 
@@ -398,6 +390,41 @@ print slice("Moonlight", 0, 4)  # Moon
 ~~~
 
 **replace** ersetzt alle Vorkommen. Alle fertigen Funktionen findest du in der [Dokumentation](docs/sprache/eingebaute-funktionen.md).
+
+## Datensätze
+
+Ein Datensatz speichert Werte unter eigenen Namen:
+
+~~~
+let person = { name: "Sam", score: 0 }
+person.score += 1
+person.age = 12
+print person.name
+print person
+print keys(person)
+~~~
+
+Ausgabe:
+
+~~~
+Sam
+{ name: "Sam", score: 1, age: 12 }
+["name", "score", "age"]
+~~~
+
+## Werte in Text einsetzen
+
+~~~
+let name = "Sam"
+let score = 4
+print "Hi {name}, you have {score} points"
+~~~
+
+Ausgabe:
+
+~~~
+Hi Sam, you have 4 points
+~~~
 
 ## 12. Wenn etwas nicht funktioniert
 

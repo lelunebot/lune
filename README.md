@@ -4,19 +4,21 @@
 
 > 🇩🇪 Die deutsche Dokumentation findest du unter [docs/README.md](docs/README.md).
 
-**Lune is a tiny, beginner-friendly programming language with English keywords that runs directly in the browser.**
+**Lune is a tiny, beginner-friendly programming language (version 0.3.0) with English keywords that runs directly in the browser.**
+
+Lune follows one rule: **symbols for calculating, comparing, and data; words for flow and blocks.** Each concept has exactly one recommended way of writing it.
 
 ## Quick example
 
 ```lune
 function greet(name)
-  return "Hello, " + name + "!"
+  return "Hello, {name}!"
 end
 
 print greet("Lune")
 
-for i from 1 to 3
-  print "Count:", i
+for count in 1..3
+  print "Count:", count
 end
 ```
 
@@ -37,25 +39,31 @@ Count: 3
 
 `index.html` is the same playground, but loads `interpreter.js` and `examples.js` from the same folder. The playground interface is in German.
 
-## Features in v0.2.0
+## Features in v0.3.0
 
 - Output with `print`, comments, and variables with `let`
-- Numbers, text, booleans, `nothing`, and lists
-- Arithmetic, comparisons, and `and`, `or`, `not`
+- Numbers, text, booleans, `nothing`, lists, records (`{ name: "Sam" }`), and ranges (`1..10`)
+- Arithmetic, compound assignment (`+=`, `-=`, `*=`, `/=`), comparisons (`==`, `!=`, `<`, `>`, `<=`, `>=`, `in`, `not in`), and `and`, `or`, `not`
+- String interpolation: `"Hi {name}"`
 - Decisions with `if`, `else if`, and `else`
-- Loops with `repeat`, `for`, `for each`, and `while`, counting down or with a step (`by`)
+- Loops with `repeat`, `for ... in`, and `while`, counting down or with a step (`by`)
 - Loop control with `stop` and `skip`
-- Comparisons written with words, such as `is`, `is at least`, and `contains`
 - Functions with recursion
-- 21 built-in functions for lists, text, maths, rounding, random numbers, conversion, and user input, including `split`, `join`, `replace`, `sort`, `reverse`, `range`, `sum`, `min`, `max`, and `slice`
+- 24 built-in functions for lists, text, maths, rounding, random numbers, conversion, and user input, including `split`, `join`, `replace`, `sort`, `reverse`, `range`, `sum`, `min`, `max`, and `slice`
 - Helpful error messages with line numbers and suggestions
-- Playground with syntax highlighting, word buttons, automatic indentation, and sharing via link
+- Playground with monochrome [Lune Mono](docs/design/farben.md) syntax highlighting, word and symbol buttons, automatic indentation, and sharing via link
 
 Lune is an early learning project. See [current limitations](docs/grenzen.md) for what it cannot do yet.
 
 ## Documentation
 
-The [documentation](docs/README.md) is written in German and is updated with each version. Start with [Erste Schritte](docs/erste-schritte.md) (getting started), or read the single-page [beginner's guide](GUIDE.md). Changes are listed in the [changelog](docs/changelog.md).
+The [documentation](docs/README.md) is written in German and is updated with each version. Start with [Erste Schritte](docs/erste-schritte.md) (getting started), or read the single-page [beginner's guide](GUIDE.md). The design is described in [Das Lune-Sprachsystem](docs/sprachsystem.md), and every detail is in the [Referenz](docs/referenz.md).
+
+- [Sprachsystem](docs/sprachsystem.md): the design rules of the language
+- [Referenz](docs/referenz.md): the complete language reference
+- [Farben](docs/design/farben.md): the color palette and the Lune Mono code theme
+- [Stil](docs/stil.md): readable names and formatting
+- [Umstieg von 0.2 auf 0.3](docs/migration-0.3.md): updating older programs Changes are listed in the [changelog](docs/changelog.md).
 
 ## Roadmap
 
@@ -63,6 +71,7 @@ Lune will grow step by step as it is being used for learning. No specific featur
 
 - [x] v0.1.0: first interpreter, browser playground, and documentation
 - [x] v0.2.0: loop control, `for each`, word comparisons, more built-in functions, and playground improvements
+- [x] v0.3.0: the Lune language system with symbols for values and words for flow, records, interpolation, and the Lune Mono theme
 - [ ] Future versions: to be decided
 
 ## Development
@@ -87,7 +96,7 @@ Edit `src/playground.html` or `src/GUIDE.md` rather than the generated `index.ht
 | `tests.js` | Automated tests |
 | `spec-tests.js` | Tests of the language features against the specification |
 | `docs/` | German documentation |
-| `assets/` | Logo files |
+| `assets/` | Logo files and the Lune Mono theme |
 
 To run a Lune program from Node.js:
 

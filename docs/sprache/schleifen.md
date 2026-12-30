@@ -20,11 +20,63 @@ Hello
 
 Die Anzahl muss eine ganze Zahl sein, die 0 oder größer ist. Bei `0` wird der Inhalt nicht ausgeführt. Du kannst auch eine Variable oder eine Rechnung verwenden.
 
-## Zählen mit for
+## Durch Werte gehen: for … in
+
+`for` geht eine Reihe von Werten der Reihe nach durch. Die Laufvariable bekommt in jedem Durchlauf den nächsten Wert.
 
 ```lune
-for i from 1 to 5
-  print i
+let fruits = ["Apple", "Banana", "Cherry"]
+
+for fruit in fruits
+  print fruit
+end
+```
+
+Ausgabe:
+
+```text
+Apple
+Banana
+Cherry
+```
+
+`for` funktioniert mit:
+
+| Werte | Die Laufvariable bekommt … |
+| --- | --- |
+| Liste | jedes Element |
+| Text | jedes Zeichen |
+| Datensatz | jeden Schlüssel |
+| Bereich | jede Zahl des Bereichs |
+
+```lune
+for letter in "Moon"
+  print letter
+end
+```
+
+Ausgabe:
+
+```text
+M
+o
+o
+n
+```
+
+Nach dem Kopf der Schleife darfst du optional `do` schreiben. Die Dokumentation verwendet es dort nicht.
+
+Ist die Liste oder der Text leer, wird der Inhalt der Schleife nicht ausgeführt. Die Laufvariable gibt es nur innerhalb der Schleife.
+
+Eine Liste wird anhand einer Kopie vom Beginn der Schleife durchlaufen. Wenn du die Liste während der Schleife änderst, ändert das nicht, welche Elemente durchlaufen werden.
+
+## Zählen mit einem Bereich
+
+Ein Bereich `start..ende` enthält alle ganzen Zahlen von `start` bis `ende`, einschließlich beider Grenzen.
+
+```lune
+for count in 1..5
+  print count
 end
 ```
 
@@ -38,12 +90,10 @@ Ausgabe:
 5
 ```
 
-`for` zählt in Schritten von 1. Start und Ende gehören mit dazu. Beide müssen ganze Zahlen sein und dürfen auch negativ sein.
-
-Start und Ende werden einmal berechnet, bevor die Schleife beginnt. Die Zählvariable, hier `i`, gibt es nur innerhalb der Schleife.
+Start und Ende werden einmal berechnet, bevor die Schleife beginnt. Beide müssen ganze Zahlen sein und dürfen auch negativ sein.
 
 ```lune
-for number_value from -2 to 1
+for number_value in -2..1
   print number_value, "->", number_value * 2
 end
 ```
@@ -59,15 +109,15 @@ Ausgabe:
 
 ### Rückwärts zählen
 
-Ist der Start größer als das Ende, zählt `for` seit Version 0.2 rückwärts, also in Schritten von -1:
+Ist der Start größer als das Ende, zählt die Schleife rückwärts:
 
 ```lune
-for i from 5 to 1
-  print i
+for countdown in 5..1
+  print countdown
 end
 
-for i from 1 to -2
-  print i
+for countdown in 1..-2
+  print countdown
 end
 ```
 
@@ -87,15 +137,15 @@ Ausgabe:
 
 ### Andere Schrittweite: by
 
-Mit `by` gibst du an, wie weit `for` bei jedem Durchlauf weiterzählt:
+Mit `by` gibst du an, wie weit die Schleife bei jedem Durchlauf weiterzählt:
 
 ```lune
-for i from 0 to 10 by 2
-  print i
+for even_number in 0..10 by 2
+  print even_number
 end
 
-for i from 10 to 0 by -3
-  print i
+for countdown in 10..0 by -3
+  print countdown
 end
 ```
 
@@ -116,10 +166,10 @@ Ausgabe:
 
 - Ein positives `by` zählt aufwärts, ein negatives `by` zählt abwärts.
 - Die Schrittweite muss eine ganze Zahl sein. `by 0` ist ein Fehler, weil die Schleife sonst nie weiterkäme.
-- Das Ende gehört nur dazu, wenn die Schleife genau dort landet. Bei `for i from 0 to 5 by 2` sind die Werte 0, 2 und 4.
-- Zeigt die Schrittweite vom Ende weg, zum Beispiel `for i from 1 to 10 by -1`, läuft die Schleife kein einziges Mal.
+- Das Ende gehört nur dazu, wenn die Schleife genau dort landet. Bei `for even_number in 0..5 by 2` sind die Werte 0, 2 und 4.
+- Zeigt die Schrittweite vom Ende weg, zum Beispiel `for count in 1..10 by -1`, läuft die Schleife kein einziges Mal.
 
-`by` ist ein reserviertes Wort und kann nicht als Variablenname verwendet werden.
+In einer `for`-Schleife wird ein Bereich Zahl für Zahl durchlaufen, ohne die ganze Liste zu erzeugen. Deshalb sind auch sehr große Bereiche möglich.
 
 ## Wiederholen, solange etwas zutrifft: while
 
@@ -141,85 +191,35 @@ Ausgabe:
 Go!
 ```
 
-Lune prüft die Bedingung vor jedem Durchlauf. Ist sie schon am Anfang `false`, wird der Inhalt gar nicht ausgeführt. Die Bedingung muss `true` oder `false` sein.
+Nach der Bedingung steht `do`. Lune prüft die Bedingung vor jedem Durchlauf. Ist sie schon am Anfang `false`, wird der Inhalt gar nicht ausgeführt. Die Bedingung muss `true` oder `false` sein.
 
-Eine `while`-Schleife braucht normalerweise eine Änderung, damit sie irgendwann aufhört. Wenn eine Schleife nie endet, stoppt Lune das Programm automatisch. Siehe [Aktuelle Grenzen](../grenzen.md).
-
-## Jedes Element durchgehen: for each
-
-Mit `for each` gehst du alle Elemente einer Liste der Reihe nach durch, ohne über Positionen zu zählen:
+Eine `while`-Schleife braucht normalerweise eine Änderung, damit sie irgendwann aufhört. Mit `-=` geht das kurz:
 
 ```lune
-let fruits = ["Apple", "Banana", "Cherry"]
-
-for each fruit in fruits
-  print fruit
+let count = 3
+while count > 0 do
+  print count
+  count -= 1
 end
 ```
 
 Ausgabe:
 
 ```text
-Apple
-Banana
-Cherry
-```
-
-`fruit` ist die Laufvariable. Sie bekommt in jedem Durchlauf das nächste Element. Nach dem Kopf der Schleife darfst du optional `do` schreiben, genau wie bei `while`:
-
-```lune
-for each fruit in ["Apple", "Banana"] do
-  print fruit
-end
-```
-
-`for each` funktioniert auch mit Text. Dann bekommt die Laufvariable nacheinander jedes Zeichen:
-
-```lune
-for each letter in "Moon"
-  print letter
-end
-```
-
-Ausgabe:
-
-```text
-M
-o
-o
-n
-```
-
-Ist die Liste oder der Text leer, wird der Inhalt der Schleife nicht ausgeführt. Die Laufvariable gibt es nur innerhalb der Schleife.
-
-`for each` merkt sich zu Beginn eine Kopie der Liste. Wenn du die Liste während der Schleife änderst, ändert das nichts daran, welche Elemente die Schleife durchläuft:
-
-```lune
-let numbers = [1, 2]
-for each value in numbers
-  push(numbers, 3)
-  print value
-end
-print numbers
-```
-
-Ausgabe:
-
-```text
-1
+3
 2
-[1, 2, 3, 3]
+1
 ```
+
+Wenn eine Schleife nie endet, stoppt Lune das Programm automatisch. Siehe [Aktuelle Grenzen](../grenzen.md).
 
 ## In größeren Schritten zählen
 
-Mit `by` geht das direkt mit `for` (siehe oben). Mit `while` sieht es so aus:
-
 ```lune
-let n = 0
-while n <= 10 do
-  print n
-  n = n + 5
+let step_value = 0
+while step_value <= 10 do
+  print step_value
+  step_value += 5
 end
 ```
 
@@ -230,11 +230,14 @@ Ausgabe:
 5
 10
 ```
+
+Mit `by` geht das auch mit `for`: `for step_value in 0..10 by 5`.
+
 ## Schleifen ineinander
 
 ```lune
-for row from 1 to 2
-  for column from 1 to 3
+for row in 1..2
+  for column in 1..3
     print "Row", row, "Column", column
   end
 end
@@ -256,11 +259,11 @@ Row 2 Column 3
 `stop` beendet die Schleife sofort. Das Programm macht danach hinter dem `end` der Schleife weiter:
 
 ```lune
-for i from 1 to 10
-  if i is 4 then
+for count in 1..10
+  if count == 4 then
     stop
   end
-  print i
+  print count
 end
 print "Done"
 ```
@@ -279,11 +282,11 @@ Done
 `skip` überspringt den Rest des aktuellen Durchlaufs und macht mit dem nächsten Durchlauf weiter:
 
 ```lune
-for i from 1 to 6
-  if i % 2 is 0 then
+for count in 1..6
+  if count % 2 == 0 then
     skip
   end
-  print i
+  print count
 end
 ```
 
@@ -295,16 +298,16 @@ Ausgabe:
 5
 ```
 
-`stop` und `skip` funktionieren in jeder Schleife: `repeat`, `for`, `for each` und `while`.
+`stop` und `skip` funktionieren in jeder Schleife: `repeat`, `for` und `while`.
 
 ```lune
 let fruits = ["Apple", "Pear", "Banana", "Kiwi"]
 
-for each fruit in fruits
-  if fruit is "Pear" then
+for fruit in fruits
+  if fruit == "Pear" then
     skip
   end
-  if fruit is "Banana" then
+  if fruit == "Banana" then
     stop
   end
   print fruit
@@ -320,9 +323,9 @@ Apple
 Liegen Schleifen ineinander, wirken `stop` und `skip` nur auf die **innerste** Schleife, in der sie stehen:
 
 ```lune
-for row from 1 to 2
-  for column from 1 to 3
-    if column is 2 then
+for row in 1..2
+  for column in 1..3
+    if column == 2 then
       stop
     end
     print row, column

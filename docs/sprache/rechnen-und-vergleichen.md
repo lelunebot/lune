@@ -52,6 +52,33 @@ Ausgabe:
 0.3
 ```
 
+## Werte direkt verändern
+
+Mit `+=`, `-=`, `*=` und `/=` veränderst du eine Variable, ausgehend von ihrem bisherigen Wert:
+
+```lune
+let score = 10
+score += 5
+print score
+score -= 3
+print score
+score *= 2
+print score
+score /= 4
+print score
+```
+
+Ausgabe:
+
+```text
+15
+12
+24
+6
+```
+
+`score += 5` bedeutet dasselbe wie `score = score + 5`. Das funktioniert auch für Listenelemente wie `items[0] += 1` und für Felder eines Datensatzes wie `person.score += 1`. Bei Text hängt `+=` weiteren Text an.
+
 ## Vergleichen
 
 Ein Vergleich ergibt immer `true` oder `false`.
@@ -87,7 +114,7 @@ true
 
 **Ein** Gleichheitszeichen `=` speichert einen Wert. **Zwei** Gleichheitszeichen `==` vergleichen zwei Werte.
 
-Mit `==` und `!=` kannst du beliebige Werte vergleichen. Zwei Listen sind gleich, wenn sie dieselben Werte in derselben Reihenfolge enthalten. Werte unterschiedlicher Art sind nicht gleich. Die Zeichen `<`, `<=`, `>` und `>=` vergleichen nur zwei Zahlen oder zwei Texte.
+Mit `==` und `!=` kannst du beliebige Werte vergleichen. Zwei Listen oder zwei [Datensätze](records.md) sind gleich, wenn sie denselben Inhalt haben. Werte unterschiedlicher Art sind nicht gleich. Die Zeichen `<`, `<=`, `>` und `>=` vergleichen nur zwei Zahlen oder zwei Texte.
 
 ```lune
 print "Sam" == "Sam"
@@ -107,80 +134,22 @@ true
 true
 ```
 
-### Vergleiche mit Wörtern
+### Enthalten: in und not in
 
-Seit Version 0.2 kannst du Vergleiche auch mit englischen Wörtern schreiben. Das ist besonders praktisch auf dem Handy, wo die Zeichen `<`, `>` und `=` schwerer zu finden sind.
-
-| Mit Wörtern | Mit Zeichen | Bedeutung |
-| --- | --- | --- |
-| `a is b` | `a == b` | gleich |
-| `a is not b` | `a != b` | ungleich |
-| `a is less than b` | `a < b` | kleiner |
-| `a is at most b` | `a <= b` | kleiner oder gleich |
-| `a is greater than b` | `a > b` | größer |
-| `a is at least b` | `a >= b` | größer oder gleich |
-
-```lune
-print 5 is 5
-print 5 is not 3
-print 5 is less than 3
-print 5 is at most 5
-print 5 is greater than 3
-print 5 is at least 5
-```
-
-Ausgabe:
-
-```text
-true
-true
-false
-true
-true
-true
-```
-
-Beide Schreibweisen bedeuten genau dasselbe und folgen denselben Regeln. Du kannst sie überall verwenden, wo ein Vergleich erlaubt ist, zum Beispiel in `if`, `while` oder zusammen mit `and`, `or` und `not`:
-
-```lune
-let age = 20
-
-if age is at least 18 then
-  print "Adult"
-end
-
-let count = 3
-while count is greater than 0 do
-  print count
-  count = count - 1
-end
-
-print age is at least 18 and age is less than 30
-```
-
-Ausgabe:
-
-```text
-Adult
-3
-2
-1
-true
-```
-
-Die Wörter `is`, `greater`, `less`, `than`, `least` und `most` sind seit Version 0.2 reserviert und können nicht als Variablennamen verwendet werden.
-
-### Enthalten: contains
-
-Mit `contains` prüfst du, ob eine Liste einen Wert oder ein Text einen Teiltext enthält. Das Ergebnis ist `true` oder `false`.
+Mit `in` prüfst du, ob ein Wert in einer Liste vorkommt, ob ein Text einen Teiltext enthält oder ob ein [Datensatz](records.md) einen Schlüssel hat. `not in` ist die Umkehrung. Das Ergebnis ist `true` oder `false`.
 
 ```lune
 let fruits = ["Apple", "Banana"]
-print fruits contains "Banana"
-print fruits contains "Pear"
+print "Banana" in fruits
+print "Pear" in fruits
+print "Pear" not in fruits
 
-print "Moonlight" contains "light"
-print "Moonlight" contains "sun"
+print "light" in "Moonlight"
+print "sun" in "Moonlight"
+
+let person = { name: "Sam" }
+print "name" in person
+print "age" in person
 ```
 
 Ausgabe:
@@ -189,12 +158,15 @@ Ausgabe:
 true
 false
 true
+true
+false
+true
 false
 ```
 
-Bei Listen vergleicht Lune die Werte so wie mit `==`. Bei Text achtet `contains` auf Groß- und Kleinschreibung. Mehr dazu steht unter [Listen](listen.md) und [Text bearbeiten](text.md).
+Der gesuchte Wert steht **vor** `in`. Bei Listen vergleicht Lune die Werte so wie mit `==`. Bei Text achtet `in` auf Groß- und Kleinschreibung.
 
-Schreibe Vergleiche nicht als Kette wie `1 < x < 5`, sondern verbinde zwei einzelne Vergleiche mit `and`.
+Schreibe Vergleiche nicht als Kette wie `1 < value < 5`, sondern verbinde zwei einzelne Vergleiche mit `and`.
 
 ## Bedingungen kombinieren
 
@@ -232,20 +204,39 @@ Ausgabe:
 false
 ```
 
+## Bereiche
+
+Mit `..` erstellst du einen Bereich ganzer Zahlen. Beide Grenzen gehören dazu:
+
+```lune
+print 1..5
+print 5..1
+```
+
+Ausgabe:
+
+```text
+[1, 2, 3, 4, 5]
+[5, 4, 3, 2, 1]
+```
+
+Bereiche werden vor allem in [Schleifen](schleifen.md) verwendet.
+
 ## Reihenfolge
 
 Von zuerst bis zuletzt berechnet Lune:
 
-1. Werte in Klammern, Funktionsaufrufe und Zugriffe mit `[ ]`
+1. Werte in Klammern, Funktionsaufrufe, Zugriffe mit `[ ]` und Felder mit `.`
 2. Vorzeichen `-` und `+` vor einem einzelnen Wert
 3. `*`, `/`, `%`
 4. `+`, `-`
-5. `<`, `<=`, `>`, `>=` und die Wortvergleiche wie `is greater than` sowie `contains`
-6. `==`, `!=` und die Wortvergleiche `is` und `is not`
-7. `not`
-8. `and`
-9. `or`
+5. `..`
+6. `<`, `<=`, `>`, `>=`, `in`, `not in`
+7. `==`, `!=`
+8. `not`
+9. `and`
+10. `or`
 
-Wenn du unsicher bist, setze Klammern.
+Die vollständige Tabelle mit Assoziativität steht in der [Referenz](../referenz.md#6-operatoren-rangfolge-und-assoziativität). Wenn du unsicher bist, setze Klammern.
 
 [Zurück zur Übersicht](../README.md)
