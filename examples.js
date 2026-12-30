@@ -264,7 +264,27 @@
       ]
     },
     {
-      name: "15. Einen Fehler entdecken",
+      name: "15. Ampel mit match",
+      code: [
+        '# "match" looks at a value and "when" chooses a case',
+        'let colors = ["red", "green", "yellow", "blue", "purple"]',
+        '',
+        'for color in colors',
+        '  match color',
+        '    when "red" then',
+        '      print "{color}: Stop"',
+        '    when "green", "blue" then',
+        '      print "{color}: Go"',
+        '    when "yellow" then',
+        '      print "{color}: Wait"',
+        '    else',
+        '      print "{color}: Unknown color"',
+        '  end',
+        'end'
+      ]
+    },
+    {
+      name: "16. Einen Fehler entdecken",
       code: [
         '# Ändere scor in score und starte erneut',
         'let score = 10',

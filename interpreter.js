@@ -257,6 +257,8 @@
       this.functionDepth = 0;
       this.loopDepth = 0;
       this.depth = 0;
+      this.directMatch = null;
+      this.enclosingMatch = null;
     }
 
     peek() {
@@ -305,31 +307,93 @@
       if (this.peek().type !== "EOF") {
         const t = this.peek();
         if (this.at("end")) fail(t.line, "This 'end' doesn't belong to any block. Check whether you wrote one 'end' too many.");
-        if (this.at("else")) fail(t.line, "This 'else' needs an 'if' before it.");
+        if (this.at("else")) fail(t.line, "This 'else' needs an 'if' or 'match' before it.");
         fail(t.line, "I didn't expect " + describe(t) + " here.");
       }
       return { type: "Program", body };
     }
 
-    block(stopWords, opener) {
-      const statements = [];
-      while (true) {
-        this.skipNewlines();
-        const t = this.peek();
-        if (t.type === "EOF") {
-          if (opener) fail(opener.line, "This '" + opener.text + "' block is missing its closing 'end'.");
-          break;
+    block(stopWords, opener, directMatch = null) {
+      const previous = this.directMatch;
+      this.directMatch = directMatch;
+      try {
+        const statements = [];
+        while (true) {
+          this.skipNewlines();
+          const t = this.peek();
+          if (t.type === "EOF") {
+            if (opener) fail(opener.line, "This '" + opener.text + "' block is missing its closing 'end'.");
+            break;
+          }
+          if (stopWords.some(word => this.at(word))) break;
+          if (this.at("end") || this.at("else")) break;
+          if (directMatch && this.atMatchCase()) break;
+          statements.push(this.statement());
         }
-        if (stopWords.some(word => this.at(word))) break;
-        if (this.at("end") || this.at("else")) break;
-        statements.push(this.statement());
+        return statements;
+      } finally {
+        this.directMatch = previous;
       }
-      return statements;
     }
 
     atEndOfInstruction() {
       const t = this.peek();
-      return t.type === "NEWLINE" || t.type === "EOF" || this.at("end") || this.at("else");
+      return t.type === "NEWLINE" || t.type === "EOF" || this.at("end") || this.at("else") ||
+        (this.directMatch !== null && this.atMatchCase());
+    }
+
+    // 'match' and 'when' are special only at the start of a statement.
+    // Existing variables and functions with these names keep working.
+    isContextual(word) {
+      const t = this.peek();
+      if (t.type !== "NAME" || t.text !== word) return false;
+      const next = this.peekAhead(1);
+      const assignments = ["=", "+=", "-=", "*=", "/=", "."];
+      if (next.type === "SYMBOL" && assignments.includes(next.text)) return false;
+      if (next.type === "SYMBOL" && (next.text === "(" || next.text === "[")) {
+        const saved = this.current;
+        try {
+          const expr = this.expression();
+          if (["=", "+=", "-=", "*=", "/="].some(op => this.at(op)) &&
+              (expr.type === "Variable" || expr.type === "Index" || expr.type === "Field")) {
+            return false;
+          }
+          if (expr.type === "Call") {
+            const after = this.peek();
+            if (after.type === "NEWLINE" || after.type === "EOF" || this.at("end") || this.at("else")) {
+              // match (1 + 1) can also be a selection if a case follows it.
+              if (word === "match" && after.type === "NEWLINE") {
+                while (this.peek().type === "NEWLINE") this.advance();
+                if (this.isName(this.peek(), "when") && this.isContextual("when")) return true;
+              }
+              return false;
+            }
+            if (this.directMatch && this.isName(after, "when")) {
+              const following = this.peekAhead(1);
+              const followingAssign = following.type === "SYMBOL" && assignments.includes(following.text);
+              if (!followingAssign) return false;
+            }
+          }
+        } catch (error) {
+          if (!(error instanceof LanguageError)) throw error;
+        } finally {
+          this.current = saved;
+        }
+      }
+      return true;
+    }
+
+    atMatchCase() {
+      return this.isContextual("when");
+    }
+
+    // At the beginning of print or return, 'when' is a value if it is a variable.
+    atNoValue() {
+      if (this.directMatch !== null && this.isName(this.peek(), "when")) {
+        const t = this.peek();
+        return t.type === "NEWLINE" || t.type === "EOF";
+      }
+      return this.atEndOfInstruction();
     }
 
     finishStatement() {
@@ -378,7 +442,7 @@
 
       if (this.match("print")) {
         const values = [];
-        if (!this.atEndOfInstruction()) {
+        if (!this.atNoValue()) {
           do {
             values.push(this.expression());
             if (!this.match(",")) break;
@@ -391,6 +455,18 @@
       }
 
       if (this.match("if")) return this.ifStatement(t);
+
+      if (this.isContextual("match")) {
+        this.advance();
+        return this.matchStatement(t);
+      }
+
+      if (this.isContextual("when")) {
+        if (this.enclosingMatch) {
+          fail(line, "'when' can only start a case directly inside 'match'. Close the inner block with 'end' before starting another case.");
+        }
+        fail(line, "'when' can only be used inside 'match'. Start with a line like 'match color', then write 'when \"red\" then'.");
+      }
 
       if (this.match("while")) {
         const condition = this.expression();
@@ -463,13 +539,16 @@
         this.expect(")");
         this.functionDepth++;
         const outerLoops = this.loopDepth;
+        const outerMatch = this.enclosingMatch;
         this.loopDepth = 0; // A loop around the function definition does not count inside it.
+        this.enclosingMatch = null;
         let body;
         try {
           body = this.block(["end"], t);
         } finally {
           this.functionDepth--;
           this.loopDepth = outerLoops;
+          this.enclosingMatch = outerMatch;
         }
         this.expect("end");
         const fn = { type: "Function", name: name.text, params, body, line };
@@ -480,7 +559,7 @@
       if (this.match("return")) {
         if (this.functionDepth === 0) fail(line, "'return' only works inside a function.");
         let value = { type: "Literal", value: null, line };
-        if (!this.atEndOfInstruction()) value = this.expression();
+        if (!this.atNoValue()) value = this.expression();
         this.finishStatement();
         return { type: "Return", value, line };
       }
@@ -528,6 +607,97 @@
       }
       this.expect("end", "Finish the whole if / else if / else chain with one 'end'.");
       return { type: "If", branches, otherwise, line: opener.line };
+    }
+
+    matchStatement(opener) {
+      const previousEnclosing = this.enclosingMatch;
+      this.enclosingMatch = opener;
+      try {
+        return this.matchBody(opener);
+      } finally {
+        this.enclosingMatch = previousEnclosing;
+      }
+    }
+
+    matchBody(opener) {
+      const start = this.peek();
+      if (start.type === "NEWLINE" || start.type === "EOF" || this.at("end") || this.at("else") || this.atMatchCase()) {
+        fail(opener.line, "'match' needs a value to look at. Write it like this: match color");
+      }
+      // The header is not inside a branch yet.
+      const previousDirect = this.directMatch;
+      let subject;
+      try {
+        this.directMatch = null;
+        subject = this.expression();
+      } finally {
+        this.directMatch = previousDirect;
+      }
+
+      const beforeFirst = token => fail(token.line,
+        "Every instruction inside 'match' must belong to a case. Put this code after the first 'when ... then'.");
+      const afterHeader = this.peek();
+      if (this.at("then")) {
+        fail(afterHeader.line, "'match' doesn't use 'then'. Write the value after 'match', like 'match color', and put 'then' after each 'when' case.");
+      }
+      if (!(afterHeader.type === "NEWLINE" || afterHeader.type === "EOF" || this.at("end") ||
+            this.at("else") || this.atMatchCase())) {
+        beforeFirst(afterHeader);
+      }
+
+      const cases = [];
+      let otherwise = null;
+      while (true) {
+        this.skipNewlines();
+        const t = this.peek();
+        if (t.type === "EOF") {
+          fail(opener.line, "This 'match' block is missing its closing 'end'.");
+        }
+        if (this.match("end")) break;
+
+        if (this.atMatchCase()) {
+          const whenToken = this.advance();
+          const values = [];
+          while (true) {
+            const valueToken = this.peek();
+            if (this.at("then") || valueToken.type === "NEWLINE" || valueToken.type === "EOF" ||
+                this.at("end") || this.at("else") || this.at(",")) {
+              fail(valueToken.line, values.length === 0
+                ? "'when' needs at least one value. Write a case like this: when \"red\" then"
+                : "'when' needs another value after the comma. Write several values like this: when \"green\", \"blue\" then");
+            }
+            values.push(this.expression());
+            if (!this.match(",")) break;
+            this.skipNewlines();
+            // A trailing comma before 'then' is still missing a value.
+          }
+          if (!this.match("then")) {
+            const found = this.peek();
+            fail(found.line, "Every 'when' needs 'then' after its values, but I found " + describe(found) +
+              ". Write a case like this: when \"red\", \"blue\" then");
+          }
+          const body = this.block(["else", "end"], opener, opener);
+          cases.push({ values, body, line: whenToken.line });
+          continue;
+        }
+
+        if (this.match("else")) {
+          if (this.at("if")) {
+            fail(t.line, "'else if' doesn't work inside 'match'. Add more 'when' cases before 'else'; 'else' must be last.");
+          }
+          otherwise = this.block(["else", "end"], opener, opener);
+          const found = this.peek();
+          if (this.at("else") || this.atMatchCase()) {
+            fail(found.line, "'else' must be the last branch of a 'match'. Move every 'when' before 'else' and use only one 'else'.");
+          }
+          if (this.match("end")) break;
+          fail(found.line, "I expected 'end' after the 'else' branch of 'match' but found " + describe(found) + ".");
+        }
+
+        if (cases.length === 0) beforeFirst(t);
+        fail(t.line, "I didn't expect " + describe(t) + " here. Finish the 'match' with 'end'.");
+      }
+      return { type: "Match", subject, cases, otherwise, line: opener.line };
     }
 
     expression() {
@@ -1449,6 +1619,20 @@
           }
           if (node.otherwise) this.executeBlock(node.otherwise, new Environment(env));
           return;
+        case "Match": {
+          // Evaluate the subject once. Only the first matching branch runs.
+          const subject = this.evaluate(node.subject, env);
+          for (const branch of node.cases) {
+            for (const value of branch.values) {
+              if (this.equal(subject, this.evaluate(value, env), branch.line)) {
+                this.executeBlock(branch.body, new Environment(env));
+                return;
+              }
+            }
+          }
+          if (node.otherwise) this.executeBlock(node.otherwise, new Environment(env));
+          return;
+        }
         case "While":
           while (this.condition(this.evaluate(node.condition, env), node.condition.line)) {
             this.tick(node.line);

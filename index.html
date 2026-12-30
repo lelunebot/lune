@@ -234,7 +234,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       </h1>
       <p class="subtitle">Schreibe Code, starte ihn und probiere etwas Neues aus.</p>
     </div>
-    <span class="version">Version 0.4</span>
+    <span class="version">Version 0.5</span>
   </header>
 
   <div class="toolbar">
@@ -313,6 +313,14 @@ else if score == 10 then
   print "Good!"
 else
   print "Try again"
+end</pre></section>
+      <section><h3>Auswählen mit match</h3><pre>match color
+  when "red" then
+    print "Stop"
+  when "green", "blue" then
+    print "Go"
+  else
+    print "Unknown color"
 end</pre></section>
       <section><h3>Wiederholen</h3><pre>repeat 3 times
   print "Hello"
@@ -439,7 +447,7 @@ type(5)            # Art des Wertes</pre></section>
   }
 
   // --- Syntax highlighting -------------------------------------------------
-  // Mirrors the Lune 0.4 lexer closely enough for colouring.
+  // Mirrors the Lune 0.5 lexer closely enough for colouring.
   const KEYWORDS = new Set([
     "print", "let", "if", "then", "else", "end", "while", "do",
     "repeat", "times", "for", "in", "by", "function", "return",
@@ -467,6 +475,31 @@ type(5)            # Art des Wertes</pre></section>
       let j = from;
       while (chars[j] === " " || chars[j] === "\t") j++;
       return chars[j];
+    };
+    // match and when are highlighted as keywords when they start a selection or a case.
+    const isSelectionWord = (from, to) => {
+      let lineStart = from;
+      while (lineStart > 0 && chars[lineStart - 1] !== "\n" && chars[lineStart - 1] !== ";") lineStart--;
+      const prefix = chars.slice(lineStart, from).join("").trim();
+      const inline = /^(match|when)\s/.test(prefix);
+      if (prefix && !inline) return false;
+      let lineEnd = to;
+      while (lineEnd < chars.length && chars[lineEnd] !== "\n" && chars[lineEnd] !== ";") lineEnd++;
+      const rest = chars.slice(to, lineEnd).join("").trim();
+      if (!rest) return false;
+      if (/^(=(?!=)|\+=|-=|\*=|\/=|:)/.test(rest) || /^\.(?![.\d])/.test(rest)) return false;
+      if (/^\[.*\]\s*(=(?!=)|\+=|-=|\*=|\/=)/.test(rest)) return false;
+      if (/^\(.*\)\s*(#.*)?$/.test(rest) && !/\sthen\s*(#.*)?$/.test(rest)) {
+        // Parentheses may hold the subject of a match followed by cases.
+        if (chars.slice(from, to).join("") === "match") {
+          let nextEnd = lineEnd + 1;
+          while (nextEnd < chars.length && chars[nextEnd] !== "\n") nextEnd++;
+          const next = chars.slice(lineEnd + 1, nextEnd).join("");
+          return /^\s*when\s/.test(next);
+        }
+        return false;
+      }
+      return true;
     };
     const closesString = (quote, ch) => ch === QUOTE_ENDS.get(quote) || (quote === "\u201e" && ch === "\u201d");
 
@@ -540,6 +573,7 @@ type(5)            # Art des Wertes</pre></section>
           const previousWord = before < nameStart - 1 ? chars.slice(wordStart, before + 1).join("") : "";
           if (isField) html += span("key", text);
           else if (previousWord === "function" && nextNonSpace(i) === "(") html += span("function", text);
+          else if (!inInterpolation && (text === "match" || text === "when") && isSelectionWord(nameStart, i)) html += span("keyword", text);
           else if (LITERALS.has(text)) html += span("literal", text);
           else if (KEYWORDS.has(text)) html += span("keyword", text);
           else if (nextNonSpace(i) === ":") html += span("key", text);
@@ -827,6 +861,14 @@ type(5)            # Art des Wertes</pre></section>
     if (!text) return false;
     if (/(^|[^\p{L}\p{N}_])(then|do|times|else)$/u.test(text)) return true;
     if (/^for([^\p{L}\p{N}_]|$)/u.test(text)) return true;
+    if (/^match[ \t]+\S/u.test(text.split(";").pop().trim())) {
+      const header = text.split(";").pop().trim();
+      const rest = header.slice(5).trim();
+      const assignment = /^(=(?!=)|\+=|-=|\*=|\/=|:)/u.test(rest) || /^\.(?![.\d])/u.test(rest) ||
+        /^\[.*\]\s*(=(?!=)|\+=|-=|\*=|\/=)/u.test(rest);
+      const call = /^match\(/u.test(header) && /\)$/u.test(header);
+      if (!assignment && !call) return true;
+    }
     if (/^function([^\p{L}\p{N}_]|$)/u.test(text) && /\)$/.test(text)) return true;
     // Multi-line lists and records (new in 0.3).
     if (/[\[{]$/.test(text)) return true;
@@ -920,7 +962,7 @@ type(5)            # Art des Wertes</pre></section>
     code.setSelectionRange(cursor, cursor);
   }
 
-  const words = ["let", "print", "if", "then", "else", "end", "for", "in", "while", "do", "repeat", "times", "function", "return"];
+  const words = ["let", "print", "if", "then", "else", "end", "match", "when", "for", "in", "while", "do", "repeat", "times", "function", "return"];
   const symbols = ["=", "==", "!=", "<", ">", "<=", ">=", "+=", "{", "}", "[", "]", "(", ")", ".", "..", '"', ",", "#", "  "];
 
   let row = "word-row";

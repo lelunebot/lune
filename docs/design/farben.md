@@ -1,6 +1,6 @@
 # Farben und Code-Design
 
-**Stand: Lune v0.3.0**
+**Stand: Lune v0.5.0**
 
 Diese Farbpalette ist das offizielle Design von Lune. Das Code-Farbschema heißt **Lune Mono**. Es verwendet nur die einfarbige (monochrome) Palette. Die Statusfarben werden nicht für die Einfärbung von Code verwendet, sondern nur für Bedeutungen wie Fehler, Warnungen, Erfolg und Hinweise.
 
@@ -52,7 +52,7 @@ Der Hintergrund des Editors ist **Surface Inset** `#191919`.
 
 | Element | Farbe | Stil |
 | --- | --- | --- |
-| Schlüsselwörter (`let`, `print`, `if`, `then`, `else`, `end`, `while`, `do`, `repeat`, `times`, `for`, `in`, `by`, `function`, `return`, `stop`, `skip`, `and`, `or`, `not`) | `#F2F1EE` | fett (600) |
+| Schlüsselwörter (`let`, `print`, `if`, `then`, `else`, `end`, `while`, `do`, `repeat`, `times`, `for`, `in`, `by`, `function`, `return`, `stop`, `skip`, `and`, `or`, `not`, `match`, `when`) | `#F2F1EE` | fett (600) |
 | `true`, `false`, `nothing` | `#F2F1EE` | kursiv |
 | Namen, Variablen, Funktionsaufrufe | `#B3B3B3` | normal |
 | Funktionsname im Kopf `function name(` | `#F2F1EE` | normal |

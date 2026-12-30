@@ -299,6 +299,19 @@ for (const word of ["each", "from", "to", "is", "greater", "less", "than", "leas
   expectOutput("let " + word + " = 7\nprint " + word, [7]);
 }
 
+// ------------------------------------------------------ Lune 0.5 match
+feature("Lune 0.5. Match");
+expectOutput('let color = "blue"\nmatch color\n  when "red" then\n    print "Stop"\n  when "green", "blue" then\n    print "Go"\n  else\n    print "Unknown color"\nend', ["Go"]);
+expectOutput('match 4\n  when 1 then\n    print "one"\nend\nprint "done"', ["done"]);
+expectOutput('let items = [1]\nmatch items\n  when [1] then\n    print "equal"\n  when [1] then\n    print "again"\nend', ["equal"]);
+expectOutput('for count in 1..3\n  match count\n    when 2 then\n      skip\n    else\n      print count\n  end\nend', [1, 3]);
+expectOutput('let match = 1\nlet when = 2\nprint match + when', [3]);
+expectError('match 1\n  when 1\n    print 1\nend', /then/, 2);
+expectError('when 1 then\n  print 1\nend', /when/, 1);
+expectError('match 1\n  else\n  when 1 then\nend', /else/, 3);
+expectError('match 1\n  print 1\n  when 1 then\nend', /when/, 2);
+expectError('match 1\n  when 1 then\n    print 1', /end/, 1);
+
 // ------------------------------------------------------------- run
 let totalPassed = 0;
 let totalFailed = 0;

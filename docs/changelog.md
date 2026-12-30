@@ -2,6 +2,27 @@
 
 Hier steht, was sich in jeder Version von Lune geändert hat. Die neueste Version steht oben.
 
+## v0.5.0 – veröffentlicht – 2026-12-30
+
+Version 0.5 ergänzt die Auswahl mit `match`.
+
+### Sprache
+
+- Neu: `match` wählt anhand eines Wertes einen Zweig aus. `when ... then` nennt einen oder mehrere Werte, ein optionales `else` fängt alle übrigen Werte ab. Siehe [Auswählen mit match](sprache/match.md).
+- `match` und `when` sind Kontextwörter und nicht reserviert. Bestehende Programme, die diese Wörter als Namen verwenden, funktionieren weiterhin.
+
+### Spielwiese
+
+- `match` und `when` werden als Befehlswörter eingefärbt.
+- Automatische Einrückung nach dem Kopf von `match`.
+- Neue Knöpfe für `match` und `when`, erweiterte Kurzübersicht der Befehle.
+- Neues Beispiel „Ampel mit match“.
+- Versionsanzeige: „Version 0.5“.
+
+### Dokumentation
+
+- Neue Seite [Auswählen mit match](sprache/match.md). [Sprachsystem](sprachsystem.md), [Referenz](referenz.md), [Stil-Guide](stil.md), [Grenzen](grenzen.md), README und Guide aktualisiert.
+
 ## v0.4.0 – veröffentlicht – 2026-12-30
 
 Version 0.4 ergänzt neue Funktionen und Standardwerte für Parameter.

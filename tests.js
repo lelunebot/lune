@@ -551,6 +551,7 @@ const expectedExamples = [
   ["Total: 9.85 EUR", "You have 0.15 EUR left"]
 ];
 const expectedNewExamples = {
+  "15. Ampel mit match": ["red: Stop", "green: Go", "yellow: Wait", "blue: Go", "purple: Unknown color"],
   "14. Quiz und Würfel": ["Shuffled questions:","What is the capital of France?","How many legs does a spider have?","Is the moon a planet?","What is the square root of 81?","Answer type: text","What is the square root of 81? -> not sure","Answer type: number","What is the square root of 81? -> 9","Dice: [1, 1, 1]","Average rounded down: 1"],
   "8. Countdown und Überspringen": ["5", "4", "3", "2", "1", "Go!", "0", "2", "6"],
   "9. Für jedes Element": ["APPLE has 5 letters", "PLUM has 4 letters", "L", "u", "n", "e"],
@@ -607,7 +608,7 @@ test("guide contains runnable examples", () => {
   const blocks = [...guide.matchAll(/~~~[^\n]*\n([\s\S]*?)~~~/g)].map(m => m[1]);
   let checked = 0;
   for (const block of blocks) {
-    if (!/^\s*(print|let|if|repeat|for|while|function|#)/m.test(block)) continue;
+    if (!/^\s*(print|let|if|match|repeat|for|while|function|#)/m.test(block)) continue;
     const result = run(block, { ask: () => "20" });
     if (block.split("\n").includes("print scor")) {
       assert.strictEqual(result.ok, false);
@@ -770,6 +771,288 @@ output('print keys({ outer: { name: 1 }, name: 2, inner: { name: 3 } })', ['["ou
 output("print slice([1, 2, 3, 4], -3, -1), slice([1, 2, 3, 4], -100, 100), slice([1, 2, 3], -1, -2), slice([], -2, -1)", ["[2, 3] [1, 2, 3, 4] [] []"]);
 output('print slice("a😀bc", -3, -1), slice("hello", 1, -1), slice("hello", -100, -100)', ["😀b ell "]);
 error("print slice([1, 2], 0, -1.5)", /whole numbers/, 1);
+
+
+// Lune v0.5.0
+function v05(parts) { return parts.join("\n"); }
+
+output(v05([
+  'for color in ["red", "green", "blue", "purple"]',
+  '  match color',
+  '    when "red" then',
+  '      print "Stop"',
+  '    when "green", "blue" then',
+  '      print "Go"',
+  '    else',
+  '      print "Unknown color"',
+  '  end',
+  'end'
+]), ["Stop", "Go", "Go", "Unknown color"]);
+
+output(v05([
+  "let calls = 0",
+  "function get_value()",
+  '  calls += 1',
+  "  return 2",
+  "end",
+  "match get_value()",
+  "  when 1 then",
+  '    print "one"',
+  "  when 2 then",
+  '    print "two"',
+  "  when 3 then",
+  '    print "three"',
+  "end",
+  "print calls"
+]), ["two", 1]);
+
+output(v05([
+  "match 3",
+  "  when 3 then",
+  '    print "first"',
+  "  when 3 then",
+  '    print "second"',
+  "  else",
+  '    print "else"',
+  "end",
+  'print "after"'
+]), ["first", "after"]);
+
+output(v05([
+  "match 9",
+  "  when 1 then",
+  '    print "one"',
+  "end",
+  "match 9",
+  "end",
+  "match 9",
+  "  else",
+  '    print "only else"',
+  "end",
+  'print "done"'
+]), ["only else", "done"]);
+
+output(v05([
+  "function mark(value)",
+  "  print value",
+  "  return value",
+  "end",
+  "match 2",
+  "  when mark(1), mark(2), mark(3) then",
+  '    print "matched"',
+  "  when mark(4) then",
+  '    print "later"',
+  "end"
+]), [1, 2, "matched"]);
+
+output(v05([
+  "let base = 4",
+  "function describe(value)",
+  "  match value",
+  "    when base + 1, base * 2 then",
+  '      return "calculated"',
+  "    when [1, 2], { name: 'Sam' } then",
+  '      return "collection"',
+  "    when nothing then",
+  '      return "nothing"',
+  "    when true, false then",
+  '      return "boolean"',
+  '    when "hi {base}" then',
+  '      return "text"',
+  "    when -1 then",
+  '      return "negative"',
+  "    else",
+  '      return "other"',
+  "  end",
+  "end",
+  'for item in [5, 8, [1, 2], { name: "Sam" }, nothing, false, "hi 4", -1, "5"]',
+  "  print describe(item)",
+  "end"
+]), ["calculated", "calculated", "collection", "collection", "nothing", "boolean", "text", "negative", "other"]);
+
+output(v05([
+  "for count in 1..5",
+  "  match count",
+  "    when 1 then",
+  "      skip",
+  "    when 2, 3 then",
+  "      print count",
+  "    when 4 then",
+  "      stop",
+  "  end",
+  '  print "end of round"',
+  "end"
+]), [2, "end of round", 3, "end of round"]);
+
+output(v05([
+  "let count = 0",
+  "while true do",
+  "  count += 1",
+  "  match count",
+  "    when 1 then",
+  "      skip",
+  "    else",
+  "      stop",
+  "  end",
+  "end",
+  "repeat 3 times",
+  "  match 1",
+  "    when 1 then",
+  "      stop",
+  "  end",
+  "  count += 10",
+  "end",
+  "print count"
+]), [2]);
+
+output(v05([
+  "match 2",
+  "  when 1, 3 then",
+  "  else",
+  "    for inner in 1..3",
+  "      match inner",
+  "        when 2 then",
+  "          skip",
+  "      end",
+  "      print inner",
+  "    end",
+  "end"
+]), [1, 3]);
+
+output(v05([
+  'let message = "outside"',
+  "match 1",
+  "  when 1 then",
+  '    let message = "inside"',
+  "    print message",
+  "  when 2 then",
+  '    let message = "second"',
+  "  else",
+  '    let message = "else"',
+  "end",
+  "print message"
+]), ["inside", "outside"]);
+error(v05(["match 1", "  when 1 then", "    let local_value = 1", "end", "print local_value"]), /don't know the variable 'local_value'/, 5);
+error(v05(["match 2", "  when 1 then", "  else", "    let local_value = 1", "end", "print local_value"]), /don't know the variable 'local_value'/, 6);
+
+output(v05([
+  "for day in 1..3",
+  "  if day == 1 then",
+  "    match day",
+  "      when 1 then",
+  "        if true then",
+  '          print "yes"',
+  "        else",
+  '          print "no"',
+  "        end",
+  "    end",
+  "  else",
+  "    match day",
+  "      when 2 then",
+  "        match day + 1",
+  "          when 3 then",
+  '            print "nested"',
+  "          else",
+  '            print "inner else"',
+  "        end",
+  "      else",
+  '        print "outer else"',
+  "    end",
+  "  end",
+  "end"
+]), ["yes", "nested", "outer else"]);
+
+output(v05([
+  "let match = [10, 20]",
+  "let when = 1",
+  "match[0] = 11",
+  "when += 2",
+  "let record_value = { match: match[0], when: when }",
+  "match { match: 11, when: 3 }",
+  "  when record_value then",
+  "    print when",
+  "    when = 4",
+  "    match = [5]",
+  "    print match",
+  "  when [5] then",
+  "end",
+  "function show(when)",
+  "  match 1",
+  "    when 1 then",
+  "      return when",
+  "  end",
+  "end",
+  "print record_value.match, record_value.when, show(when)"
+]), [3, "[5]", "11 3 4"]);
+
+output(v05([
+  "function match(value)",
+  "  print value",
+  "end",
+  "function when(value)",
+  "  print value",
+  "end",
+  "match(7)",
+  "when(8)",
+  "match 1",
+  "  when 1 then",
+  "    match(9)",
+  "    when(10)",
+  "  when 2 then",
+  '    print "no"',
+  "end"
+]), [7, 8, 9, 10]);
+
+output(v05([
+  "match [1, 2]",
+  "  when [1, 2] then",
+  '    print "list"',
+  "end",
+  "match (1 + 1)",
+  "  when (2) then",
+  '    print "group"',
+  "end",
+  'match 1 when 1 then print "inline" when 2 then print "no" else print "else" end',
+  'match 2; when 1 then; print "no"; else print "semicolon"; end',
+  "match 3 # comment",
+  "  when 1,",
+  "    3 then # comment",
+  '    print "continued"',
+  "end"
+]), ["list", "group", "inline", "semicolon", "continued"]);
+
+output("match 2\n when 1..2 then\n print \"range\"\n else\n print \"not equal\"\nend", ["not equal"]);
+
+error('match 1\n  when 1\n    print "missing"\nend', /Every 'when' needs 'then'/, 2);
+error('match 1\n  when 1\n  then\nend', /Every 'when' needs 'then'/, 2);
+error("match 1\n  when 1 print 2\nend", /Every 'when' needs 'then'/, 2);
+error('when 1 then\n  print "outside"\nend', /'when' can only be used inside 'match'/, 1);
+error("if true then\n  when 1 then\n  end\nend", /'when' can only be used inside 'match'/, 2);
+error("match 1\n  else\n  when 1 then\nend", /'else' must be the last branch/, 3);
+error("match 1\n  when 1 then\n  else\n  else\nend", /'else' must be the last branch/, 4);
+error("match 1\n  else if true then\nend", /'else' must be last/, 2);
+error('match 1\n  print "too early"\n  when 1 then\nend', /after the first 'when/, 2);
+error('match 1 print "too early"\n  when 1 then\nend', /after the first 'when/, 1);
+error("match 1\n  when 1 then\n    print 1", /'match' block is missing its closing 'end'/, 1);
+error("match 1\n  else\n    print 1", /'match' block is missing its closing 'end'/, 1);
+error("match 1", /'match' block is missing its closing 'end'/, 1);
+error("match\n  when 1 then\nend", /'match' needs a value/, 1);
+error("match 1\n  when then\nend", /'when' needs at least one value/, 2);
+error("match 1\n  when 1, then\nend", /another value after the comma/, 2);
+error("match 1\n  when 1 then\n    stop\nend", /'stop' can only be used inside a loop/, 3);
+error("match 1\n  else\n    skip\nend", /'skip' can only be used inside a loop/, 3);
+error("repeat 1 times\n  match 1\n    when 1 then\n      function leave()\n        stop\n      end\n    end\n  end\nend", /'stop' can only be used inside a loop/, 5);
+error("match 1\n  when 1 then\n    if true then\n      print 1\n  when 2 then\nend", /Close the inner block/, 5);
+error("print 1\nmatch 1\n  when 1 / 0 then\nend", /divide by zero/, 3);
+test("match syntax errors happen before running", () => {
+  const result = run('print "never"\nmatch 1\n  when 1\nend');
+  assert.strictEqual(result.ok, false);
+  assert.deepStrictEqual(result.output, []);
+});
+test("the intentional error example stays last after the match example", () => {
+  assert.strictEqual(examples[examples.length - 1].name, "16. Einen Fehler entdecken");
+  assert.strictEqual(examples[examples.length - 2].name, "15. Ampel mit match");
+});
 
 for (const failure of failures) console.error("FAIL: " + failure);
 console.log(passed + " passed, " + failures.length + " failed.");

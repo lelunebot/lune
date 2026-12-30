@@ -164,4 +164,8 @@ Ausgabe:
 Passed
 ```
 
+## Einen Wert mit mehreren Möglichkeiten vergleichen
+
+Wenn du denselben Wert mit mehreren Möglichkeiten vergleichst, verwende [Auswählen mit match](match.md).
+
 [Zurück zur Übersicht](../README.md)

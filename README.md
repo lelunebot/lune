@@ -4,7 +4,7 @@
 
 > 🇩🇪 Die deutsche Dokumentation findest du unter [docs/README.md](docs/README.md).
 
-**Lune is a tiny, beginner-friendly programming language (version 0.4.0) with English keywords that runs directly in the browser.**
+**Lune is a tiny, beginner-friendly programming language (version 0.5.0) with English keywords that runs directly in the browser.**
 
 Lune follows one rule: **symbols for calculating, comparing, and data; words for flow and blocks.** Each concept has exactly one recommended way of writing it.
 
@@ -39,13 +39,14 @@ Count: 3
 
 `index.html` is the same playground, but loads `interpreter.js` and `examples.js` from the same folder. The playground interface is in German.
 
-## Features in v0.4.0
+## Features in v0.5.0
 
 - Output with `print`, comments, and variables with `let`
 - Numbers, text, booleans, `nothing`, lists, records (`{ name: "Sam" }`), and ranges (`1..10`)
 - Arithmetic, compound assignment (`+=`, `-=`, `*=`, `/=`), comparisons (`==`, `!=`, `<`, `>`, `<=`, `>=`, `in`, `not in`), and `and`, `or`, `not`
 - String interpolation: `"Hi {name}"`
 - Decisions with `if`, `else if`, and `else`
+- Selection with `match`, `when ... then`, and `else`: [Auswählen mit match](docs/sprache/match.md)
 - Loops with `repeat`, `for ... in`, and `while`, counting down or with a step (`by`)
 - Loop control with `stop` and `skip`
 - Functions with recursion and default parameter values: `function greet(name = "friend")`
@@ -74,6 +75,7 @@ Lune will grow step by step as it is being used for learning. No specific featur
 - [x] v0.2.0: loop control, `for each`, word comparisons, more built-in functions, and playground improvements
 - [x] v0.3.0: the Lune language system with symbols for values and words for flow, records, interpolation, and the Lune Mono theme
 - [x] v0.4.0: more maths and list functions, `type()`, and default parameter values
+- [x] v0.5.0: selection with the `match` statement
 - [ ] Future versions: to be decided
 
 ## Development

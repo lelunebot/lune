@@ -1,6 +1,6 @@
 # Lune-Dokumentation
 
-**Stand: Lune v0.4.0**
+**Stand: Lune v0.5.0**
 
 Lune ist eine kleine Programmiersprache für Anfänger. Die Befehle sind englische Wörter. Diese Dokumentation erklärt sie auf Deutsch, Schritt für Schritt. Vorkenntnisse brauchst du nicht.
 
@@ -22,6 +22,7 @@ Lune ist eine kleine Programmiersprache für Anfänger. Die Befehle sind englisc
 | [Variablen und Werte](sprache/variablen-und-werte.md) | `let`, Zahlen, Text, Wahrheitswerte, `nothing` und Gültigkeitsbereiche |
 | [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md) | Rechenzeichen, `+=`, Vergleiche, `in`, Bereiche, `and`, `or` und `not` |
 | [Entscheidungen](sprache/entscheidungen.md) | `if`, `else if` und `else` |
+| [Auswählen mit match](sprache/match.md) | `match`, `when` und `else` |
 | [Schleifen](sprache/schleifen.md) | `repeat`, `for` … `in` und `while`, Bereiche, rückwärts zählen, `by`, `stop` und `skip` |
 | [Funktionen](sprache/funktionen.md) | Eigene Funktionen mit `function` und `return`, Rekursion |
 | [Listen](sprache/listen.md) | Mehrere Werte speichern und bearbeiten, auch sortieren, umdrehen und durchsuchen |

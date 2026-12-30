@@ -157,6 +157,27 @@ Der Computer prüft die Bedingungen von oben nach unten und führt nur den erste
 
 Die Einrückung mit zwei Leerzeichen macht den Code leichter lesbar, ist aber nicht vorgeschrieben.
 
+### Auswählen mit match
+
+Wenn du immer denselben Wert vergleichst, ist **match** übersichtlich. Mehrere Werte mit demselben Ablauf trennst du durch Kommas.
+
+~~~
+let color = "blue"
+
+match color
+  when "red" then
+    print "Stop"
+  when "green", "blue" then
+    print "Go"
+  else
+    print "Unknown color"
+end
+~~~
+
+Ausgabe: **Go**
+
+Nach den Werten von **when** steht immer **then**. Es läuft nur der erste passende Fall. **else** ist optional und steht am Ende. Ohne passenden Fall und ohne **else** passiert nichts.
+
 ## 8. Schleifen: etwas wiederholen
 
 Eine feste Anzahl:
@@ -283,7 +304,7 @@ Wichtig ist, dass die Funktion irgendwann aufhört, sich selbst aufzurufen.
 
 ## Wo gibt es eine Variable?
 
-Eine Variable, die du mit **let** innerhalb eines Blocks erstellst, gibt es nur bis zum **end** dieses Blocks. Ein Block ist zum Beispiel ein **if**, eine Schleife oder eine Funktion.
+Eine Variable, die du mit **let** innerhalb eines Blocks erstellst, gibt es nur bis zum **end** dieses Blocks. Ein Block ist zum Beispiel ein **if**, ein **match**, eine Schleife oder eine Funktion.
 
 ~~~
 let total = 0

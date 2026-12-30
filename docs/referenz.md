@@ -1,6 +1,6 @@
 # Lune-Referenz
 
-**Stand: Lune v0.4.0**
+**Stand: Lune v0.5.0**
 
 Diese Referenz beschreibt genau, wie Lune funktioniert. Eine Einführung Schritt für Schritt findest du unter [Erste Schritte](erste-schritte.md), die Grundidee unter [Sprachsystem](sprachsystem.md).
 
@@ -33,8 +33,8 @@ Ein Kommentar beginnt mit `#` und reicht bis zum Ende der Zeile. Lune ignoriert 
 | `print` | Gibt Werte aus |
 | `let` | Erstellt eine neue Variable |
 | `if` | Beginnt eine Entscheidung |
-| `then` | Steht nach der Bedingung von `if` und `else if` (erforderlich) |
-| `else` | Anderer Zweig einer Entscheidung; `else if` für eine weitere Bedingung |
+| `then` | Steht nach der Bedingung von `if` und `else if` sowie nach den Werten von `when` (erforderlich) |
+| `else` | Anderer Zweig einer Entscheidung oder Auswahl; `else if` für eine weitere Bedingung bei `if` |
 | `end` | Beendet einen Block |
 | `while` | Schleife mit Bedingung |
 | `do` | Steht nach der Bedingung von `while` (erforderlich); nach einem `for`-Kopf optional |
@@ -53,6 +53,17 @@ Ein Kommentar beginnt mit `#` und reicht bis zum Ende der Zeile. Lune ignoriert 
 | `not` | Logische Umkehrung; zusammen mit `in` als `not in` |
 | `stop` | Beendet die innerste Schleife |
 | `skip` | Springt zum nächsten Durchlauf der innersten Schleife |
+
+### Kontextwörter
+
+Kontextwörter haben nur an bestimmten Stellen eine besondere Bedeutung. Sonst dürfen sie als Namen verwendet werden.
+
+| Wort | Bedeutung |
+| --- | --- |
+| `match` | Beginnt am Anfang einer Anweisung eine Auswahl nach einem Wert |
+| `when` | Beginnt direkt innerhalb von `match` einen Fall |
+
+Folgt auf `match` oder `when` eine Zuweisung, ein Feldzugriff oder ein eigenständiger Funktionsaufruf, wird das Wort wie bisher als Name gelesen. Als Ausdruck, zum Beispiel nach `print`, ist es immer ein Name.
 
 Nicht mehr reserviert sind `each`, `from`, `to`, `is`, `greater`, `less`, `than`, `least`, `most` und `contains`. Stehen `is` oder `contains` an der Stelle eines Operators, meldet Lune, dass die Schreibweise entfernt wurde.
 
@@ -251,6 +262,32 @@ end
 
 `then` ist erforderlich. Die Bedingungen werden von oben nach unten geprüft; nur der erste zutreffende Block wird ausgeführt. `else if` steht in einer Zeile. Die ganze Kette endet mit einem einzigen `end`.
 
+### match, when, else
+
+```text
+match ausdruck
+  when wert then
+    ...
+  when wert, wert then
+    ...
+  else
+    ...
+end
+```
+
+- Der Ausdruck nach `match` wird genau einmal berechnet.
+- Lune prüft die Fälle von oben nach unten und die Werte eines Falls von links nach rechts. Verglichen wird wie mit `==`.
+- Nur der erste Fall, bei dem ein Wert gleich ist, wird ausgeführt. Weitere Werte und Fälle werden danach nicht mehr berechnet.
+- Nach `when` steht mindestens ein Wert. Jeder Wert kann ein beliebiger Ausdruck sein.
+- `then` nach den Werten ist erforderlich.
+- `else` ist optional, darf nur einmal vorkommen und muss der letzte Zweig sein. Ein `else if` gibt es innerhalb von `match` nicht; für Bedingungen wird `if` verwendet.
+- Passt kein Fall und fehlt `else`, passiert nichts.
+- Jeder Zweig hat einen eigenen Bereich wie ein Zweig von `if`. Alle Befehle innerhalb von `match` gehören zu einem Zweig.
+- `stop` und `skip` in einem Zweig steuern die innerste umgebende Schleife. `return` beendet die umgebende Funktion.
+- `match` und `if` können beliebig ineinander stehen. Ein einzelnes `end` beendet das ganze `match`.
+
+Beispiele stehen unter [Auswählen mit match](sprache/match.md).
+
 ### while
 
 ```text
@@ -322,7 +359,7 @@ Ein Aufruf darf allein als Anweisung stehen, zum Beispiel `push(items, 3)`. Ande
 ## 8. Gültigkeitsbereiche
 
 - Das ganze Programm hat einen äußeren Bereich.
-- Jeder Block (`if`-Zweig, Schleife, Funktion) hat einen eigenen Bereich. Eine Variable, die dort mit `let` erstellt wird, verschwindet am `end`.
+- Jeder Block (`if`-Zweig, `match`-Zweig, Schleife, Funktion) hat einen eigenen Bereich. Eine Variable, die dort mit `let` erstellt wird, verschwindet am `end`.
 - Jeder Schleifendurchlauf beginnt mit neuen Blockvariablen.
 - Eine Zuweisung ohne `let` ändert die nächste vorhandene Variable mit diesem Namen in einem umgebenden Bereich.
 - Ein inneres `let` mit demselben Namen verdeckt die äußere Variable innerhalb des Blocks.
@@ -453,6 +490,7 @@ statement      = let_statement
                | assignment
                | print_statement
                | if_statement
+               | match_statement
                | while_statement
                | repeat_statement
                | for_statement
@@ -472,6 +510,10 @@ print_statement    = "print", [ expression, { ",", expression } ] ;
 if_statement       = "if", expression, "then", block,
                      { "else", "if", expression, "then", block },
                      [ "else", block ], "end" ;
+match_statement    = "match", expression, NEWLINE, { NEWLINE },
+                     { when_case, { NEWLINE } },
+                     [ "else", block ], "end" ;
+when_case          = "when", expression, { ",", expression }, "then", block ;
 while_statement    = "while", expression, "do", block, "end" ;
 repeat_statement   = "repeat", expression, "times", block, "end" ;
 for_statement      = "for", name, "in", expression, [ "by", expression ], [ "do" ], block, "end" ;
@@ -520,6 +562,8 @@ interpolation  = "{", expression, "}" ;
 escape         = "\n" | "\t" | "\\" | '\"' | "\'" ;
 
 name           = ( letter | "_" ), { letter | digit | "_" } ;
+
+(* "match" und "when" sind Kontextwörter und dürfen auch als name vorkommen. *)
 digit          = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 letter         = (* ein Unicode-Buchstabe *) ;
 ```

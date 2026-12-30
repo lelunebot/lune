@@ -1,6 +1,6 @@
 # Stil-Guide
 
-**Stand: Lune v0.4.0**
+**Stand: Lune v0.5.0**
 
 Dieser Stil-Guide beschreibt, wie Lune-Code einheitlich geschrieben wird. Die Grundregeln der Sprache stehen im [Sprachsystem](sprachsystem.md), alle Einzelheiten in der [Referenz](referenz.md).
 
@@ -18,7 +18,7 @@ for level in 1..3
 end
 ```
 
-`then` nach `if` und `else if` und `do` nach `while` gehören dazu:
+`then` nach `if`, `else if` und `when` und `do` nach `while` gehören dazu:
 
 ✓
 ```lune
@@ -138,6 +138,29 @@ Hi Sam, you have 4 points
 ```
 
 Die Einsetzung mit `{ }` ist gut lesbar, wenn mehrere Werte in einem Text stehen. Ein einzelnes `+` ist ebenfalls erlaubt.
+
+### Entscheidungen und Auswahl
+
+Verwende `if`, wenn du Bedingungen prüfst, zum Beispiel `score >= 10`. Verwende `match`, wenn du denselben Wert mit mehreren möglichen Werten vergleichst.
+
+✓
+```lune
+let color = "red"
+
+match color
+  when "red" then
+    print "Stop"
+  when "green", "blue" then
+    print "Go"
+  else
+    print "Unknown color"
+end
+```
+
+- Schreibe `match`, jedes `when`, `else` und `end` in eine eigene Zeile.
+- Rücke die `when`-Zeilen und `else` um 2 Leerzeichen gegenüber `match` ein, den Inhalt jedes Zweigs um weitere 2 Leerzeichen.
+- Fasse Werte mit demselben Ablauf in einem `when` zusammen, getrennt durch Komma und Leerzeichen.
+- Verwende `match` und `when` in neuem Code nicht als eigene Namen, damit der Code leicht zu lesen bleibt.
 
 ## Weitere Empfehlungen
 

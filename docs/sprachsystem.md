@@ -1,6 +1,6 @@
 # Das Lune-Sprachsystem
 
-**Stand: Lune v0.4.0**
+**Stand: Lune v0.5.0**
 
 Lune folgt seit Version 0.3 einem festen System. Es besteht aus einer Regel und einem Prinzip:
 
@@ -32,6 +32,7 @@ Diese Seite erklärt die Regel, das Prinzip und die Gründe dafür. Wie die Spra
 | Variable erstellen | `let` | Wort | `let score = 0` |
 | Ausgabe | `print` | Wort | `print score` |
 | Entscheidung | `if`, `then`, `else if`, `else`, `end` | Wort | `if score > 10 then` |
+| Auswahl nach einem Wert | `match`, `when`, `then`, `else`, `end` | Wort | `match color` … `when "red" then` … `end` |
 | Schleifen | `while` … `do`, `repeat` … `times`, `for` … `in` … `by`, `end` | Wort | `for count in 1..10` |
 | Schleife steuern | `stop`, `skip` | Wort | `stop` |
 | Blockende | `end` | Wort | `end` |
@@ -60,9 +61,10 @@ Für jedes Konzept gibt es genau eine empfohlene Schreibweise. So musst du beim 
 | Wert um 1 erhöhen | `score += 1` | – |
 | Text mit Werten | `"Hi {name}"` | – |
 | Entscheidung | `if score > 10 then` … `end` | – |
+| Einen Wert mit mehreren Möglichkeiten vergleichen | `match color` … `when "red", "blue" then` … `end` | – |
 | Schleife mit Bedingung | `while count > 0 do` … `end` | – |
 
-`then` nach `if` und `else if` sowie `do` nach `while` gehören fest zur Schreibweise. Nach einem `for`-Kopf ist `do` nicht nötig.
+`then` nach `if`, `else if` und `when` sowie `do` nach `while` gehören fest zur Schreibweise. Nach einem `for`-Kopf ist `do` nicht nötig.
 
 Welche Schreibweisen aus Version 0.2 entfernt wurden und wie du sie ersetzt, steht unter [Umstieg von 0.2](migration-0.3.md).
 
