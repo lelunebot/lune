@@ -97,4 +97,4 @@ To rename the language, change the `LANGUAGE` constant at the beginning of `inte
 
 ## License
 
-[MIT](LICENSE) © 2026 Damlakhi
+[MIT](LICENSE) © 2026 Lunemade
