@@ -15,6 +15,8 @@ Line 2: I don't know the variable 'scor'. Did you mean 'score'?
 
 Das bedeutet: In Zeile 2 kennt der Computer die Variable `scor` nicht und vermutet, dass du `score` meintest.
 
+Beim Lesen eines unbekannten Namens schlägt Lune zuerst eine ähnliche eigene Variable oder Funktion vor. Nur wenn keine davon passt, schlägt Lune eine ähnliche eingebaute Funktion vor. Wenn du einem unbekannten Namen einen Wert zuweist, schlägt Lune keine eingebauten Funktionen vor.
+
 ## Zwei Arten von Fehlern
 
 **Fehler in der Schreibweise:** Lune liest zuerst das ganze Programm. Findet es dabei einen Fehler, wird gar nichts ausgeführt.

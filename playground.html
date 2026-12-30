@@ -77,18 +77,33 @@ button.primary:hover:not(:disabled), button.primary:active:not(:disabled) { back
 #line-numbers { padding: 14px 10px 14px 4px; }
 .ln { min-height: 24px; }
 .ln.error-line { color: var(--error); font-weight: 700; }
-#code, #measure {
+#code, #highlight, #measure {
   margin: 0; border: 0; padding: 14px;
   font: 16px/24px var(--mono); letter-spacing: normal;
   white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal;
   tab-size: 2;
 }
+/* The highlighted text sits in #highlight behind a transparent textarea. */
+.code-area { position: relative; flex: 1; min-width: 0; height: 100%; }
+#code, #highlight {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+#highlight {
+  margin: 0; border: 0; overflow: hidden; pointer-events: none;
+  color: var(--text); background: transparent;
+}
+#highlight code { font: inherit; letter-spacing: inherit; }
 #code {
-  display: block; flex: 1; width: 100%; min-width: 0; height: 100%;
-  resize: none; background: var(--inset); color: var(--text);
+  display: block; min-width: 0;
+  resize: none; background: transparent; color: transparent;
+  -webkit-text-fill-color: transparent;
   caret-color: var(--text); outline: none;
 }
-#code::selection { background: var(--selected); }
+#code::selection { background: rgba(96, 165, 250, 0.35); -webkit-text-fill-color: transparent; }
+.tok-keyword { color: #60A5FA; }
+.tok-string { color: #4ADE80; }
+.tok-number { color: #FBBF24; }
+.tok-comment { color: #909090; }
 #measure { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none; height: auto; }
 #measure > div { min-height: 24px; }
 #gutter { font-size: 14px; }
@@ -97,7 +112,16 @@ button.primary:hover:not(:disabled), button.primary:active:not(:disabled) { back
   flex: 1 0 auto; min-width: 42px; min-height: 42px; padding: 6px 10px;
   font: 15px/1 var(--mono); background: var(--elevated);
 }
-.symbols button.word { font-size: 13px; }
+.symbols button.word { font-size: 14px; color: var(--text); }
+.symbols .sep { flex: 0 0 1px; align-self: stretch; margin: 4px 3px; background: var(--border); }
+.symbols button.word.block-end { border-color: var(--muted); }
+.run-row.docked {
+  position: fixed; left: 0; right: 0; z-index: 20;
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--border);
+}
+.run-row.docked .symbols { padding-top: 0; }
+#share-link { flex: 1 1 220px; min-width: 0; min-height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--inset); color: var(--text); padding: 4px 10px; font-size: 13px; }
 .status { font-size: 12px; color: var(--muted); }
 .status.success { color: var(--success); }
 .status.error { color: var(--error); }
@@ -136,16 +160,16 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
   .example { flex: 1 1 100%; max-width: none; }
   .spacer { display: none; }
   .file-actions { width: 100%; }
-  .file-actions button { flex: 1; padding: 6px 8px; font-size: 13px; }
+  .file-actions button { flex: 1 1 auto; padding: 6px 10px; font-size: 13px; }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .editor { height: 360px; min-height: 260px; }
+  .editor { height: 320px; min-height: 240px; }
   #run { width: 100%; margin-top: 10px; }
   .output { min-height: 160px; max-height: 420px; }
   .symbols button { flex: 0 0 auto; }
   .reference { grid-template-columns: minmax(0, 1fr); }
   #gutter { flex-basis: 36px; }
   #line-numbers { padding-left: 2px; padding-right: 7px; }
-  #code, #measure { padding-left: 12px; padding-right: 12px; }
+  #code, #highlight, #measure { padding-left: 12px; padding-right: 12px; }
 }
 @media (min-width: 801px) {
   #run { order: 10; }
@@ -170,7 +194,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       </h1>
       <p class="subtitle">Schreibe Code, starte ihn und probiere etwas Neues aus.</p>
     </div>
-    <span class="version">Version 1</span>
+    <span class="version">Version 0.2</span>
   </header>
 
   <div class="toolbar">
@@ -184,10 +208,11 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       <button id="reset" type="button">Zurücksetzen</button>
       <button id="open" type="button">Datei öffnen</button>
       <button id="save" type="button">Speichern</button>
+      <button id="share" type="button">Teilen</button>
       <input id="file" type="file" accept=".lune,.txt" hidden>
     </div>
   </div>
-  <div id="notice" role="status" hidden><span id="notice-text"></span><button id="undo" type="button">Rückgängig</button></div>
+  <div id="notice" role="status" hidden><span id="notice-text"></span><input id="share-link" type="text" readonly aria-label="Link zum Teilen" hidden><button id="undo" type="button">Rückgängig</button></div>
 
   <main class="workspace">
     <section class="panel" aria-label="Code-Editor">
@@ -198,9 +223,12 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       <div class="panel-body">
         <div class="editor">
           <div id="gutter" aria-hidden="true"><div id="line-numbers"></div></div>
+          <div class="code-area">
+          <pre id="highlight" aria-hidden="true"><code></code></pre>
           <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editor-help"></textarea>
+          </div>
         </div>
-        <div class="run-row">
+        <div class="run-row" id="helper-bar">
           <div class="symbols" id="symbols" aria-label="Zeichen einfügen"></div>
           <button id="run" class="primary" type="button">▶ Starten</button>
         </div>
@@ -291,7 +319,8 @@ pop(fruits)        # letztes Element entfernen</pre></section>
   const KEYWORDS = new Set([
     "print", "let", "if", "then", "else", "end", "while", "do",
     "repeat", "times", "for", "from", "to", "function", "return",
-    "true", "false", "nothing", "and", "or", "not"
+    "true", "false", "nothing", "and", "or", "not",
+    "stop", "skip", "each", "in", "is", "greater", "less", "than", "least", "most", "contains", "by"
   ]);
 
   class LanguageError extends Error {
@@ -473,6 +502,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       this.tokens = tokens;
       this.current = 0;
       this.functionDepth = 0;
+      this.loopDepth = 0;
       this.depth = 0;
     }
 
@@ -559,6 +589,16 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       fail(t.line, "I didn't expect " + describe(t) + " here. Put each instruction on its own line, or check for a missing operator.");
     }
 
+    // Parse the body of a loop. 'stop' and 'skip' are only allowed inside such a body.
+    loopBlock(opener) {
+      this.loopDepth++;
+      try {
+        return this.block(["end"], opener);
+      } finally {
+        this.loopDepth--;
+      }
+    }
+
     readName() {
       const t = this.peek();
       if (t.type === "NAME") return this.advance();
@@ -602,7 +642,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       if (this.match("while")) {
         const condition = this.expression();
         this.expect("do", "Write a loop like this: while count < 5 do");
-        const body = this.block(["end"], t);
+        const body = this.loopBlock(t);
         this.expect("end");
         return { type: "While", condition, body, line };
       }
@@ -610,20 +650,41 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       if (this.match("repeat")) {
         const count = this.expression();
         this.expect("times", "Write a loop like this: repeat 5 times");
-        const body = this.block(["end"], t);
+        const body = this.loopBlock(t);
         this.expect("end");
         return { type: "Repeat", count, body, line };
       }
 
       if (this.match("for")) {
+        if (this.match("each")) {
+          const name = this.readName();
+          this.expect("in", "Write a loop like this: for each fruit in fruits");
+          const items = this.expression();
+          this.match("do"); // An optional 'do' after the header is allowed.
+          const body = this.loopBlock(t);
+          this.expect("end");
+          return { type: "ForEach", name: name.text, items, body, line };
+        }
         const name = this.readName();
         this.expect("from", "Write a counting loop like this: for i from 1 to 10");
         const start = this.expression();
         this.expect("to", "Write a counting loop like this: for i from 1 to 10");
         const stop = this.expression();
-        const body = this.block(["end"], t);
+        let step = null;
+        if (this.match("by")) {
+          this.skipNewlines();
+          step = this.expression();
+        }
+        const body = this.loopBlock(t);
         this.expect("end");
-        return { type: "For", name: name.text, start, stop, body, line };
+        return { type: "For", name: name.text, start, stop, step, body, line };
+      }
+
+      if (this.at("stop") || this.at("skip")) {
+        const word = this.advance().text;
+        if (this.loopDepth === 0) fail(line, "'" + word + "' can only be used inside a loop.");
+        this.finishStatement();
+        return { type: word === "stop" ? "Stop" : "Skip", line };
       }
 
       if (this.match("function")) {
@@ -638,11 +699,14 @@ pop(fruits)        # letztes Element entfernen</pre></section>
         }
         this.expect(")");
         this.functionDepth++;
+        const outerLoops = this.loopDepth;
+        this.loopDepth = 0; // A loop around the function definition does not count inside it.
         let body;
         try {
           body = this.block(["end"], t);
         } finally {
           this.functionDepth--;
+          this.loopDepth = outerLoops;
         }
         this.expect("end");
         return { type: "Function", name: name.text, params, body, line };
@@ -728,8 +792,66 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       return this.equality();
     }
 
-    equality() { return this.binaryLevel(this.comparison, ["==", "!="]); }
-    comparison() { return this.binaryLevel(this.addition, ["<", "<=", ">", ">="]); }
+    // Look at a token further ahead without consuming anything.
+    peekAhead(offset) {
+      return this.tokens[Math.min(this.current + offset, this.tokens.length - 1)];
+    }
+
+    isWord(token, word) {
+      return token.type === "KEYWORD" && token.text === word;
+    }
+
+    // Word comparisons with the same meaning as the symbol operators:
+    //   is -> ==, is not -> !=, is greater than -> >, is less than -> <,
+    //   is at least -> >=, is at most -> <=
+    // 'ordering' selects the <, > family; otherwise the == / != family.
+    wordComparison(ordering) {
+      if (!this.at("is")) return null;
+      const next = this.peekAhead(1);
+      const after = this.peekAhead(2);
+      if (this.isWord(next, "greater") || this.isWord(next, "less")) {
+        if (!ordering) return null;
+        const word = next.text;
+        this.advance(); this.advance();
+        this.expect("than", "Write a comparison like this: a is " + word + " than b");
+        return { operator: word === "greater" ? ">" : "<", line: this.tokens[this.current - 3].line };
+      }
+      // 'at' is not a reserved word, so it can still be a variable name: "x is at" compares x with 'at'.
+      if (next.type === "NAME" && next.text === "at" && (this.isWord(after, "least") || this.isWord(after, "most"))) {
+        if (!this.isWord(after, "least") && !this.isWord(after, "most")) {
+          fail(after.line, "I expected 'least' or 'most' after 'is at' but found " + describe(after) + ". Write a comparison like this: a is at least b");
+        }
+        this.advance(); this.advance(); this.advance();
+        return { operator: after.text === "least" ? ">=" : "<=", line: this.tokens[this.current - 3].line };
+      }
+      if (ordering) return null;
+      if (this.isWord(next, "not")) {
+        this.advance(); this.advance();
+        return { operator: "!=", line: next.line };
+      }
+      const t = this.advance();
+      return { operator: "==", line: t.line };
+    }
+
+    wordLevel(next, symbols, ordering) {
+      let left = next.call(this);
+      while (true) {
+        let op = null;
+        if (symbols.some(symbol => this.at(symbol)) || (!ordering && this.at("contains"))) {
+          const t = this.advance();
+          op = { operator: t.text, line: t.line };
+        } else {
+          op = this.wordComparison(ordering);
+        }
+        if (!op) return left;
+        this.skipNewlines(); // A comparison may continue on the next line.
+        const right = next.call(this);
+        left = { type: "Binary", operator: op.operator, left, right, line: op.line };
+      }
+    }
+
+    equality() { return this.wordLevel(this.comparison, ["==", "!="], false); }
+    comparison() { return this.wordLevel(this.addition, ["<", "<=", ">", ">="], true); }
     addition() { return this.binaryLevel(this.multiplication, ["+", "-"]); }
     multiplication() { return this.binaryLevel(this.unary, ["*", "/", "%"]); }
 
@@ -878,6 +1000,14 @@ pop(fruits)        # letztes Element entfernen</pre></section>
     constructor(value) { this.value = value; }
   }
 
+  // These signals leave the innermost loop ('stop') or jump to its next round ('skip').
+  class StopSignal {
+    constructor(line) { this.line = line; }
+  }
+  class SkipSignal {
+    constructor(line) { this.line = line; }
+  }
+
   function typeName(value) {
     if (value === null) return "nothing";
     if (Array.isArray(value)) return "a list";
@@ -955,6 +1085,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       this.started = Date.now();
       this.steps = 0;
       this.depth = 0;
+      this.loopDepth = 0; // How many loops are running in the current function call.
       this.line = 1;
       this.output = [];
       this.outputSize = 0;
@@ -1062,6 +1193,151 @@ pop(fruits)        # letztes Element entfernen</pre></section>
         fail(line, "'number' needs text or a number, but got " + typeName(value) + ".");
       });
 
+      const needText = (value, name, line) => {
+        if (typeof value !== "string") fail(line, "'" + name + "' needs text, but got " + typeName(value) + ".");
+      };
+      const needListOrText = (value, name, line) => {
+        if (!Array.isArray(value) && typeof value !== "string") {
+          fail(line, "'" + name + "' needs a list or text, but got " + typeName(value) + ".");
+        }
+      };
+      const letters = value => Array.from(value); // Keep emoji and other Unicode characters whole.
+
+      define("uppercase", 1, 1, ([value], line) => {
+        needText(value, "uppercase", line);
+        const result = value.toUpperCase();
+        if (result.length > MAX_TEXT) fail(line, "This text is too long.");
+        return result;
+      });
+
+      define("lowercase", 1, 1, ([value], line) => {
+        needText(value, "lowercase", line);
+        return value.toLowerCase();
+      });
+
+      define("trim", 1, 1, ([value], line) => {
+        needText(value, "trim", line);
+        return value.trim();
+      });
+
+      // Without a separator, split on spaces (groups of spaces count as one).
+      define("split", 1, 2, ([value, separator], line) => {
+        needText(value, "split", line);
+        let parts;
+        if (separator === undefined) {
+          const clean = value.trim();
+          parts = clean === "" ? [] : clean.split(/\s+/u);
+        } else {
+          needText(separator, "split", line);
+          parts = separator === "" ? letters(value) : value.split(separator);
+        }
+        if (parts.length > MAX_LIST) fail(line, "This list is too big.");
+        return parts;
+      });
+
+      define("join", 1, 2, ([list, separator = ""], line) => {
+        if (!Array.isArray(list)) fail(line, "'join' needs a list as its first value, but got " + typeName(list) + ".");
+        needText(separator, "join", line);
+        const parts = list.map(item => {
+          if (Array.isArray(item) || item instanceof UserFunction || item instanceof Builtin) {
+            fail(line, "'join' can only join numbers, text, true/false values and nothing, but the list contains " + typeName(item) + ".");
+          }
+          return this.show(item, line);
+        });
+        const size = parts.reduce((total, part) => total + part.length, 0) + separator.length * Math.max(0, parts.length - 1);
+        if (size > MAX_TEXT) fail(line, "This text is too long.");
+        return parts.join(separator);
+      });
+
+      define("replace", 3, 3, ([value, oldText, newText], line) => {
+        needText(value, "replace", line);
+        needText(oldText, "replace", line);
+        needText(newText, "replace", line);
+        if (oldText === "") fail(line, "'replace' needs some text to look for. The second value can't be empty text.");
+        const count = value.split(oldText).length - 1;
+        const size = value.length + count * (newText.length - oldText.length);
+        if (size > MAX_TEXT) fail(line, "This text is too long.");
+        return value.split(oldText).join(newText);
+      });
+
+      define("reverse", 1, 1, ([value], line) => {
+        needListOrText(value, "reverse", line);
+        if (typeof value === "string") return letters(value).reverse().join("");
+        return value.slice().reverse();
+      });
+
+      define("sort", 1, 1, ([list], line) => {
+        if (!Array.isArray(list)) fail(line, "'sort' needs a list, but got " + typeName(list) + ".");
+        const allNumbers = list.every(item => typeof item === "number");
+        const allText = list.every(item => typeof item === "string");
+        if (!allNumbers && !allText) {
+          fail(line, "'sort' can only sort a list of numbers or a list of text, but this list mixes different kinds of values.");
+        }
+        const copy = list.slice();
+        if (allNumbers) copy.sort((a, b) => a - b);
+        else copy.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+        return copy;
+      });
+
+      define("range", 2, 2, ([from, to], line) => {
+        if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to)) {
+          fail(line, "'range' needs two whole numbers, for example range(1, 5).");
+        }
+        const size = Math.abs(to - from) + 1;
+        if (size > MAX_LIST) fail(line, "This list is too big.");
+        const step = from <= to ? 1 : -1;
+        const result = [];
+        for (let i = from; step > 0 ? i <= to : i >= to; i += step) result.push(i);
+        return result;
+      });
+
+      const numbersIn = (list, name, line) => {
+        if (!Array.isArray(list)) fail(line, "'" + name + "' needs a list, but got " + typeName(list) + ".");
+        for (const item of list) {
+          if (typeof item !== "number") {
+            fail(line, "'" + name + "' needs a list of numbers, but the list contains " + typeName(item) + ".");
+          }
+        }
+        return list;
+      };
+
+      define("sum", 1, 1, ([list], line) => {
+        let total = 0;
+        for (const item of numbersIn(list, "sum", line)) total += item;
+        return this.checkNumber(total, line);
+      });
+
+      const extreme = (list, name, pick, line) => {
+        if (!Array.isArray(list)) fail(line, "'" + name + "' needs a list, but got " + typeName(list) + ".");
+        if (list.length === 0) fail(line, "'" + name + "' can't find a value because this list is empty.");
+        const allNumbers = list.every(item => typeof item === "number");
+        const allText = list.every(item => typeof item === "string");
+        if (!allNumbers && !allText) {
+          fail(line, "'" + name + "' needs a list of numbers or a list of text, but this list mixes different kinds of values.");
+        }
+        let best = list[0];
+        for (const item of list) if (pick(item, best)) best = item;
+        return best;
+      };
+
+      define("min", 1, 1, ([list], line) => extreme(list, "min", (item, best) => item < best, line));
+      define("max", 1, 1, ([list], line) => extreme(list, "max", (item, best) => item > best, line));
+
+      // slice(value, start, end): start is included, end is not. Positions start at 0.
+      define("slice", 3, 3, ([value, start, end], line) => {
+        needListOrText(value, "slice", line);
+        if (!Number.isInteger(start) || !Number.isInteger(end)) {
+          fail(line, "'slice' needs whole numbers for its start and end, for example slice(items, 0, 2).");
+        }
+        if (start < 0 || end < 0) fail(line, "'slice' needs positions that are 0 or bigger. The first position is 0.");
+        const items = typeof value === "string" ? letters(value) : value;
+        const from = Math.min(start, items.length);
+        const to = Math.max(from, Math.min(end, items.length));
+        const result = items.slice(from, to);
+        return typeof value === "string" ? result.join("") : result;
+      });
+
+
       define("ask", 0, 1, ([question = ""], line) => {
         if (!this.ask) fail(line, "'ask' needs an input method. Run this program in the playground to answer questions.");
         const q = this.show(question, line);
@@ -1077,9 +1353,17 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       });
     }
 
-    unknown(name, env, line) {
+    unknown(name, env, line, assignment = false) {
+      const candidates = env.names();
+      // Prefer close matches among the user's own variables and functions.
+      const own = candidates.filter(candidate => !this.builtins.values.has(candidate));
+      let hint = suggest(name, own);
+      if (!hint && !assignment) {
+        // When reading a name, a built-in function can also be suggested.
+        hint = suggest(name, candidates.filter(candidate => this.builtins.values.has(candidate)));
+      }
       fail(line, "I don't know the variable '" + name + "'." +
-        (suggest(name, env.names()) || " Create it first with 'let'."));
+        (hint || " Create it first with 'let'."));
     }
 
     define(name, value, env, line) {
@@ -1096,6 +1380,22 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       for (const node of body) this.execute(node, env);
     }
 
+    // Run one round of a loop body. Returns false when 'stop' ends the loop.
+    // 'skip' ends just this round. Both signals only affect the innermost loop.
+    runLoopBody(body, env) {
+      this.loopDepth++;
+      try {
+        this.executeBlock(body, env);
+        return true;
+      } catch (signal) {
+        if (signal instanceof SkipSignal) return true;
+        if (signal instanceof StopSignal) return false;
+        throw signal;
+      } finally {
+        this.loopDepth--;
+      }
+    }
+
     execute(node, env) {
       this.tick(node.line);
       switch (node.type) {
@@ -1109,7 +1409,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
           if (node.target.type === "Variable") {
             const name = node.target.name;
             const owner = env.find(name);
-            if (!owner) this.unknown(name, env, node.line);
+            if (!owner) this.unknown(name, env, node.line, true);
             if (owner === this.builtins) fail(node.line, "'" + name + "' is a built-in function and can't be changed.");
             owner.values.set(name, value);
           } else {
@@ -1147,7 +1447,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
         case "While":
           while (this.condition(this.evaluate(node.condition, env), node.condition.line)) {
             this.tick(node.line);
-            this.executeBlock(node.body, new Environment(env));
+            if (!this.runLoopBody(node.body, new Environment(env))) break;
           }
           return;
         case "Repeat": {
@@ -1157,7 +1457,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
           }
           for (let i = 0; i < count; i++) {
             this.tick(node.line);
-            this.executeBlock(node.body, new Environment(env));
+            if (!this.runLoopBody(node.body, new Environment(env))) break;
           }
           return;
         }
@@ -1167,17 +1467,47 @@ pop(fruits)        # letztes Element entfernen</pre></section>
           if (!Number.isSafeInteger(start) || !Number.isSafeInteger(stop)) {
             fail(node.line, "'for' needs whole numbers for its start and end, for example for i from 1 to 10.");
           }
-          if (start > stop) {
-            fail(node.line, "This 'for' loop starts at " + start + " and ends at " + stop + ". The start must not be bigger than the end.");
+          let step;
+          if (node.step) {
+            step = this.evaluate(node.step, env);
+            if (!Number.isSafeInteger(step)) {
+              fail(node.step.line, "'for' needs a whole number after 'by', for example for i from 0 to 10 by 2.");
+            }
+            if (step === 0) fail(node.step.line, "The step after 'by' can't be 0, because the loop would never move forward.");
+          } else {
+            // Without 'by', count up or down by 1, depending on the start and end.
+            step = start <= stop ? 1 : -1;
           }
           // Both the starting number and the ending number are included.
-          for (let i = start; i <= stop; i++) {
+          // If the step points away from the end, the loop does not run at all.
+          for (let i = start; step > 0 ? i <= stop : i >= stop; i += step) {
             this.tick(node.line);
             const loopEnv = new Environment(env);
             loopEnv.values.set(node.name, i);
-            this.executeBlock(node.body, loopEnv);
+            if (!this.runLoopBody(node.body, loopEnv)) break;
           }
           return;
+        }
+        case "ForEach": {
+          const items = this.evaluate(node.items, env);
+          if (!Array.isArray(items) && typeof items !== "string") {
+            fail(node.line, "'for each' needs a list or text, but got " + typeName(items) + ".");
+          }
+          // Go through a snapshot, so changing the list inside the loop doesn't confuse it.
+          const values = typeof items === "string" ? Array.from(items) : items.slice();
+          for (const value of values) {
+            this.tick(node.line);
+            const loopEnv = new Environment(env);
+            loopEnv.values.set(node.name, value);
+            if (!this.runLoopBody(node.body, loopEnv)) break;
+          }
+          return;
+        }
+        case "Stop":
+        case "Skip": {
+          const word = node.type === "Stop" ? "stop" : "skip";
+          if (this.loopDepth === 0) fail(node.line, "'" + word + "' can only be used inside a loop.");
+          throw node.type === "Stop" ? new StopSignal(node.line) : new SkipSignal(node.line);
         }
         case "Function":
           this.define(node.name, new UserFunction(node, env), env, node.line);
@@ -1204,6 +1534,22 @@ pop(fruits)        # letztes Element entfernen</pre></section>
         fail(line, "There is no position " + index + " in this " + kind + ". The first position is 0 and the last is " + (chars.length - 1) + ".");
       }
       return chars;
+    }
+
+    contains(container, value, line) {
+      if (typeof container === "string") {
+        if (typeof value !== "string") {
+          fail(line, "'contains' can only look for text inside text, but got " + typeName(value) + ".");
+        }
+        return container.includes(value);
+      }
+      if (Array.isArray(container)) {
+        for (const item of container) {
+          if (this.equal(item, value, line)) return true;
+        }
+        return false;
+      }
+      fail(line, "'contains' needs a list or text on its left, but got " + typeName(container) + ".");
     }
 
     equal(a, b, line, seen = new Map()) {
@@ -1269,6 +1615,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
     binary(op, left, right, line) {
       if (op === "==") return this.equal(left, right, line);
       if (op === "!=") return !this.equal(left, right, line);
+      if (op === "contains") return this.contains(left, right, line);
 
       if (op === "+") {
         if (typeof left === "number" && typeof right === "number") {
@@ -1337,6 +1684,8 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       const local = new Environment(fn.closure);
       fn.node.params.forEach((param, index) => local.values.set(param, args[index]));
       this.depth++;
+      const outerLoops = this.loopDepth;
+      this.loopDepth = 0; // 'stop' and 'skip' never jump out of a function.
       try {
         this.executeBlock(fn.node.body, local);
         return null; // A function without a return gives back nothing.
@@ -1345,6 +1694,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
         throw signal;
       } finally {
         this.depth--;
+        this.loopDepth = outerLoops;
       }
     }
   }
@@ -1514,7 +1864,74 @@ pop(fruits)        # letztes Element entfernen</pre></section>
       ]
     },
     {
-      name: "8. Einen Fehler entdecken",
+      name: "8. Countdown und Überspringen",
+      code: [
+        '# "stop" leaves a loop, "skip" jumps to the next round',
+        'for i from 5 to 1',
+        '  print i',
+        'end',
+        'print "Go!"',
+        '',
+        'for i from 0 to 10 by 2',
+        '  if i is 4 then skip end',
+        '  if i is 8 then stop end',
+        '  print i',
+        'end'
+      ]
+    },
+    {
+      name: "9. Für jedes Element",
+      code: [
+        'let fruits = ["apple", "pear", "plum"]',
+        '',
+        'for each fruit in fruits do',
+        '  if fruits contains fruit and fruit is not "pear" then',
+        '    print uppercase(fruit), "has", length(fruit), "letters"',
+        '  end',
+        'end',
+        '',
+        'for each letter in "Lune"',
+        '  print letter',
+        'end'
+      ]
+    },
+    {
+      name: "10. Wörter vergleichen",
+      code: [
+        'let age = 12',
+        'let name = "Sam"',
+        '',
+        'if age is at least 12 and name is not "" then',
+        '  print name, "is old enough"',
+        'end',
+        '',
+        'if age is less than 18 then',
+        '  print "But still younger than 18"',
+        'end',
+        '',
+        'let guests = ["Sam", "Alex"]',
+        'if guests contains "Alex" then',
+        '  print "Alex is on the list"',
+        'end'
+      ]
+    },
+    {
+      name: "11. Text und Listen",
+      code: [
+        'let sentence = "  lune is fun to learn  "',
+        'let words = split(trim(sentence), " ")',
+        'print words',
+        'print join(words, "-"), join(reverse(words), " ")',
+        'print replace(sentence, "fun", "easy")',
+        '',
+        'let numbers = [4, 1, 7, 3]',
+        'print sort(numbers), reverse(numbers)',
+        'print "Sum:", sum(numbers), "Smallest:", min(numbers), "Biggest:", max(numbers)',
+        'print range(1, 5), slice(numbers, 1, 3)'
+      ]
+    },
+    {
+      name: "12. Einen Fehler entdecken",
       code: [
         '# Ändere scor in score und starte erneut',
         'let score = 10',
@@ -1563,12 +1980,105 @@ pop(fruits)        # letztes Element entfernen</pre></section>
     }
   }
 
+  const highlight = $("highlight");
+  const highlightCode = highlight.firstElementChild;
+
   function syncScroll() {
     gutter.scrollTop = code.scrollTop;
+    highlight.scrollTop = code.scrollTop;
+    highlight.scrollLeft = code.scrollLeft;
+  }
+
+  // --- Syntax highlighting -------------------------------------------------
+  // Mirrors the lexer in interpreter.js closely enough for colouring.
+  const KEYWORDS = new Set([
+    "print", "let", "if", "then", "else", "end", "while", "do",
+    "repeat", "times", "for", "from", "to", "function", "return",
+    "true", "false", "nothing", "and", "or", "not",
+    // New in version 0.2
+    "stop", "skip", "each", "in", "is", "greater", "less", "than",
+    "least", "most", "contains", "by"
+  ]);
+  const QUOTE_ENDS = new Map([['"', '"'], ["'", "'"], ["\u201c", "\u201d"], ["\u201e", "\u201c"]]);
+  const isDigit = c => c !== undefined && c >= "0" && c <= "9";
+  const isNameStart = c => c !== undefined && /[\p{L}_]/u.test(c);
+  const isNamePart = c => c !== undefined && /[\p{L}\p{N}_]/u.test(c);
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlightHtml(source) {
+    const chars = Array.from(source);
+    let out = "";
+    let plain = "";
+    let i = 0;
+    const flush = () => { if (plain) { out += escapeHtml(plain); plain = ""; } };
+    const token = (kind, text) => { flush(); out += '<span class="tok-' + kind + '">' + escapeHtml(text) + "</span>"; };
+    while (i < chars.length) {
+      const c = chars[i];
+      if (c === "#") {
+        let text = "";
+        while (i < chars.length && chars[i] !== "\n") text += chars[i++];
+        token("comment", text);
+        continue;
+      }
+      if (isDigit(c) || (c === "." && isDigit(chars[i + 1]))) {
+        let text = "";
+        while (isDigit(chars[i])) text += chars[i++];
+        if (chars[i] === ".") {
+          text += chars[i++];
+          while (isDigit(chars[i])) text += chars[i++];
+        }
+        token("number", text);
+        while (isNamePart(chars[i])) plain += chars[i++];
+        continue;
+      }
+      if (isNameStart(c)) {
+        let text = "";
+        while (isNamePart(chars[i])) text += chars[i++];
+        if (KEYWORDS.has(text)) token("keyword", text); else plain += text;
+        continue;
+      }
+      if (QUOTE_ENDS.has(c)) {
+        const end = QUOTE_ENDS.get(c);
+        let text = c;
+        i++;
+        while (i < chars.length && chars[i] !== "\n") {
+          const ch = chars[i++];
+          text += ch;
+          if (ch === end || (c === "\u201e" && ch === "\u201d")) break;
+          if (ch === "\\" && i < chars.length && chars[i] !== "\n") text += chars[i++];
+        }
+        token("string", text);
+        continue;
+      }
+      plain += c;
+      i++;
+    }
+    flush();
+    // A trailing newline keeps the last (empty) line visible, like in the textarea.
+    return out + "\n";
+  }
+
+  let lastHighlight = null;
+  function updateHighlight() {
+    if (code.value === lastHighlight) return;
+    lastHighlight = code.value;
+    highlightCode.innerHTML = highlightHtml(code.value);
+    syncHighlightWidth();
+    syncScroll();
+  }
+
+  // Classic scrollbars make the textarea narrower; keep the highlight layer the same width.
+  function syncHighlightWidth() {
+    const scrollbar = code.offsetWidth - code.clientWidth;
+    highlight.style.right = scrollbar > 0 ? scrollbar + "px" : "0px";
   }
 
   // Measure wrapped lines so that line numbers stay aligned on small screens.
   function updateLines() {
+    updateHighlight();
     const lines = code.value.split("\n");
     const width = code.clientWidth;
     const key = JSON.stringify([code.value, width, errorLine]);
@@ -1599,7 +2109,12 @@ pop(fruits)        # letztes Element entfernen</pre></section>
 
   function scheduleLines() {
     if (frame !== null) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(function () { frame = null; updateLines(); });
+    frame = requestAnimationFrame(function () {
+      frame = null;
+      updateHighlight();
+      syncHighlightWidth();
+      updateLines();
+    });
   }
 
   function selectExample(index) {
@@ -1615,6 +2130,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
 
   function hideNotice() {
     $("notice").hidden = true;
+    $("share-link").hidden = true;
   }
 
   function replaceCode(value, index, message) {
@@ -1733,6 +2249,10 @@ pop(fruits)        # letztes Element entfernen</pre></section>
     errorLine = null;
     save();
     scheduleLines();
+    // A share link in the address bar would restore old code on reload.
+    if (location.hash) {
+      try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) { /* ignore */ }
+    }
   });
   code.addEventListener("scroll", syncScroll);
 
@@ -1743,40 +2263,259 @@ pop(fruits)        # letztes Element entfernen</pre></section>
     }
   });
 
+  // Insert text through the browser so that Ctrl+Z / undo still works.
+  function insertText(value, start, end) {
+    code.focus({ preventScroll: true });
+    code.setSelectionRange(start, end);
+    let inserted = false;
+    try { inserted = document.execCommand("insertText", false, value); } catch (e) { inserted = false; }
+    if (!inserted || code.value.slice(start, start + value.length) !== value) {
+      code.setRangeText(value, start, end, "end");
+      code.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+
+  // --- Auto-indent on Enter -------------------------------------------------
+  // Removes a trailing comment (outside of text) so "if x then # note" is recognised.
+  function stripComment(line) {
+    let quote = null;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (quote) {
+        if (c === "\\") { i++; continue; }
+        if (c === quote || (quote === "\u201e" && (c === "\u201c" || c === "\u201d"))) quote = null;
+      } else if (QUOTE_ENDS.has(c)) {
+        quote = QUOTE_ENDS.get(c);
+      } else if (c === "#") {
+        return line.slice(0, i);
+      }
+    }
+    return line;
+  }
+
+  function opensBlock(lineText) {
+    const text = stripComment(lineText).trim();
+    if (!text) return false;
+    if (/(^|[^\p{L}\p{N}_])(then|do|times|else)$/u.test(text)) return true;
+    if (/^for([^\p{L}\p{N}_]|$)/u.test(text)) return true;
+    if (/^function([^\p{L}\p{N}_]|$)/u.test(text) && /\)$/.test(text)) return true;
+    return false;
+  }
+
+  function newlineWithIndent() {
+    const start = code.selectionStart;
+    const end = code.selectionEnd;
+    const value = code.value;
+    const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+    const before = value.slice(lineStart, start);
+    const indent = (before.match(/^[ \t]*/) || [""])[0];
+    const extra = opensBlock(before) ? "  " : "";
+    const insertValue = "\n" + indent + extra;
+    insertText(insertValue, start, end);
+    const cursor = start + insertValue.length;
+    code.setSelectionRange(cursor, cursor);
+    // Keep the new line in view.
+    scheduleLines();
+  }
+
+  let handledEnterAt = 0;
+  code.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    handledEnterAt = Date.now();
+    newlineWithIndent();
+  });
+  // Some phone keyboards only report the line break through beforeinput.
+  code.addEventListener("beforeinput", function (event) {
+    if (event.inputType !== "insertLineBreak" && event.inputType !== "insertParagraph") return;
+    if (event.isComposing) return;
+    event.preventDefault();
+    if (Date.now() - handledEnterAt < 50) return;
+    newlineWithIndent();
+  });
+
   function insert(text) {
     const start = code.selectionStart;
     const end = code.selectionEnd;
     const selectedText = code.value.slice(start, end);
-    code.focus({ preventScroll: true });
     let value = text;
     let cursorOffset = text.length;
     if (text === '""' || text === "()" || text === "[]") {
       value = text[0] + selectedText + text[1];
       cursorOffset = 1 + selectedText.length;
     }
-    // execCommand keeps the browser's native undo history when available.
-    let inserted = false;
-    try { inserted = document.execCommand("insertText", false, value); } catch (e) { inserted = false; }
-    if (!inserted) {
-      code.setRangeText(value, start, end, "end");
-      code.dispatchEvent(new Event("input", { bubbles: true }));
-    }
+    insertText(value, start, end);
     code.setSelectionRange(start + cursorOffset, start + cursorOffset);
   }
 
-  const symbols = ['"', "=", "(", ")", "[", "]", "+", "-", "*", "/", "%", "<", ">", "#", "  ", "end"];
-  symbols.forEach(function (symbol) {
+  // Word buttons insert a Lune keyword followed by a space where that makes sense.
+  function insertWord(word) {
+    const start = code.selectionStart;
+    const end = code.selectionEnd;
+    const value = code.value;
+    const before = start > 0 ? value[start - 1] : "";
+    const after = value[end] || "";
+    let text = word;
+    if (before && /[\p{L}\p{N}_"')\]]/u.test(before)) text = " " + text;
+    // A trailing space is handy before the next word, but not before a line end,
+    // existing whitespace, or a closing bracket. "end" usually ends a line.
+    const atLineEnd = after === "" || after === "\n";
+    if (word === "end" ? !(atLineEnd || /\s/.test(after)) : !(atLineEnd ? false : /[\s,;\)\]]/.test(after))) text += " ";
+    insertText(text, start, end);
+    const cursor = start + text.length;
+    code.setSelectionRange(cursor, cursor);
+  }
+
+  const words = ["let", "print", "if", "then", "else", "end", "repeat", "times", "for each", "in", "function", "return", "is"];
+  const symbols = ['"', "=", "(", ")", "[", "]", "+", "-", "*", "/", "%", "<", ">", "#", "  "];
+
+  function helperButton(label, aria, className, action) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = symbol === "  " ? "Einrücken" : symbol;
-    button.setAttribute("aria-label", symbol === "  " ? "Einrücken" : "Einfügen: " + symbol);
-    if (symbol === "end" || symbol === "  ") button.className = "word";
-    // Prevent the button from taking focus away from the editor.
+    button.textContent = label;
+    button.setAttribute("aria-label", aria);
+    if (className) button.className = className;
+    // Prevent the button from taking focus away from the editor (keeps the phone keyboard open).
     button.addEventListener("mousedown", function (event) { event.preventDefault(); });
-    button.addEventListener("click", function () {
-      insert(symbol === '"' ? '""' : symbol);
-    });
+    button.addEventListener("pointerdown", function (event) { event.preventDefault(); });
+    button.addEventListener("click", action);
     $("symbols").appendChild(button);
+  }
+
+  words.forEach(function (word) {
+    helperButton(word, "Einfügen: " + word, word === "end" ? "word block-end" : "word", function () { insertWord(word); });
+  });
+  const separator = document.createElement("span");
+  separator.className = "sep";
+  separator.setAttribute("aria-hidden", "true");
+  $("symbols").appendChild(separator);
+  symbols.forEach(function (symbol) {
+    helperButton(symbol === "  " ? "Einrücken" : symbol, symbol === "  " ? "Einrücken" : "Einfügen: " + symbol,
+      symbol === "  " ? "word" : "", function () { insert(symbol === '"' ? '""' : symbol); });
+  });
+  $("symbols").setAttribute("aria-label", "Wörter und Zeichen einfügen");
+
+  // On phones, keep the helper bar just above the on-screen keyboard while typing.
+  const helperBar = $("helper-bar");
+  function placeHelperBar() {
+    const vv = window.visualViewport;
+    const mobile = window.matchMedia("(max-width: 800px)").matches;
+    const typing = document.activeElement === code;
+    if (!vv || !mobile || !typing) {
+      helperBar.classList.remove("docked");
+      helperBar.style.bottom = "";
+      return;
+    }
+    const keyboard = window.innerHeight - vv.height - vv.offsetTop;
+    if (keyboard < 80) {
+      helperBar.classList.remove("docked");
+      helperBar.style.bottom = "";
+      return;
+    }
+    helperBar.classList.add("docked");
+    helperBar.style.bottom = Math.max(0, keyboard) + "px";
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", placeHelperBar);
+    window.visualViewport.addEventListener("scroll", placeHelperBar);
+  }
+  code.addEventListener("focus", function () { setTimeout(placeHelperBar, 50); });
+  code.addEventListener("blur", function () { setTimeout(placeHelperBar, 50); });
+  window.addEventListener("resize", placeHelperBar);
+
+
+  // --- Share via link -------------------------------------------------------
+  // The code is stored in the URL hash as base64url (UTF-8 safe): #code=...
+  function encodeShare(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeShare(encoded) {
+    let b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    if (!/^[A-Za-z0-9+/]*$/.test(b64)) throw new Error("bad link");
+    while (b64.length % 4) b64 += "=";
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  }
+
+  function sharedCodeFromHash() {
+    const hash = location.hash.replace(/^#/, "");
+    if (!hash) return null;
+    const match = /^(?:code=)?([A-Za-z0-9_-]+)$/.exec(hash);
+    if (!match) return { error: true };
+    try {
+      return { code: decodeShare(match[1]) };
+    } catch (e) {
+      return { error: true };
+    }
+  }
+
+  function showShareField(url) {
+    const field = $("share-link");
+    field.value = url;
+    field.hidden = false;
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through */ }
+    }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  $("share").addEventListener("click", async function () {
+    const url = location.href.split("#")[0] + "#code=" + encodeShare(code.value);
+    try { history.replaceState(null, "", url); } catch (e) { /* file:// may refuse */ }
+    previous = null;
+    const copied = await copyText(url);
+    if (copied) {
+      showNotice("Link kopiert! Wer ihn öffnet, sieht deinen Code.");
+      $("share-link").hidden = true;
+    } else {
+      showNotice("Kopiere diesen Link, um deinen Code zu teilen:");
+      showShareField(url);
+    }
+    $("undo").hidden = true;
+  });
+
+  $("share-link").addEventListener("focus", function () { $("share-link").select(); });
+
+  // Returns true when a shared program was loaded from the link.
+  function loadSharedCode() {
+    const shared = sharedCodeFromHash();
+    if (!shared) return false;
+    // Remove the hash so that a later reload keeps the user's own edits.
+    try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) { /* ignore */ }
+    if (shared.error) {
+      previous = null;
+      showNotice("Der Link konnte nicht gelesen werden. Dein gespeicherter Code wurde behalten.");
+      $("undo").hidden = true;
+      return false;
+    }
+    replaceCode(shared.code, "custom", "Ein geteiltes Programm wurde aus dem Link geladen.");
+    $("share-link").hidden = true;
+    return true;
+  }
+
+  window.addEventListener("hashchange", function () {
+    if (location.hash) loadSharedCode();
   });
 
   $("save").addEventListener("click", function () {
@@ -1819,6 +2558,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
   } catch (e) {
     // Start with the first example.
   }
+  loadSharedCode();
   clearOutput();
   updateLines();
   if (window.ResizeObserver) {

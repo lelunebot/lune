@@ -107,6 +107,93 @@ true
 true
 ```
 
+### Vergleiche mit Wörtern
+
+Seit Version 0.2 kannst du Vergleiche auch mit englischen Wörtern schreiben. Das ist besonders praktisch auf dem Handy, wo die Zeichen `<`, `>` und `=` schwerer zu finden sind.
+
+| Mit Wörtern | Mit Zeichen | Bedeutung |
+| --- | --- | --- |
+| `a is b` | `a == b` | gleich |
+| `a is not b` | `a != b` | ungleich |
+| `a is less than b` | `a < b` | kleiner |
+| `a is at most b` | `a <= b` | kleiner oder gleich |
+| `a is greater than b` | `a > b` | größer |
+| `a is at least b` | `a >= b` | größer oder gleich |
+
+```lune
+print 5 is 5
+print 5 is not 3
+print 5 is less than 3
+print 5 is at most 5
+print 5 is greater than 3
+print 5 is at least 5
+```
+
+Ausgabe:
+
+```text
+true
+true
+false
+true
+true
+true
+```
+
+Beide Schreibweisen bedeuten genau dasselbe und folgen denselben Regeln. Du kannst sie überall verwenden, wo ein Vergleich erlaubt ist, zum Beispiel in `if`, `while` oder zusammen mit `and`, `or` und `not`:
+
+```lune
+let age = 20
+
+if age is at least 18 then
+  print "Adult"
+end
+
+let count = 3
+while count is greater than 0 do
+  print count
+  count = count - 1
+end
+
+print age is at least 18 and age is less than 30
+```
+
+Ausgabe:
+
+```text
+Adult
+3
+2
+1
+true
+```
+
+Die Wörter `is`, `greater`, `less`, `than`, `least` und `most` sind seit Version 0.2 reserviert und können nicht als Variablennamen verwendet werden.
+
+### Enthalten: contains
+
+Mit `contains` prüfst du, ob eine Liste einen Wert oder ein Text einen Teiltext enthält. Das Ergebnis ist `true` oder `false`.
+
+```lune
+let fruits = ["Apple", "Banana"]
+print fruits contains "Banana"
+print fruits contains "Pear"
+
+print "Moonlight" contains "light"
+print "Moonlight" contains "sun"
+```
+
+Ausgabe:
+
+```text
+true
+false
+true
+false
+```
+
+Bei Listen vergleicht Lune die Werte so wie mit `==`. Bei Text achtet `contains` auf Groß- und Kleinschreibung. Mehr dazu steht unter [Listen](listen.md) und [Text bearbeiten](text.md).
+
 Schreibe Vergleiche nicht als Kette wie `1 < x < 5`, sondern verbinde zwei einzelne Vergleiche mit `and`.
 
 ## Bedingungen kombinieren
@@ -153,8 +240,8 @@ Von zuerst bis zuletzt berechnet Lune:
 2. Vorzeichen `-` und `+` vor einem einzelnen Wert
 3. `*`, `/`, `%`
 4. `+`, `-`
-5. `<`, `<=`, `>`, `>=`
-6. `==`, `!=`
+5. `<`, `<=`, `>`, `>=` und die Wortvergleiche wie `is greater than` sowie `contains`
+6. `==`, `!=` und die Wortvergleiche `is` und `is not`
 7. `not`
 8. `and`
 9. `or`

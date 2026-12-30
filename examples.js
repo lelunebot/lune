@@ -132,7 +132,74 @@
       ]
     },
     {
-      name: "8. Einen Fehler entdecken",
+      name: "8. Countdown und Überspringen",
+      code: [
+        '# "stop" leaves a loop, "skip" jumps to the next round',
+        'for i from 5 to 1',
+        '  print i',
+        'end',
+        'print "Go!"',
+        '',
+        'for i from 0 to 10 by 2',
+        '  if i is 4 then skip end',
+        '  if i is 8 then stop end',
+        '  print i',
+        'end'
+      ]
+    },
+    {
+      name: "9. Für jedes Element",
+      code: [
+        'let fruits = ["apple", "pear", "plum"]',
+        '',
+        'for each fruit in fruits do',
+        '  if fruits contains fruit and fruit is not "pear" then',
+        '    print uppercase(fruit), "has", length(fruit), "letters"',
+        '  end',
+        'end',
+        '',
+        'for each letter in "Lune"',
+        '  print letter',
+        'end'
+      ]
+    },
+    {
+      name: "10. Wörter vergleichen",
+      code: [
+        'let age = 12',
+        'let name = "Sam"',
+        '',
+        'if age is at least 12 and name is not "" then',
+        '  print name, "is old enough"',
+        'end',
+        '',
+        'if age is less than 18 then',
+        '  print "But still younger than 18"',
+        'end',
+        '',
+        'let guests = ["Sam", "Alex"]',
+        'if guests contains "Alex" then',
+        '  print "Alex is on the list"',
+        'end'
+      ]
+    },
+    {
+      name: "11. Text und Listen",
+      code: [
+        'let sentence = "  lune is fun to learn  "',
+        'let words = split(trim(sentence), " ")',
+        'print words',
+        'print join(words, "-"), join(reverse(words), " ")',
+        'print replace(sentence, "fun", "easy")',
+        '',
+        'let numbers = [4, 1, 7, 3]',
+        'print sort(numbers), reverse(numbers)',
+        'print "Sum:", sum(numbers), "Smallest:", min(numbers), "Biggest:", max(numbers)',
+        'print range(1, 5), slice(numbers, 1, 3)'
+      ]
+    },
+    {
+      name: "12. Einen Fehler entdecken",
       code: [
         '# Ändere scor in score und starte erneut',
         'let score = 10',

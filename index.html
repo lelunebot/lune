@@ -77,18 +77,33 @@ button.primary:hover:not(:disabled), button.primary:active:not(:disabled) { back
 #line-numbers { padding: 14px 10px 14px 4px; }
 .ln { min-height: 24px; }
 .ln.error-line { color: var(--error); font-weight: 700; }
-#code, #measure {
+#code, #highlight, #measure {
   margin: 0; border: 0; padding: 14px;
   font: 16px/24px var(--mono); letter-spacing: normal;
   white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal;
   tab-size: 2;
 }
+/* The highlighted text sits in #highlight behind a transparent textarea. */
+.code-area { position: relative; flex: 1; min-width: 0; height: 100%; }
+#code, #highlight {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+#highlight {
+  margin: 0; border: 0; overflow: hidden; pointer-events: none;
+  color: var(--text); background: transparent;
+}
+#highlight code { font: inherit; letter-spacing: inherit; }
 #code {
-  display: block; flex: 1; width: 100%; min-width: 0; height: 100%;
-  resize: none; background: var(--inset); color: var(--text);
+  display: block; min-width: 0;
+  resize: none; background: transparent; color: transparent;
+  -webkit-text-fill-color: transparent;
   caret-color: var(--text); outline: none;
 }
-#code::selection { background: var(--selected); }
+#code::selection { background: rgba(96, 165, 250, 0.35); -webkit-text-fill-color: transparent; }
+.tok-keyword { color: #60A5FA; }
+.tok-string { color: #4ADE80; }
+.tok-number { color: #FBBF24; }
+.tok-comment { color: #909090; }
 #measure { position: fixed; left: -10000px; top: 0; visibility: hidden; pointer-events: none; height: auto; }
 #measure > div { min-height: 24px; }
 #gutter { font-size: 14px; }
@@ -97,7 +112,16 @@ button.primary:hover:not(:disabled), button.primary:active:not(:disabled) { back
   flex: 1 0 auto; min-width: 42px; min-height: 42px; padding: 6px 10px;
   font: 15px/1 var(--mono); background: var(--elevated);
 }
-.symbols button.word { font-size: 13px; }
+.symbols button.word { font-size: 14px; color: var(--text); }
+.symbols .sep { flex: 0 0 1px; align-self: stretch; margin: 4px 3px; background: var(--border); }
+.symbols button.word.block-end { border-color: var(--muted); }
+.run-row.docked {
+  position: fixed; left: 0; right: 0; z-index: 20;
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--border);
+}
+.run-row.docked .symbols { padding-top: 0; }
+#share-link { flex: 1 1 220px; min-width: 0; min-height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--inset); color: var(--text); padding: 4px 10px; font-size: 13px; }
 .status { font-size: 12px; color: var(--muted); }
 .status.success { color: var(--success); }
 .status.error { color: var(--error); }
@@ -136,16 +160,16 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
   .example { flex: 1 1 100%; max-width: none; }
   .spacer { display: none; }
   .file-actions { width: 100%; }
-  .file-actions button { flex: 1; padding: 6px 8px; font-size: 13px; }
+  .file-actions button { flex: 1 1 auto; padding: 6px 10px; font-size: 13px; }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .editor { height: 360px; min-height: 260px; }
+  .editor { height: 320px; min-height: 240px; }
   #run { width: 100%; margin-top: 10px; }
   .output { min-height: 160px; max-height: 420px; }
   .symbols button { flex: 0 0 auto; }
   .reference { grid-template-columns: minmax(0, 1fr); }
   #gutter { flex-basis: 36px; }
   #line-numbers { padding-left: 2px; padding-right: 7px; }
-  #code, #measure { padding-left: 12px; padding-right: 12px; }
+  #code, #highlight, #measure { padding-left: 12px; padding-right: 12px; }
 }
 @media (min-width: 801px) {
   #run { order: 10; }
@@ -170,7 +194,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       </h1>
       <p class="subtitle">Schreibe Code, starte ihn und probiere etwas Neues aus.</p>
     </div>
-    <span class="version">Version 1</span>
+    <span class="version">Version 0.2</span>
   </header>
 
   <div class="toolbar">
@@ -184,10 +208,11 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       <button id="reset" type="button">Zurücksetzen</button>
       <button id="open" type="button">Datei öffnen</button>
       <button id="save" type="button">Speichern</button>
+      <button id="share" type="button">Teilen</button>
       <input id="file" type="file" accept=".lune,.txt" hidden>
     </div>
   </div>
-  <div id="notice" role="status" hidden><span id="notice-text"></span><button id="undo" type="button">Rückgängig</button></div>
+  <div id="notice" role="status" hidden><span id="notice-text"></span><input id="share-link" type="text" readonly aria-label="Link zum Teilen" hidden><button id="undo" type="button">Rückgängig</button></div>
 
   <main class="workspace">
     <section class="panel" aria-label="Code-Editor">
@@ -198,9 +223,12 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       <div class="panel-body">
         <div class="editor">
           <div id="gutter" aria-hidden="true"><div id="line-numbers"></div></div>
+          <div class="code-area">
+          <pre id="highlight" aria-hidden="true"><code></code></pre>
           <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editor-help"></textarea>
+          </div>
         </div>
-        <div class="run-row">
+        <div class="run-row" id="helper-bar">
           <div class="symbols" id="symbols" aria-label="Zeichen einfügen"></div>
           <button id="run" class="primary" type="button">▶ Starten</button>
         </div>
@@ -310,12 +338,105 @@ pop(fruits)        # letztes Element entfernen</pre></section>
     }
   }
 
+  const highlight = $("highlight");
+  const highlightCode = highlight.firstElementChild;
+
   function syncScroll() {
     gutter.scrollTop = code.scrollTop;
+    highlight.scrollTop = code.scrollTop;
+    highlight.scrollLeft = code.scrollLeft;
+  }
+
+  // --- Syntax highlighting -------------------------------------------------
+  // Mirrors the lexer in interpreter.js closely enough for colouring.
+  const KEYWORDS = new Set([
+    "print", "let", "if", "then", "else", "end", "while", "do",
+    "repeat", "times", "for", "from", "to", "function", "return",
+    "true", "false", "nothing", "and", "or", "not",
+    // New in version 0.2
+    "stop", "skip", "each", "in", "is", "greater", "less", "than",
+    "least", "most", "contains", "by"
+  ]);
+  const QUOTE_ENDS = new Map([['"', '"'], ["'", "'"], ["\u201c", "\u201d"], ["\u201e", "\u201c"]]);
+  const isDigit = c => c !== undefined && c >= "0" && c <= "9";
+  const isNameStart = c => c !== undefined && /[\p{L}_]/u.test(c);
+  const isNamePart = c => c !== undefined && /[\p{L}\p{N}_]/u.test(c);
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlightHtml(source) {
+    const chars = Array.from(source);
+    let out = "";
+    let plain = "";
+    let i = 0;
+    const flush = () => { if (plain) { out += escapeHtml(plain); plain = ""; } };
+    const token = (kind, text) => { flush(); out += '<span class="tok-' + kind + '">' + escapeHtml(text) + "</span>"; };
+    while (i < chars.length) {
+      const c = chars[i];
+      if (c === "#") {
+        let text = "";
+        while (i < chars.length && chars[i] !== "\n") text += chars[i++];
+        token("comment", text);
+        continue;
+      }
+      if (isDigit(c) || (c === "." && isDigit(chars[i + 1]))) {
+        let text = "";
+        while (isDigit(chars[i])) text += chars[i++];
+        if (chars[i] === ".") {
+          text += chars[i++];
+          while (isDigit(chars[i])) text += chars[i++];
+        }
+        token("number", text);
+        while (isNamePart(chars[i])) plain += chars[i++];
+        continue;
+      }
+      if (isNameStart(c)) {
+        let text = "";
+        while (isNamePart(chars[i])) text += chars[i++];
+        if (KEYWORDS.has(text)) token("keyword", text); else plain += text;
+        continue;
+      }
+      if (QUOTE_ENDS.has(c)) {
+        const end = QUOTE_ENDS.get(c);
+        let text = c;
+        i++;
+        while (i < chars.length && chars[i] !== "\n") {
+          const ch = chars[i++];
+          text += ch;
+          if (ch === end || (c === "\u201e" && ch === "\u201d")) break;
+          if (ch === "\\" && i < chars.length && chars[i] !== "\n") text += chars[i++];
+        }
+        token("string", text);
+        continue;
+      }
+      plain += c;
+      i++;
+    }
+    flush();
+    // A trailing newline keeps the last (empty) line visible, like in the textarea.
+    return out + "\n";
+  }
+
+  let lastHighlight = null;
+  function updateHighlight() {
+    if (code.value === lastHighlight) return;
+    lastHighlight = code.value;
+    highlightCode.innerHTML = highlightHtml(code.value);
+    syncHighlightWidth();
+    syncScroll();
+  }
+
+  // Classic scrollbars make the textarea narrower; keep the highlight layer the same width.
+  function syncHighlightWidth() {
+    const scrollbar = code.offsetWidth - code.clientWidth;
+    highlight.style.right = scrollbar > 0 ? scrollbar + "px" : "0px";
   }
 
   // Measure wrapped lines so that line numbers stay aligned on small screens.
   function updateLines() {
+    updateHighlight();
     const lines = code.value.split("\n");
     const width = code.clientWidth;
     const key = JSON.stringify([code.value, width, errorLine]);
@@ -346,7 +467,12 @@ pop(fruits)        # letztes Element entfernen</pre></section>
 
   function scheduleLines() {
     if (frame !== null) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(function () { frame = null; updateLines(); });
+    frame = requestAnimationFrame(function () {
+      frame = null;
+      updateHighlight();
+      syncHighlightWidth();
+      updateLines();
+    });
   }
 
   function selectExample(index) {
@@ -362,6 +488,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
 
   function hideNotice() {
     $("notice").hidden = true;
+    $("share-link").hidden = true;
   }
 
   function replaceCode(value, index, message) {
@@ -480,6 +607,10 @@ pop(fruits)        # letztes Element entfernen</pre></section>
     errorLine = null;
     save();
     scheduleLines();
+    // A share link in the address bar would restore old code on reload.
+    if (location.hash) {
+      try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) { /* ignore */ }
+    }
   });
   code.addEventListener("scroll", syncScroll);
 
@@ -490,40 +621,259 @@ pop(fruits)        # letztes Element entfernen</pre></section>
     }
   });
 
+  // Insert text through the browser so that Ctrl+Z / undo still works.
+  function insertText(value, start, end) {
+    code.focus({ preventScroll: true });
+    code.setSelectionRange(start, end);
+    let inserted = false;
+    try { inserted = document.execCommand("insertText", false, value); } catch (e) { inserted = false; }
+    if (!inserted || code.value.slice(start, start + value.length) !== value) {
+      code.setRangeText(value, start, end, "end");
+      code.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+
+  // --- Auto-indent on Enter -------------------------------------------------
+  // Removes a trailing comment (outside of text) so "if x then # note" is recognised.
+  function stripComment(line) {
+    let quote = null;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (quote) {
+        if (c === "\\") { i++; continue; }
+        if (c === quote || (quote === "\u201e" && (c === "\u201c" || c === "\u201d"))) quote = null;
+      } else if (QUOTE_ENDS.has(c)) {
+        quote = QUOTE_ENDS.get(c);
+      } else if (c === "#") {
+        return line.slice(0, i);
+      }
+    }
+    return line;
+  }
+
+  function opensBlock(lineText) {
+    const text = stripComment(lineText).trim();
+    if (!text) return false;
+    if (/(^|[^\p{L}\p{N}_])(then|do|times|else)$/u.test(text)) return true;
+    if (/^for([^\p{L}\p{N}_]|$)/u.test(text)) return true;
+    if (/^function([^\p{L}\p{N}_]|$)/u.test(text) && /\)$/.test(text)) return true;
+    return false;
+  }
+
+  function newlineWithIndent() {
+    const start = code.selectionStart;
+    const end = code.selectionEnd;
+    const value = code.value;
+    const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+    const before = value.slice(lineStart, start);
+    const indent = (before.match(/^[ \t]*/) || [""])[0];
+    const extra = opensBlock(before) ? "  " : "";
+    const insertValue = "\n" + indent + extra;
+    insertText(insertValue, start, end);
+    const cursor = start + insertValue.length;
+    code.setSelectionRange(cursor, cursor);
+    // Keep the new line in view.
+    scheduleLines();
+  }
+
+  let handledEnterAt = 0;
+  code.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    handledEnterAt = Date.now();
+    newlineWithIndent();
+  });
+  // Some phone keyboards only report the line break through beforeinput.
+  code.addEventListener("beforeinput", function (event) {
+    if (event.inputType !== "insertLineBreak" && event.inputType !== "insertParagraph") return;
+    if (event.isComposing) return;
+    event.preventDefault();
+    if (Date.now() - handledEnterAt < 50) return;
+    newlineWithIndent();
+  });
+
   function insert(text) {
     const start = code.selectionStart;
     const end = code.selectionEnd;
     const selectedText = code.value.slice(start, end);
-    code.focus({ preventScroll: true });
     let value = text;
     let cursorOffset = text.length;
     if (text === '""' || text === "()" || text === "[]") {
       value = text[0] + selectedText + text[1];
       cursorOffset = 1 + selectedText.length;
     }
-    // execCommand keeps the browser's native undo history when available.
-    let inserted = false;
-    try { inserted = document.execCommand("insertText", false, value); } catch (e) { inserted = false; }
-    if (!inserted) {
-      code.setRangeText(value, start, end, "end");
-      code.dispatchEvent(new Event("input", { bubbles: true }));
-    }
+    insertText(value, start, end);
     code.setSelectionRange(start + cursorOffset, start + cursorOffset);
   }
 
-  const symbols = ['"', "=", "(", ")", "[", "]", "+", "-", "*", "/", "%", "<", ">", "#", "  ", "end"];
-  symbols.forEach(function (symbol) {
+  // Word buttons insert a Lune keyword followed by a space where that makes sense.
+  function insertWord(word) {
+    const start = code.selectionStart;
+    const end = code.selectionEnd;
+    const value = code.value;
+    const before = start > 0 ? value[start - 1] : "";
+    const after = value[end] || "";
+    let text = word;
+    if (before && /[\p{L}\p{N}_"')\]]/u.test(before)) text = " " + text;
+    // A trailing space is handy before the next word, but not before a line end,
+    // existing whitespace, or a closing bracket. "end" usually ends a line.
+    const atLineEnd = after === "" || after === "\n";
+    if (word === "end" ? !(atLineEnd || /\s/.test(after)) : !(atLineEnd ? false : /[\s,;\)\]]/.test(after))) text += " ";
+    insertText(text, start, end);
+    const cursor = start + text.length;
+    code.setSelectionRange(cursor, cursor);
+  }
+
+  const words = ["let", "print", "if", "then", "else", "end", "repeat", "times", "for each", "in", "function", "return", "is"];
+  const symbols = ['"', "=", "(", ")", "[", "]", "+", "-", "*", "/", "%", "<", ">", "#", "  "];
+
+  function helperButton(label, aria, className, action) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = symbol === "  " ? "Einrücken" : symbol;
-    button.setAttribute("aria-label", symbol === "  " ? "Einrücken" : "Einfügen: " + symbol);
-    if (symbol === "end" || symbol === "  ") button.className = "word";
-    // Prevent the button from taking focus away from the editor.
+    button.textContent = label;
+    button.setAttribute("aria-label", aria);
+    if (className) button.className = className;
+    // Prevent the button from taking focus away from the editor (keeps the phone keyboard open).
     button.addEventListener("mousedown", function (event) { event.preventDefault(); });
-    button.addEventListener("click", function () {
-      insert(symbol === '"' ? '""' : symbol);
-    });
+    button.addEventListener("pointerdown", function (event) { event.preventDefault(); });
+    button.addEventListener("click", action);
     $("symbols").appendChild(button);
+  }
+
+  words.forEach(function (word) {
+    helperButton(word, "Einfügen: " + word, word === "end" ? "word block-end" : "word", function () { insertWord(word); });
+  });
+  const separator = document.createElement("span");
+  separator.className = "sep";
+  separator.setAttribute("aria-hidden", "true");
+  $("symbols").appendChild(separator);
+  symbols.forEach(function (symbol) {
+    helperButton(symbol === "  " ? "Einrücken" : symbol, symbol === "  " ? "Einrücken" : "Einfügen: " + symbol,
+      symbol === "  " ? "word" : "", function () { insert(symbol === '"' ? '""' : symbol); });
+  });
+  $("symbols").setAttribute("aria-label", "Wörter und Zeichen einfügen");
+
+  // On phones, keep the helper bar just above the on-screen keyboard while typing.
+  const helperBar = $("helper-bar");
+  function placeHelperBar() {
+    const vv = window.visualViewport;
+    const mobile = window.matchMedia("(max-width: 800px)").matches;
+    const typing = document.activeElement === code;
+    if (!vv || !mobile || !typing) {
+      helperBar.classList.remove("docked");
+      helperBar.style.bottom = "";
+      return;
+    }
+    const keyboard = window.innerHeight - vv.height - vv.offsetTop;
+    if (keyboard < 80) {
+      helperBar.classList.remove("docked");
+      helperBar.style.bottom = "";
+      return;
+    }
+    helperBar.classList.add("docked");
+    helperBar.style.bottom = Math.max(0, keyboard) + "px";
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", placeHelperBar);
+    window.visualViewport.addEventListener("scroll", placeHelperBar);
+  }
+  code.addEventListener("focus", function () { setTimeout(placeHelperBar, 50); });
+  code.addEventListener("blur", function () { setTimeout(placeHelperBar, 50); });
+  window.addEventListener("resize", placeHelperBar);
+
+
+  // --- Share via link -------------------------------------------------------
+  // The code is stored in the URL hash as base64url (UTF-8 safe): #code=...
+  function encodeShare(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeShare(encoded) {
+    let b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    if (!/^[A-Za-z0-9+/]*$/.test(b64)) throw new Error("bad link");
+    while (b64.length % 4) b64 += "=";
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  }
+
+  function sharedCodeFromHash() {
+    const hash = location.hash.replace(/^#/, "");
+    if (!hash) return null;
+    const match = /^(?:code=)?([A-Za-z0-9_-]+)$/.exec(hash);
+    if (!match) return { error: true };
+    try {
+      return { code: decodeShare(match[1]) };
+    } catch (e) {
+      return { error: true };
+    }
+  }
+
+  function showShareField(url) {
+    const field = $("share-link");
+    field.value = url;
+    field.hidden = false;
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through */ }
+    }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  $("share").addEventListener("click", async function () {
+    const url = location.href.split("#")[0] + "#code=" + encodeShare(code.value);
+    try { history.replaceState(null, "", url); } catch (e) { /* file:// may refuse */ }
+    previous = null;
+    const copied = await copyText(url);
+    if (copied) {
+      showNotice("Link kopiert! Wer ihn öffnet, sieht deinen Code.");
+      $("share-link").hidden = true;
+    } else {
+      showNotice("Kopiere diesen Link, um deinen Code zu teilen:");
+      showShareField(url);
+    }
+    $("undo").hidden = true;
+  });
+
+  $("share-link").addEventListener("focus", function () { $("share-link").select(); });
+
+  // Returns true when a shared program was loaded from the link.
+  function loadSharedCode() {
+    const shared = sharedCodeFromHash();
+    if (!shared) return false;
+    // Remove the hash so that a later reload keeps the user's own edits.
+    try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) { /* ignore */ }
+    if (shared.error) {
+      previous = null;
+      showNotice("Der Link konnte nicht gelesen werden. Dein gespeicherter Code wurde behalten.");
+      $("undo").hidden = true;
+      return false;
+    }
+    replaceCode(shared.code, "custom", "Ein geteiltes Programm wurde aus dem Link geladen.");
+    $("share-link").hidden = true;
+    return true;
+  }
+
+  window.addEventListener("hashchange", function () {
+    if (location.hash) loadSharedCode();
   });
 
   $("save").addEventListener("click", function () {
@@ -566,6 +916,7 @@ pop(fruits)        # letztes Element entfernen</pre></section>
   } catch (e) {
     // Start with the first example.
   }
+  loadSharedCode();
   clearOutput();
   updateLines();
   if (window.ResizeObserver) {

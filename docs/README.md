@@ -1,6 +1,6 @@
 # Lune-Dokumentation
 
-**Stand: Lune v0.1.0 (erste Version)**
+**Stand: Lune v0.2.0**
 
 Lune ist eine kleine Programmiersprache für Anfänger. Die Befehle sind englische Wörter. Diese Dokumentation erklärt sie auf Deutsch, Schritt für Schritt. Vorkenntnisse brauchst du nicht.
 
@@ -12,12 +12,13 @@ Lune ist eine kleine Programmiersprache für Anfänger. Die Befehle sind englisc
 | --- | --- |
 | [Ausgabe und Kommentare](sprache/ausgabe-und-kommentare.md) | `print`, Sonderzeichen im Text, Kommentare mit `#` |
 | [Variablen und Werte](sprache/variablen-und-werte.md) | `let`, Zahlen, Text, Wahrheitswerte, `nothing` und Gültigkeitsbereiche |
-| [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md) | Rechenzeichen, Vergleiche, `and`, `or` und `not` |
+| [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md) | Rechenzeichen, Vergleiche mit Zeichen oder Wörtern, `contains`, `and`, `or` und `not` |
 | [Entscheidungen](sprache/entscheidungen.md) | `if`, `else if` und `else` |
-| [Schleifen](sprache/schleifen.md) | `repeat`, `for` und `while` |
+| [Schleifen](sprache/schleifen.md) | `repeat`, `for`, `for each` und `while`, rückwärts zählen, `by`, `stop` und `skip` |
 | [Funktionen](sprache/funktionen.md) | Eigene Funktionen mit `function` und `return`, Rekursion |
-| [Listen](sprache/listen.md) | Mehrere Werte speichern und bearbeiten |
-| [Eingebaute Funktionen](sprache/eingebaute-funktionen.md) | Alle fertigen Funktionen, auch `ask` für Eingaben |
+| [Listen](sprache/listen.md) | Mehrere Werte speichern und bearbeiten, auch sortieren, umdrehen und durchsuchen |
+| [Text bearbeiten](sprache/text.md) | Text umwandeln, zerlegen, verbinden, ersetzen und durchsuchen |
+| [Eingebaute Funktionen](sprache/eingebaute-funktionen.md) | Alle 21 fertigen Funktionen, auch `ask` für Eingaben |
 | [Fehlermeldungen](sprache/fehlermeldungen.md) | Fehler verstehen und beheben |
 
 ## Weitere Seiten

@@ -1,0 +1,237 @@
+# Text bearbeiten
+
+Text steht in Lune in Anführungszeichen. Wie du Text speicherst, verbindest und einzelne Zeichen liest, steht unter [Variablen und Werte](variablen-und-werte.md). Diese Seite zeigt die Werkzeuge, mit denen du Text seit Version 0.2 umwandeln, zerlegen und durchsuchen kannst.
+
+Die meisten dieser Funktionen geben einen **neuen** Text zurück. Der ursprüngliche Text bleibt unverändert.
+
+## Groß- und Kleinschreibung: uppercase und lowercase
+
+```lune
+let name = "Lune"
+print uppercase(name)
+print lowercase(name)
+print name
+```
+
+Ausgabe:
+
+```text
+LUNE
+lune
+Lune
+```
+
+Das ist praktisch, um Eingaben zu vergleichen, ohne auf Groß- und Kleinschreibung zu achten:
+
+```lune
+let answer = "YES"
+if lowercase(answer) is "yes" then
+  print "Great!"
+end
+```
+
+Ausgabe:
+
+```text
+Great!
+```
+
+## Leerzeichen am Rand entfernen: trim
+
+```lune
+let typed = "  Sam  "
+print "[" + typed + "]"
+print "[" + trim(typed) + "]"
+```
+
+Ausgabe:
+
+```text
+[  Sam  ]
+[Sam]
+```
+
+`trim` entfernt Leerzeichen am Anfang und am Ende, aber nicht innerhalb des Textes.
+
+## Text zerlegen: split
+
+`split` zerlegt einen Text in eine Liste von Teilen.
+
+```lune
+print split("red green blue")
+print split("apple,banana,cherry", ",")
+print split("one::two", "::")
+```
+
+Ausgabe:
+
+```text
+["red", "green", "blue"]
+["apple", "banana", "cherry"]
+["one", "two"]
+```
+
+Ohne zweites Argument trennt `split` an Leerzeichen. Mit dem zweiten Argument gibst du das Trennzeichen selbst an. Dabei zählen auch Tabulatoren und Zeilenumbrüche als Trennung. Mehrere davon hintereinander, am Anfang oder am Ende werden ignoriert. Mit einem leeren Trennzeichen `""` wird der Text in einzelne Zeichen zerlegt:
+
+```lune
+print split("Moon", "")
+```
+
+Ausgabe:
+
+```text
+["M", "o", "o", "n"]
+```
+
+Danach kannst du die Teile wie jede andere [Liste](listen.md) verwenden:
+
+```lune
+let words = split("I like the moon")
+print length(words)
+for each word in words
+  print uppercase(word)
+end
+```
+
+Ausgabe:
+
+```text
+4
+I
+LIKE
+THE
+MOON
+```
+
+## Teile verbinden: join
+
+`join` ist das Gegenstück zu `split`: Es verbindet die Elemente einer Liste zu einem Text.
+
+```lune
+let words = ["I", "like", "the", "moon"]
+print join(words, " ")
+print join(words)
+print join([1, 2, 3], " + ")
+```
+
+Ausgabe:
+
+```text
+I like the moon
+Ilikethemoon
+1 + 2 + 3
+```
+
+Ohne zweites Argument werden die Elemente direkt aneinandergehängt.
+
+## Teiltext ersetzen: replace
+
+```lune
+print replace("banana", "a", "o")
+print replace("good morning", "morning", "evening")
+print replace("a b c", " ", "")
+```
+
+Ausgabe:
+
+```text
+bonono
+good evening
+abc
+```
+
+`replace(text, alt, neu)` ersetzt **alle** Vorkommen von `alt` durch `neu`. Mit einem leeren Text `""` als Ersatz entfernst du den Teiltext. Der gesuchte Text `alt` darf dagegen nicht leer sein, sonst meldet Lune einen Fehler.
+
+## Text umdrehen: reverse
+
+```lune
+print reverse("Moon")
+print reverse("Lagerregal")
+```
+
+Ausgabe:
+
+```text
+nooM
+lagerregaL
+```
+
+`reverse` funktioniert auch mit [Listen](listen.md).
+
+## Einen Ausschnitt nehmen: slice
+
+```lune
+let word = "Moonlight"
+print slice(word, 0, 4)
+print slice(word, 4, 9)
+print slice(word, 4, length(word))
+```
+
+Ausgabe:
+
+```text
+Moon
+light
+light
+```
+
+`slice(text, start, ende)` gibt die Zeichen ab Position `start` bis **vor** Position `ende` zurück. Die erste Position ist 0, genau wie bei einzelnen Zeichen. Das Zeichen an Position `ende` gehört nicht mehr dazu.
+
+Start und Ende müssen ganze Zahlen ab 0 sein. Negative Positionen führen zu einem Fehler. Liegt eine Position hinter dem Ende des Textes oder der Liste, wird stattdessen das Ende verwendet. Ist der Start größer als das Ende, ist das Ergebnis leer.
+
+## Teiltext suchen: contains
+
+Mit `contains` prüfst du, ob ein Text einen anderen Text enthält:
+
+```lune
+print "Moonlight" contains "light"
+print "Moonlight" contains "Light"
+print "Moonlight" contains ""
+```
+
+Ausgabe:
+
+```text
+true
+false
+true
+```
+
+`contains` achtet auf Groß- und Kleinschreibung. Wenn das keine Rolle spielen soll, wandle beide Seiten vorher mit `lowercase` um. Das Ergebnis ist `true` oder `false` und kann deshalb in `if` oder `while` stehen.
+
+## Text Zeichen für Zeichen durchgehen
+
+```lune
+let count = 0
+for each letter in "banana"
+  if letter is "a" then
+    count = count + 1
+  end
+end
+print count
+```
+
+Ausgabe:
+
+```text
+3
+```
+
+Mehr zu `for each` steht unter [Schleifen](schleifen.md#jedes-element-durchgehen-for-each).
+
+## Übersicht
+
+| Funktion | Ergebnis |
+| --- | --- |
+| `uppercase(text)` | Text in Großbuchstaben |
+| `lowercase(text)` | Text in Kleinbuchstaben |
+| `trim(text)` | Text ohne Leerzeichen am Anfang und Ende |
+| `split(text)` / `split(text, trenner)` | Liste der Teile |
+| `join(liste)` / `join(liste, trenner)` | Ein verbundener Text |
+| `replace(text, alt, neu)` | Text mit allen Ersetzungen |
+| `reverse(text)` | Umgedrehter Text |
+| `slice(text, start, ende)` | Ausschnitt von `start` bis vor `ende` |
+| `length(text)` | Anzahl der Zeichen |
+| `text contains teil` | `true` oder `false` |
+
+[Zurück zur Übersicht](../README.md)

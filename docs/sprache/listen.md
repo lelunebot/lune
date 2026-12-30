@@ -92,7 +92,28 @@ Ausgabe:
 Total: 27
 ```
 
-Diese Schleife passt nur für Listen, die nicht leer sind. Prüfe vorher mit `if`, ob etwas darin steht, oder verwende `while`:
+Einfacher geht es seit Version 0.2 mit `for each`. Diese Schleife funktioniert auch bei einer leeren Liste:
+
+```lune
+let numbers = [4, 8, 15]
+let total = 0
+
+for each value in numbers
+  total = total + value
+end
+
+print "Total:", total
+```
+
+Ausgabe:
+
+```text
+Total: 27
+```
+
+Mehr dazu steht unter [Schleifen](schleifen.md#jedes-element-durchgehen-for-each).
+
+Die Schleife mit Positionen passt nur für Listen, die nicht leer sind. Prüfe vorher mit `if`, ob etwas darin steht, oder verwende `while`:
 
 ```lune
 let numbers = []
@@ -110,6 +131,136 @@ Ausgabe:
 
 ```text
 Done
+```
+
+## Prüfen, ob ein Wert enthalten ist: contains
+
+```lune
+let fruits = ["Apple", "Banana", "Cherry"]
+print fruits contains "Banana"
+print fruits contains "Pear"
+
+if fruits contains "Apple" then
+  print "Found an apple"
+end
+```
+
+Ausgabe:
+
+```text
+true
+false
+Found an apple
+```
+
+`contains` vergleicht die Werte so wie `==`.
+
+## Listen umdrehen und sortieren
+
+`reverse` und `sort` geben eine **neue** Liste zurück. Die ursprüngliche Liste bleibt unverändert.
+
+```lune
+let numbers = [3, 1, 2]
+print reverse(numbers)
+print sort(numbers)
+print numbers
+
+print sort(["pear", "apple", "fig"])
+print reverse(["a", "b", "c"])
+```
+
+Ausgabe:
+
+```text
+[2, 1, 3]
+[1, 2, 3]
+[3, 1, 2]
+["apple", "fig", "pear"]
+["c", "b", "a"]
+```
+
+`sort` sortiert Zahlen der Größe nach und Text alphabetisch. Eine Liste, die Zahlen und Text mischt, führt zu einem Fehler.
+
+## Summe, kleinster und größter Wert
+
+```lune
+let points = [4, 8, 15]
+print sum(points)
+print min(points)
+print max(points)
+```
+
+Ausgabe:
+
+```text
+27
+4
+15
+```
+
+Bei einer leeren Liste ergibt `sum([])` den Wert 0. `min([])` und `max([])` führen zu einem Fehler, weil es ohne Elemente keinen kleinsten oder größten Wert gibt.
+
+## Eine Liste mit Zahlen erstellen: range
+
+```lune
+print range(1, 5)
+print range(0, 10)
+```
+
+Ausgabe:
+
+```text
+[1, 2, 3, 4, 5]
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+```
+
+`range(a, b)` enthält alle ganzen Zahlen von `a` bis `b`, einschließlich beider Grenzen. Ist `a` größer als `b`, zählt die Liste rückwärts: `range(3, 1)` ergibt `[3, 2, 1]`.
+
+## Einen Ausschnitt nehmen: slice
+
+```lune
+let numbers = [10, 20, 30, 40, 50]
+print slice(numbers, 1, 4)
+print slice(numbers, 0, 2)
+print slice(numbers, 3, 5)
+print numbers
+```
+
+Ausgabe:
+
+```text
+[20, 30, 40]
+[10, 20]
+[40, 50]
+[10, 20, 30, 40, 50]
+```
+
+`slice(liste, start, ende)` gibt die Elemente ab Position `start` bis **vor** Position `ende` als neue Liste zurück. Die Positionen beginnen wie immer bei 0.
+
+Start und Ende müssen ganze Zahlen ab 0 sein. Negative Positionen führen zu einem Fehler. Liegt eine Position hinter dem Ende des Textes oder der Liste, wird stattdessen das Ende verwendet. Ist der Start größer als das Ende, ist das Ergebnis leer.
+
+```lune
+print slice([10, 20, 30], 1, 99)
+```
+
+Ausgabe:
+
+```text
+[20, 30]
+```
+
+## Teile zu Text verbinden: join
+
+```lune
+print join(["red", "green", "blue"], ", ")
+print join([1, 2, 3], "-")
+```
+
+Ausgabe:
+
+```text
+red, green, blue
+1-2-3
 ```
 
 ## Listen verbinden und vergleichen

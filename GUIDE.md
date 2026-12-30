@@ -120,6 +120,24 @@ Punktrechnung kommt vor Strichrechnung. Mit Klammern bestimmst du selbst, was zu
 
 **Ein** Gleichheitszeichen **=** speichert einen Wert. **Zwei** Gleichheitszeichen **==** vergleichen zwei Werte.
 
+Vergleiche kannst du auch mit Wörtern schreiben:
+
+| Mit Wörtern | Mit Zeichen | Bedeutung |
+| --- | --- | --- |
+| a is b | a == b | gleich |
+| a is not b | a != b | ungleich |
+| a is less than b | a < b | kleiner |
+| a is at most b | a <= b | kleiner oder gleich |
+| a is greater than b | a > b | größer |
+| a is at least b | a >= b | größer oder gleich |
+
+Mit **contains** prüfst du, ob eine Liste einen Wert oder ein Text einen Teiltext enthält:
+
+~~~
+print ["Apple", "Banana"] contains "Banana"   # true
+print "Moonlight" contains "light"            # true
+~~~
+
 ~~~
 let age = 20
 print age >= 18 and age < 30   # true: beides muss stimmen
@@ -165,7 +183,46 @@ for i from 1 to 5
 end
 ~~~
 
-Das gibt 1, 2, 3, 4 und 5 aus. Die letzte Zahl gehört mit dazu. **for** zählt nur aufwärts.
+Das gibt 1, 2, 3, 4 und 5 aus. Die letzte Zahl gehört mit dazu.
+
+Ist der Start größer als das Ende, zählt **for** rückwärts. Mit **by** bestimmst du die Schrittweite:
+
+~~~
+for i from 5 to 1
+  print i
+end
+
+for i from 0 to 10 by 2
+  print i
+end
+~~~
+
+Die erste Schleife gibt 5, 4, 3, 2, 1 aus, die zweite 0, 2, 4, 6, 8, 10.
+
+Jedes Element einer Liste oder jedes Zeichen eines Textes durchgehen:
+
+~~~
+let fruits = ["Apple", "Banana", "Cherry"]
+for each fruit in fruits
+  print fruit
+end
+~~~
+
+**stop** beendet eine Schleife sofort, **skip** überspringt den Rest des aktuellen Durchlaufs:
+
+~~~
+for i from 1 to 10
+  if i is 3 then
+    skip
+  end
+  if i is 6 then
+    stop
+  end
+  print i
+end
+~~~
+
+Ausgabe: 1, 2, 4 und 5. **stop** und **skip** funktionieren nur innerhalb einer Schleife.
 
 Wiederholen, solange eine Bedingung stimmt:
 
@@ -271,7 +328,21 @@ for i from 0 to length(numbers) - 1
 end
 ~~~
 
-Diese Schleife passt nur für Listen, die nicht leer sind. Für eine möglicherweise leere Liste kannst du vorher mit **if length(numbers) > 0 then** prüfen, ob etwas darin steht.
+Diese Schleife passt nur für Listen, die nicht leer sind. Für eine möglicherweise leere Liste kannst du vorher mit **if length(numbers) > 0 then** prüfen, ob etwas darin steht. Einfacher ist **for each value in numbers**.
+
+Weitere fertige Funktionen für Listen:
+
+~~~
+print sort([3, 1, 2])        # [1, 2, 3]
+print reverse([1, 2, 3])     # [3, 2, 1]
+print sum([4, 8, 15])        # 27
+print min([4, 8, 15])        # 4
+print max([4, 8, 15])        # 15
+print range(1, 5)            # [1, 2, 3, 4, 5]
+print slice([10, 20, 30], 0, 2) # [10, 20]
+~~~
+
+**sort** und **reverse** geben eine neue Liste zurück und verändern das Original nicht. Ausführliche Regeln zu allen fertigen Funktionen stehen unter [eingebaute Funktionen](docs/sprache/eingebaute-funktionen.md).
 
 Zwei Listen kannst du mit **+** zu einer neuen Liste verbinden: **[1, 2] + [3]**.
 
@@ -311,6 +382,22 @@ end
 ~~~
 
 **ask** liefert immer **Text**. Willst du mit der Antwort rechnen, wandle sie mit **number(...)** um. Wenn du die Eingabe abbrichst, ist das Ergebnis **nothing**.
+
+Für Text gibt es weitere fertige Funktionen:
+
+~~~
+print uppercase("Hello")        # HELLO
+print lowercase("Hello")        # hello
+print trim("  Moon  ")          # Moon
+print split("red green blue")   # ["red", "green", "blue"]
+print split("a,b", ",")         # ["a", "b"]
+print join(["a", "b"], "-")     # a-b
+print replace("banana", "a", "o") # bonono
+print reverse("Moon")           # nooM
+print slice("Moonlight", 0, 4)  # Moon
+~~~
+
+**replace** ersetzt alle Vorkommen. Alle fertigen Funktionen findest du in der [Dokumentation](docs/sprache/eingebaute-funktionen.md).
 
 ## 12. Wenn etwas nicht funktioniert
 

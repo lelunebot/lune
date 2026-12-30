@@ -1,6 +1,6 @@
 # Eingebaute Funktionen
 
-Lune bringt acht fertige Funktionen mit. Du kannst sie direkt verwenden.
+Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version 0.2 sind es 21.
 
 | Funktion | Was sie tut |
 | --- | --- |
@@ -12,6 +12,21 @@ Lune bringt acht fertige Funktionen mit. Du kannst sie direkt verwenden.
 | `text(wert)` | Wandelt einen Wert in Text um |
 | `number(wert)` | Wandelt Text in eine Zahl um |
 | `ask(frage)` oder `ask()` | Fragt die Person, die das Programm benutzt, nach einer Eingabe |
+| `uppercase(text)` | Wandelt alle Buchstaben in Großbuchstaben um |
+| `lowercase(text)` | Wandelt alle Buchstaben in Kleinbuchstaben um |
+| `trim(text)` | Entfernt Leerzeichen am Anfang und am Ende |
+| `split(text)` oder `split(text, trenner)` | Zerlegt einen Text in eine Liste von Teilen |
+| `join(liste)` oder `join(liste, trenner)` | Verbindet die Elemente einer Liste zu einem Text |
+| `replace(text, alt, neu)` | Ersetzt alle Vorkommen eines Teiltextes |
+| `reverse(liste)` oder `reverse(text)` | Gibt eine umgedrehte Kopie zurück |
+| `sort(liste)` | Gibt eine sortierte Kopie einer Liste zurück |
+| `range(a, b)` | Erstellt die Liste der ganzen Zahlen von `a` bis `b` |
+| `sum(liste)` | Addiert alle Zahlen einer Liste |
+| `min(liste)` | Gibt die kleinste Zahl einer Liste zurück |
+| `max(liste)` | Gibt die größte Zahl einer Liste zurück |
+| `slice(liste, start, ende)` oder `slice(text, start, ende)` | Gibt einen Ausschnitt als neue Liste bzw. neuen Text zurück |
+
+Die Funktionen für Text sind ausführlich unter [Text bearbeiten](text.md) beschrieben, die für Listen unter [Listen](listen.md).
 
 ## length
 
@@ -166,5 +181,150 @@ end
 Die Zeit, die du zum Eintippen einer Antwort brauchst, zählt nicht zum Zeitlimit des Programms.
 
 Wenn du Lune direkt mit Node.js verwendest, musst du selbst eine Eingabefunktion übergeben. Siehe die [Startseite](../../README.md#development).
+
+## uppercase und lowercase
+
+```lune
+print uppercase("Hello")
+print lowercase("Hello")
+```
+
+Ausgabe:
+
+```text
+HELLO
+hello
+```
+
+## trim
+
+```lune
+print "[" + trim("  Moon  ") + "]"
+```
+
+Ausgabe:
+
+```text
+[Moon]
+```
+
+## split und join
+
+```lune
+print split("red green blue")
+print split("a,b,c", ",")
+print join(["a", "b", "c"], "-")
+print join(["a", "b", "c"])
+```
+
+Ausgabe:
+
+```text
+["red", "green", "blue"]
+["a", "b", "c"]
+a-b-c
+abc
+```
+
+Ohne Trennzeichen trennt `split` an Leerzeichen, Tabulatoren und Zeilenumbrüchen. `split(text, "")` zerlegt den Text in einzelne Zeichen. `join` verbindet ohne angegebenes Trennzeichen die Elemente direkt miteinander.
+
+## replace
+
+```lune
+print replace("banana", "a", "o")
+```
+
+Ausgabe:
+
+```text
+bonono
+```
+
+`replace` ersetzt **alle** Vorkommen. Der gesuchte Text darf nicht leer sein, sonst meldet Lune einen Fehler.
+
+## reverse
+
+```lune
+print reverse("Moon")
+print reverse([1, 2, 3])
+```
+
+Ausgabe:
+
+```text
+nooM
+[3, 2, 1]
+```
+
+`reverse` gibt eine neue Liste bzw. einen neuen Text zurück. Das Original bleibt unverändert.
+
+## sort
+
+```lune
+print sort([3, 1, 2])
+print sort(["pear", "apple", "fig"])
+```
+
+Ausgabe:
+
+```text
+[1, 2, 3]
+["apple", "fig", "pear"]
+```
+
+Zahlen werden der Größe nach sortiert, Text alphabetisch. `sort` gibt eine neue Liste zurück. Eine Liste, die Zahlen und Text mischt, führt zu einem Fehler.
+
+## range
+
+```lune
+print range(1, 5)
+print range(3, 1)
+```
+
+Ausgabe:
+
+```text
+[1, 2, 3, 4, 5]
+[3, 2, 1]
+```
+
+Start und Ende gehören dazu. Ist der Start größer als das Ende, zählt die Liste rückwärts.
+
+## sum, min und max
+
+```lune
+let points = [4, 8, 15]
+print sum(points)
+print min(points)
+print max(points)
+```
+
+Ausgabe:
+
+```text
+27
+4
+15
+```
+
+Diese Funktionen brauchen eine Liste mit Zahlen. Bei einer leeren Liste ergibt `sum([])` den Wert 0. `min([])` und `max([])` führen zu einem Fehler, weil es ohne Elemente keinen kleinsten oder größten Wert gibt.
+
+## slice
+
+```lune
+print slice([10, 20, 30, 40], 1, 3)
+print slice("Moonlight", 0, 4)
+```
+
+Ausgabe:
+
+```text
+[20, 30]
+Moon
+```
+
+Die Position `start` gehört dazu, die Position `ende` nicht. Gezählt wird ab 0.
+
+Start und Ende müssen ganze Zahlen ab 0 sein. Negative Positionen führen zu einem Fehler. Liegt eine Position hinter dem Ende des Textes oder der Liste, wird stattdessen das Ende verwendet. Ist der Start größer als das Ende, ist das Ergebnis leer.
 
 [Zurück zur Übersicht](../README.md)

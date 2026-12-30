@@ -95,6 +95,31 @@ Ausgabe:
 There are items
 ```
 
+Bedingungen kannst du auch mit Wörtern vergleichen, zum Beispiel `if points is at least 10 then`. Das bedeutet dasselbe wie `points >= 10`. Mit `contains` prüfst du, ob etwas in einer Liste oder einem Text vorkommt:
+
+```lune
+let fruits = ["Apple", "Banana"]
+
+if fruits contains "Banana" then
+  print "We have bananas"
+end
+
+if "Moonlight" contains "sun" then
+  print "Sunny"
+else
+  print "Not sunny"
+end
+```
+
+Ausgabe:
+
+```text
+We have bananas
+Not sunny
+```
+
+Alle Wortvergleiche stehen unter [Rechnen und Vergleichen](rechnen-und-vergleichen.md#vergleiche-mit-wörtern).
+
 Mit `and`, `or` und `not` kombinierst du mehrere Bedingungen. Siehe [Rechnen und Vergleichen](rechnen-und-vergleichen.md).
 
 ## Entscheidungen ineinander

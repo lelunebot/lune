@@ -14,7 +14,8 @@
   const KEYWORDS = new Set([
     "print", "let", "if", "then", "else", "end", "while", "do",
     "repeat", "times", "for", "from", "to", "function", "return",
-    "true", "false", "nothing", "and", "or", "not"
+    "true", "false", "nothing", "and", "or", "not",
+    "stop", "skip", "each", "in", "is", "greater", "less", "than", "least", "most", "contains", "by"
   ]);
 
   class LanguageError extends Error {
@@ -196,6 +197,7 @@
       this.tokens = tokens;
       this.current = 0;
       this.functionDepth = 0;
+      this.loopDepth = 0;
       this.depth = 0;
     }
 
@@ -282,6 +284,16 @@
       fail(t.line, "I didn't expect " + describe(t) + " here. Put each instruction on its own line, or check for a missing operator.");
     }
 
+    // Parse the body of a loop. 'stop' and 'skip' are only allowed inside such a body.
+    loopBlock(opener) {
+      this.loopDepth++;
+      try {
+        return this.block(["end"], opener);
+      } finally {
+        this.loopDepth--;
+      }
+    }
+
     readName() {
       const t = this.peek();
       if (t.type === "NAME") return this.advance();
@@ -325,7 +337,7 @@
       if (this.match("while")) {
         const condition = this.expression();
         this.expect("do", "Write a loop like this: while count < 5 do");
-        const body = this.block(["end"], t);
+        const body = this.loopBlock(t);
         this.expect("end");
         return { type: "While", condition, body, line };
       }
@@ -333,20 +345,41 @@
       if (this.match("repeat")) {
         const count = this.expression();
         this.expect("times", "Write a loop like this: repeat 5 times");
-        const body = this.block(["end"], t);
+        const body = this.loopBlock(t);
         this.expect("end");
         return { type: "Repeat", count, body, line };
       }
 
       if (this.match("for")) {
+        if (this.match("each")) {
+          const name = this.readName();
+          this.expect("in", "Write a loop like this: for each fruit in fruits");
+          const items = this.expression();
+          this.match("do"); // An optional 'do' after the header is allowed.
+          const body = this.loopBlock(t);
+          this.expect("end");
+          return { type: "ForEach", name: name.text, items, body, line };
+        }
         const name = this.readName();
         this.expect("from", "Write a counting loop like this: for i from 1 to 10");
         const start = this.expression();
         this.expect("to", "Write a counting loop like this: for i from 1 to 10");
         const stop = this.expression();
-        const body = this.block(["end"], t);
+        let step = null;
+        if (this.match("by")) {
+          this.skipNewlines();
+          step = this.expression();
+        }
+        const body = this.loopBlock(t);
         this.expect("end");
-        return { type: "For", name: name.text, start, stop, body, line };
+        return { type: "For", name: name.text, start, stop, step, body, line };
+      }
+
+      if (this.at("stop") || this.at("skip")) {
+        const word = this.advance().text;
+        if (this.loopDepth === 0) fail(line, "'" + word + "' can only be used inside a loop.");
+        this.finishStatement();
+        return { type: word === "stop" ? "Stop" : "Skip", line };
       }
 
       if (this.match("function")) {
@@ -361,11 +394,14 @@
         }
         this.expect(")");
         this.functionDepth++;
+        const outerLoops = this.loopDepth;
+        this.loopDepth = 0; // A loop around the function definition does not count inside it.
         let body;
         try {
           body = this.block(["end"], t);
         } finally {
           this.functionDepth--;
+          this.loopDepth = outerLoops;
         }
         this.expect("end");
         return { type: "Function", name: name.text, params, body, line };
@@ -451,8 +487,66 @@
       return this.equality();
     }
 
-    equality() { return this.binaryLevel(this.comparison, ["==", "!="]); }
-    comparison() { return this.binaryLevel(this.addition, ["<", "<=", ">", ">="]); }
+    // Look at a token further ahead without consuming anything.
+    peekAhead(offset) {
+      return this.tokens[Math.min(this.current + offset, this.tokens.length - 1)];
+    }
+
+    isWord(token, word) {
+      return token.type === "KEYWORD" && token.text === word;
+    }
+
+    // Word comparisons with the same meaning as the symbol operators:
+    //   is -> ==, is not -> !=, is greater than -> >, is less than -> <,
+    //   is at least -> >=, is at most -> <=
+    // 'ordering' selects the <, > family; otherwise the == / != family.
+    wordComparison(ordering) {
+      if (!this.at("is")) return null;
+      const next = this.peekAhead(1);
+      const after = this.peekAhead(2);
+      if (this.isWord(next, "greater") || this.isWord(next, "less")) {
+        if (!ordering) return null;
+        const word = next.text;
+        this.advance(); this.advance();
+        this.expect("than", "Write a comparison like this: a is " + word + " than b");
+        return { operator: word === "greater" ? ">" : "<", line: this.tokens[this.current - 3].line };
+      }
+      // 'at' is not a reserved word, so it can still be a variable name: "x is at" compares x with 'at'.
+      if (next.type === "NAME" && next.text === "at" && (this.isWord(after, "least") || this.isWord(after, "most"))) {
+        if (!this.isWord(after, "least") && !this.isWord(after, "most")) {
+          fail(after.line, "I expected 'least' or 'most' after 'is at' but found " + describe(after) + ". Write a comparison like this: a is at least b");
+        }
+        this.advance(); this.advance(); this.advance();
+        return { operator: after.text === "least" ? ">=" : "<=", line: this.tokens[this.current - 3].line };
+      }
+      if (ordering) return null;
+      if (this.isWord(next, "not")) {
+        this.advance(); this.advance();
+        return { operator: "!=", line: next.line };
+      }
+      const t = this.advance();
+      return { operator: "==", line: t.line };
+    }
+
+    wordLevel(next, symbols, ordering) {
+      let left = next.call(this);
+      while (true) {
+        let op = null;
+        if (symbols.some(symbol => this.at(symbol)) || (!ordering && this.at("contains"))) {
+          const t = this.advance();
+          op = { operator: t.text, line: t.line };
+        } else {
+          op = this.wordComparison(ordering);
+        }
+        if (!op) return left;
+        this.skipNewlines(); // A comparison may continue on the next line.
+        const right = next.call(this);
+        left = { type: "Binary", operator: op.operator, left, right, line: op.line };
+      }
+    }
+
+    equality() { return this.wordLevel(this.comparison, ["==", "!="], false); }
+    comparison() { return this.wordLevel(this.addition, ["<", "<=", ">", ">="], true); }
     addition() { return this.binaryLevel(this.multiplication, ["+", "-"]); }
     multiplication() { return this.binaryLevel(this.unary, ["*", "/", "%"]); }
 
@@ -601,6 +695,14 @@
     constructor(value) { this.value = value; }
   }
 
+  // These signals leave the innermost loop ('stop') or jump to its next round ('skip').
+  class StopSignal {
+    constructor(line) { this.line = line; }
+  }
+  class SkipSignal {
+    constructor(line) { this.line = line; }
+  }
+
   function typeName(value) {
     if (value === null) return "nothing";
     if (Array.isArray(value)) return "a list";
@@ -678,6 +780,7 @@
       this.started = Date.now();
       this.steps = 0;
       this.depth = 0;
+      this.loopDepth = 0; // How many loops are running in the current function call.
       this.line = 1;
       this.output = [];
       this.outputSize = 0;
@@ -785,6 +888,151 @@
         fail(line, "'number' needs text or a number, but got " + typeName(value) + ".");
       });
 
+      const needText = (value, name, line) => {
+        if (typeof value !== "string") fail(line, "'" + name + "' needs text, but got " + typeName(value) + ".");
+      };
+      const needListOrText = (value, name, line) => {
+        if (!Array.isArray(value) && typeof value !== "string") {
+          fail(line, "'" + name + "' needs a list or text, but got " + typeName(value) + ".");
+        }
+      };
+      const letters = value => Array.from(value); // Keep emoji and other Unicode characters whole.
+
+      define("uppercase", 1, 1, ([value], line) => {
+        needText(value, "uppercase", line);
+        const result = value.toUpperCase();
+        if (result.length > MAX_TEXT) fail(line, "This text is too long.");
+        return result;
+      });
+
+      define("lowercase", 1, 1, ([value], line) => {
+        needText(value, "lowercase", line);
+        return value.toLowerCase();
+      });
+
+      define("trim", 1, 1, ([value], line) => {
+        needText(value, "trim", line);
+        return value.trim();
+      });
+
+      // Without a separator, split on spaces (groups of spaces count as one).
+      define("split", 1, 2, ([value, separator], line) => {
+        needText(value, "split", line);
+        let parts;
+        if (separator === undefined) {
+          const clean = value.trim();
+          parts = clean === "" ? [] : clean.split(/\s+/u);
+        } else {
+          needText(separator, "split", line);
+          parts = separator === "" ? letters(value) : value.split(separator);
+        }
+        if (parts.length > MAX_LIST) fail(line, "This list is too big.");
+        return parts;
+      });
+
+      define("join", 1, 2, ([list, separator = ""], line) => {
+        if (!Array.isArray(list)) fail(line, "'join' needs a list as its first value, but got " + typeName(list) + ".");
+        needText(separator, "join", line);
+        const parts = list.map(item => {
+          if (Array.isArray(item) || item instanceof UserFunction || item instanceof Builtin) {
+            fail(line, "'join' can only join numbers, text, true/false values and nothing, but the list contains " + typeName(item) + ".");
+          }
+          return this.show(item, line);
+        });
+        const size = parts.reduce((total, part) => total + part.length, 0) + separator.length * Math.max(0, parts.length - 1);
+        if (size > MAX_TEXT) fail(line, "This text is too long.");
+        return parts.join(separator);
+      });
+
+      define("replace", 3, 3, ([value, oldText, newText], line) => {
+        needText(value, "replace", line);
+        needText(oldText, "replace", line);
+        needText(newText, "replace", line);
+        if (oldText === "") fail(line, "'replace' needs some text to look for. The second value can't be empty text.");
+        const count = value.split(oldText).length - 1;
+        const size = value.length + count * (newText.length - oldText.length);
+        if (size > MAX_TEXT) fail(line, "This text is too long.");
+        return value.split(oldText).join(newText);
+      });
+
+      define("reverse", 1, 1, ([value], line) => {
+        needListOrText(value, "reverse", line);
+        if (typeof value === "string") return letters(value).reverse().join("");
+        return value.slice().reverse();
+      });
+
+      define("sort", 1, 1, ([list], line) => {
+        if (!Array.isArray(list)) fail(line, "'sort' needs a list, but got " + typeName(list) + ".");
+        const allNumbers = list.every(item => typeof item === "number");
+        const allText = list.every(item => typeof item === "string");
+        if (!allNumbers && !allText) {
+          fail(line, "'sort' can only sort a list of numbers or a list of text, but this list mixes different kinds of values.");
+        }
+        const copy = list.slice();
+        if (allNumbers) copy.sort((a, b) => a - b);
+        else copy.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+        return copy;
+      });
+
+      define("range", 2, 2, ([from, to], line) => {
+        if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to)) {
+          fail(line, "'range' needs two whole numbers, for example range(1, 5).");
+        }
+        const size = Math.abs(to - from) + 1;
+        if (size > MAX_LIST) fail(line, "This list is too big.");
+        const step = from <= to ? 1 : -1;
+        const result = [];
+        for (let i = from; step > 0 ? i <= to : i >= to; i += step) result.push(i);
+        return result;
+      });
+
+      const numbersIn = (list, name, line) => {
+        if (!Array.isArray(list)) fail(line, "'" + name + "' needs a list, but got " + typeName(list) + ".");
+        for (const item of list) {
+          if (typeof item !== "number") {
+            fail(line, "'" + name + "' needs a list of numbers, but the list contains " + typeName(item) + ".");
+          }
+        }
+        return list;
+      };
+
+      define("sum", 1, 1, ([list], line) => {
+        let total = 0;
+        for (const item of numbersIn(list, "sum", line)) total += item;
+        return this.checkNumber(total, line);
+      });
+
+      const extreme = (list, name, pick, line) => {
+        if (!Array.isArray(list)) fail(line, "'" + name + "' needs a list, but got " + typeName(list) + ".");
+        if (list.length === 0) fail(line, "'" + name + "' can't find a value because this list is empty.");
+        const allNumbers = list.every(item => typeof item === "number");
+        const allText = list.every(item => typeof item === "string");
+        if (!allNumbers && !allText) {
+          fail(line, "'" + name + "' needs a list of numbers or a list of text, but this list mixes different kinds of values.");
+        }
+        let best = list[0];
+        for (const item of list) if (pick(item, best)) best = item;
+        return best;
+      };
+
+      define("min", 1, 1, ([list], line) => extreme(list, "min", (item, best) => item < best, line));
+      define("max", 1, 1, ([list], line) => extreme(list, "max", (item, best) => item > best, line));
+
+      // slice(value, start, end): start is included, end is not. Positions start at 0.
+      define("slice", 3, 3, ([value, start, end], line) => {
+        needListOrText(value, "slice", line);
+        if (!Number.isInteger(start) || !Number.isInteger(end)) {
+          fail(line, "'slice' needs whole numbers for its start and end, for example slice(items, 0, 2).");
+        }
+        if (start < 0 || end < 0) fail(line, "'slice' needs positions that are 0 or bigger. The first position is 0.");
+        const items = typeof value === "string" ? letters(value) : value;
+        const from = Math.min(start, items.length);
+        const to = Math.max(from, Math.min(end, items.length));
+        const result = items.slice(from, to);
+        return typeof value === "string" ? result.join("") : result;
+      });
+
+
       define("ask", 0, 1, ([question = ""], line) => {
         if (!this.ask) fail(line, "'ask' needs an input method. Run this program in the playground to answer questions.");
         const q = this.show(question, line);
@@ -800,9 +1048,17 @@
       });
     }
 
-    unknown(name, env, line) {
+    unknown(name, env, line, assignment = false) {
+      const candidates = env.names();
+      // Prefer close matches among the user's own variables and functions.
+      const own = candidates.filter(candidate => !this.builtins.values.has(candidate));
+      let hint = suggest(name, own);
+      if (!hint && !assignment) {
+        // When reading a name, a built-in function can also be suggested.
+        hint = suggest(name, candidates.filter(candidate => this.builtins.values.has(candidate)));
+      }
       fail(line, "I don't know the variable '" + name + "'." +
-        (suggest(name, env.names()) || " Create it first with 'let'."));
+        (hint || " Create it first with 'let'."));
     }
 
     define(name, value, env, line) {
@@ -819,6 +1075,22 @@
       for (const node of body) this.execute(node, env);
     }
 
+    // Run one round of a loop body. Returns false when 'stop' ends the loop.
+    // 'skip' ends just this round. Both signals only affect the innermost loop.
+    runLoopBody(body, env) {
+      this.loopDepth++;
+      try {
+        this.executeBlock(body, env);
+        return true;
+      } catch (signal) {
+        if (signal instanceof SkipSignal) return true;
+        if (signal instanceof StopSignal) return false;
+        throw signal;
+      } finally {
+        this.loopDepth--;
+      }
+    }
+
     execute(node, env) {
       this.tick(node.line);
       switch (node.type) {
@@ -832,7 +1104,7 @@
           if (node.target.type === "Variable") {
             const name = node.target.name;
             const owner = env.find(name);
-            if (!owner) this.unknown(name, env, node.line);
+            if (!owner) this.unknown(name, env, node.line, true);
             if (owner === this.builtins) fail(node.line, "'" + name + "' is a built-in function and can't be changed.");
             owner.values.set(name, value);
           } else {
@@ -870,7 +1142,7 @@
         case "While":
           while (this.condition(this.evaluate(node.condition, env), node.condition.line)) {
             this.tick(node.line);
-            this.executeBlock(node.body, new Environment(env));
+            if (!this.runLoopBody(node.body, new Environment(env))) break;
           }
           return;
         case "Repeat": {
@@ -880,7 +1152,7 @@
           }
           for (let i = 0; i < count; i++) {
             this.tick(node.line);
-            this.executeBlock(node.body, new Environment(env));
+            if (!this.runLoopBody(node.body, new Environment(env))) break;
           }
           return;
         }
@@ -890,17 +1162,47 @@
           if (!Number.isSafeInteger(start) || !Number.isSafeInteger(stop)) {
             fail(node.line, "'for' needs whole numbers for its start and end, for example for i from 1 to 10.");
           }
-          if (start > stop) {
-            fail(node.line, "This 'for' loop starts at " + start + " and ends at " + stop + ". The start must not be bigger than the end.");
+          let step;
+          if (node.step) {
+            step = this.evaluate(node.step, env);
+            if (!Number.isSafeInteger(step)) {
+              fail(node.step.line, "'for' needs a whole number after 'by', for example for i from 0 to 10 by 2.");
+            }
+            if (step === 0) fail(node.step.line, "The step after 'by' can't be 0, because the loop would never move forward.");
+          } else {
+            // Without 'by', count up or down by 1, depending on the start and end.
+            step = start <= stop ? 1 : -1;
           }
           // Both the starting number and the ending number are included.
-          for (let i = start; i <= stop; i++) {
+          // If the step points away from the end, the loop does not run at all.
+          for (let i = start; step > 0 ? i <= stop : i >= stop; i += step) {
             this.tick(node.line);
             const loopEnv = new Environment(env);
             loopEnv.values.set(node.name, i);
-            this.executeBlock(node.body, loopEnv);
+            if (!this.runLoopBody(node.body, loopEnv)) break;
           }
           return;
+        }
+        case "ForEach": {
+          const items = this.evaluate(node.items, env);
+          if (!Array.isArray(items) && typeof items !== "string") {
+            fail(node.line, "'for each' needs a list or text, but got " + typeName(items) + ".");
+          }
+          // Go through a snapshot, so changing the list inside the loop doesn't confuse it.
+          const values = typeof items === "string" ? Array.from(items) : items.slice();
+          for (const value of values) {
+            this.tick(node.line);
+            const loopEnv = new Environment(env);
+            loopEnv.values.set(node.name, value);
+            if (!this.runLoopBody(node.body, loopEnv)) break;
+          }
+          return;
+        }
+        case "Stop":
+        case "Skip": {
+          const word = node.type === "Stop" ? "stop" : "skip";
+          if (this.loopDepth === 0) fail(node.line, "'" + word + "' can only be used inside a loop.");
+          throw node.type === "Stop" ? new StopSignal(node.line) : new SkipSignal(node.line);
         }
         case "Function":
           this.define(node.name, new UserFunction(node, env), env, node.line);
@@ -927,6 +1229,22 @@
         fail(line, "There is no position " + index + " in this " + kind + ". The first position is 0 and the last is " + (chars.length - 1) + ".");
       }
       return chars;
+    }
+
+    contains(container, value, line) {
+      if (typeof container === "string") {
+        if (typeof value !== "string") {
+          fail(line, "'contains' can only look for text inside text, but got " + typeName(value) + ".");
+        }
+        return container.includes(value);
+      }
+      if (Array.isArray(container)) {
+        for (const item of container) {
+          if (this.equal(item, value, line)) return true;
+        }
+        return false;
+      }
+      fail(line, "'contains' needs a list or text on its left, but got " + typeName(container) + ".");
     }
 
     equal(a, b, line, seen = new Map()) {
@@ -992,6 +1310,7 @@
     binary(op, left, right, line) {
       if (op === "==") return this.equal(left, right, line);
       if (op === "!=") return !this.equal(left, right, line);
+      if (op === "contains") return this.contains(left, right, line);
 
       if (op === "+") {
         if (typeof left === "number" && typeof right === "number") {
@@ -1060,6 +1379,8 @@
       const local = new Environment(fn.closure);
       fn.node.params.forEach((param, index) => local.values.set(param, args[index]));
       this.depth++;
+      const outerLoops = this.loopDepth;
+      this.loopDepth = 0; // 'stop' and 'skip' never jump out of a function.
       try {
         this.executeBlock(fn.node.body, local);
         return null; // A function without a return gives back nothing.
@@ -1068,6 +1389,7 @@
         throw signal;
       } finally {
         this.depth--;
+        this.loopDepth = outerLoops;
       }
     }
   }
