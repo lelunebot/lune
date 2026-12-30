@@ -1,6 +1,6 @@
 # Das Lune-Sprachsystem
 
-**Stand: Lune v0.5.0**
+**Stand: Lune v0.6.0**
 
 Lune folgt seit Version 0.3 einem festen System. Es besteht aus einer Regel und einem Prinzip:
 
@@ -38,6 +38,7 @@ Diese Seite erklärt die Regel, das Prinzip und die Gründe dafür. Wie die Spra
 | Blockende | `end` | Wort | `end` |
 | Funktionen | `function`, `return`, `end` | Wort | `function greet(name)` |
 | Standardwert eines Parameters | `=` | Zeichen | `function greet(name = "friend")` |
+| Seite aufbauen | eingebaute Funktionen | Wort (Aufruf) | `heading("Hello")`, `button("Start", start_game)` |
 | Werte | `true`, `false`, `nothing` | Wort | `true` |
 
 Kurz gesagt:
@@ -63,6 +64,8 @@ Für jedes Konzept gibt es genau eine empfohlene Schreibweise. So musst du beim 
 | Entscheidung | `if score > 10 then` … `end` | – |
 | Einen Wert mit mehreren Möglichkeiten vergleichen | `match color` … `when "red", "blue" then` … `end` | – |
 | Schleife mit Bedingung | `while count > 0 do` … `end` | – |
+
+Für Webseiten gibt es seit Version 0.6 eingebaute Funktionen: `heading`, `paragraph`, `button`, `input`, `value_of` und `clear_page`. Sie brauchen keine neue Schreibweise, weil ein Aufruf mit `( )` schon zu den Daten gehört. Siehe [Webseiten](sprache/webseiten.md).
 
 `then` nach `if`, `else if` und `when` sowie `do` nach `while` gehören fest zur Schreibweise. Nach einem `for`-Kopf ist `do` nicht nötig.
 

@@ -439,6 +439,40 @@ print type(cards)             # list
 
 Alle fertigen Funktionen findest du in der [Dokumentation](docs/sprache/eingebaute-funktionen.md).
 
+## Webseiten
+
+Seit Version 0.6 kannst du mit Lune eine einfache Seite bauen. Sie erscheint in der Spielwiese im Bereich **Seite**.
+
+~~~lune
+heading("Counter")
+paragraph("Click the button!")
+
+let count = 0
+
+function add_one()
+  count += 1
+  paragraph("You clicked {count} times.")
+end
+
+button("Add one", add_one)
+~~~
+
+**heading** fügt eine Überschrift hinzu, **paragraph** einen Absatz. **button** fügt einen Knopf hinzu. Dahinter steht der Name einer Funktion **ohne Klammern**. Diese Funktion läuft, wenn du auf den Knopf tippst.
+
+Mit **input** fügst du ein Textfeld hinzu. Speichere es in einer Variablen und lies mit **value_of**, was eingetippt wurde:
+
+~~~lune
+let name_field = input("Your name")
+
+function greet()
+  paragraph("Hello, {value_of(name_field)}!")
+end
+
+button("Greet", greet)
+~~~
+
+**clear_page()** entfernt alles von der Seite. Mehr dazu steht unter [Webseiten](docs/sprache/webseiten.md).
+
 ## Datensätze
 
 Ein Datensatz speichert Werte unter eigenen Namen:

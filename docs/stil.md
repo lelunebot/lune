@@ -1,6 +1,6 @@
 # Stil-Guide
 
-**Stand: Lune v0.5.0**
+**Stand: Lune v0.6.0**
 
 Dieser Stil-Guide beschreibt, wie Lune-Code einheitlich geschrieben wird. Die Grundregeln der Sprache stehen im [Sprachsystem](sprachsystem.md), alle Einzelheiten in der [Referenz](referenz.md).
 

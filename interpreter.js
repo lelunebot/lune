@@ -1041,8 +1041,18 @@
     }
   }
 
+  // A handle for a text field on the page, created by input(label).
+  class PageInput {
+    constructor(id, label) {
+      this.id = id;
+      this.label = label;
+      this.value = "";
+    }
+  }
+
   function typeName(value) {
     if (value === null) return "nothing";
+    if (value instanceof PageInput) return "an input field";
     if (Array.isArray(value)) return "a list";
     if (value instanceof Record) return "a record";
     if (value instanceof UserFunction || value instanceof Builtin) return "a function";
@@ -1052,6 +1062,7 @@
     return "an unknown value";
   }
 
+  const MAX_PAGE_ELEMENTS = 500;
   const MAX_TEXT = 100000;
   const MAX_LIST = 100000;
 
@@ -1064,6 +1075,7 @@
     if (typeof value === "boolean") return String(value);
     if (value instanceof UserFunction) return "<function " + value.node.name + ">";
     if (value instanceof Builtin) return "<built-in " + value.name + ">";
+    if (value instanceof PageInput) return nested ? "<input " + JSON.stringify(value.label) + ">" : "<input " + value.label + ">";
     if (value instanceof Record) {
       if (seen.has(value)) return "{...}";
       if (depth > 50) throw new Error("This record is nested too deeply to display.");
@@ -1141,6 +1153,12 @@
       this.outputSize = 0;
       this.random = options.random || Math.random;
       this.ask = options.ask || null;
+      // The page is a plain list of elements, so it works in Node.js and can be tested.
+      this.page = [];
+      this.pageUsed = false;
+      this.pageInputs = new Map(); // id -> PageInput, kept after clear_page so handles still work
+      this.nextPageId = 1;
+      this.maxPageElements = options.maxPageElements ?? MAX_PAGE_ELEMENTS;
       this.builtins = new Environment();
       this.globals = new Environment(this.builtins);
       this.addBuiltins();
@@ -1487,10 +1505,73 @@
         if (Array.isArray(value)) return "list";
         if (value instanceof Record) return "record";
         if (value instanceof UserFunction || value instanceof Builtin) return "function";
+        if (value instanceof PageInput) return "input";
         if (typeof value === "string") return "text";
         if (typeof value === "number") return "number";
         if (typeof value === "boolean") return "boolean";
         return "unknown";
+      });
+
+      // Web pages: heading, paragraph, button, input, value_of, clear_page.
+      const pageText = (value, line) => {
+        const shown = this.show(value, line);
+        if (shown.length > MAX_TEXT) fail(line, "This text is too long.");
+        return shown;
+      };
+      const addElement = (element, line) => {
+        if (this.page.length >= this.maxPageElements) {
+          fail(line, "This page has too many elements. A page can have at most " + this.maxPageElements + " elements. Use clear_page() to start again.");
+        }
+        element.id = this.nextPageId++;
+        this.page.push(element);
+        this.pageUsed = true;
+        return element;
+      };
+
+      define("heading", 1, 1, ([content], line) => {
+        addElement({ kind: "heading", text: pageText(content, line) }, line);
+        return null;
+      });
+
+      define("paragraph", 1, 1, ([content], line) => {
+        addElement({ kind: "paragraph", text: pageText(content, line) }, line);
+        return null;
+      });
+
+      define("button", 2, 2, ([label, action], line) => {
+        if (!(action instanceof UserFunction) && !(action instanceof Builtin)) {
+          fail(line, "'button' needs a function as its second value, but got " + typeName(action) + ". Write the name of a function without brackets, like button('Start', start_game).");
+        }
+        const required = action instanceof UserFunction
+          ? (action.node.defaults ? action.node.defaults.filter(value => value === null).length : action.node.params.length)
+          : action.min;
+        if (required > 0) {
+          const name = action instanceof UserFunction ? action.node.name : action.name;
+          fail(line, "The function '" + name + "' for this button needs a value, but a click can't give it one. Use a function without required parameters.");
+        }
+        const element = addElement({ kind: "button", text: pageText(label, line), action, line }, line);
+        return null;
+      });
+
+      define("input", 1, 1, ([label], line) => {
+        const field = new PageInput(0, pageText(label, line));
+        const element = addElement({ kind: "input", field }, line);
+        field.id = element.id;
+        this.pageInputs.set(field.id, field);
+        return field;
+      });
+
+      define("value_of", 1, 1, ([field], line) => {
+        if (!(field instanceof PageInput)) {
+          fail(line, "'value_of' needs an input field from input(...), but got " + typeName(field) + ". Save the field first, like let name_field = input('Your name').");
+        }
+        return field.value;
+      });
+
+      define("clear_page", 0, 0, ([], line) => {
+        this.page = [];
+        this.pageUsed = true;
+        return null;
       });
 
       define("ask", 0, 1, ([question = ""], line) => {
@@ -1976,25 +2057,82 @@
 
   // Public entry point. Language errors are returned as data, together with
   // any output that was printed before the error happened.
+  function pageSnapshot(interpreter) {
+    return {
+      used: interpreter.pageUsed,
+      elements: interpreter.page.map(element => {
+        if (element.kind === "input") {
+          return { id: element.id, kind: "input", label: element.field.label, value: element.field.value };
+        }
+        return { id: element.id, kind: element.kind, text: element.text };
+      })
+    };
+  }
+
+  function errorData(error, interpreter) {
+    let known = error;
+    if (error instanceof RangeError) {
+      known = new LanguageError("This program is too complex or nested too deeply. Try splitting it into smaller parts.", interpreter.line);
+    }
+    if (!(known instanceof LanguageError)) throw error;
+    return { message: known.message, line: known.line, detail: known.detail };
+  }
+
+  // Runs a button's function with a fresh step and time budget.
+  // Output printed by the handler is appended to the program's output.
+  function clickButton(interpreter, id) {
+    const element = interpreter.page.find(item => item.kind === "button" && item.id === id);
+    const before = interpreter.output.length;
+    let error = null;
+    if (!element) {
+      error = { message: "This button is not on the page any more.", line: null, detail: "This button is not on the page any more." };
+    } else {
+      interpreter.steps = 0;
+      interpreter.started = Date.now();
+      interpreter.depth = 0;
+      try {
+        interpreter.call(element.action, [], element.line);
+      } catch (caught) {
+        error = errorData(caught, interpreter);
+      }
+    }
+    return {
+      ok: error === null,
+      output: interpreter.output.slice(before),
+      error,
+      steps: interpreter.steps,
+      page: pageSnapshot(interpreter)
+    };
+  }
+
+  function setInputValue(interpreter, id, value) {
+    const field = interpreter.pageInputs.get(id);
+    if (!field) return false;
+    field.value = value === null || value === undefined ? "" : String(value);
+    return true;
+  }
+
   function run(source, options = {}) {
     const interpreter = new Interpreter(options);
+    const finish = (ok, error) => ({
+      ok,
+      output: interpreter.output,
+      error,
+      steps: interpreter.steps,
+      page: pageSnapshot(interpreter),
+      // Call a button on the page by its id. Returns { ok, output, error, steps, page },
+      // where output holds only the lines printed by this click.
+      click: id => clickButton(interpreter, id),
+      // Store what the user typed into an input field, so value_of can read it.
+      setInput: (id, value) => setInputValue(interpreter, id, value)
+    });
     try {
       // Read the entire program first, so typing mistakes are found before anything runs.
       const program = parse(source);
       interpreter.executeBlock(program.body, interpreter.globals);
-      return { ok: true, output: interpreter.output, error: null, steps: interpreter.steps };
+      return finish(true, null);
     } catch (error) {
-      let known = error;
-      if (error instanceof RangeError) {
-        known = new LanguageError("This program is too complex or nested too deeply. Try splitting it into smaller parts.", interpreter.line);
-      }
-      if (!(known instanceof LanguageError)) throw error;
-      return {
-        ok: false,
-        output: interpreter.output,
-        error: { message: known.message, line: known.line, detail: known.detail },
-        steps: interpreter.steps
-      };
+      return finish(false, errorData(error, interpreter));
     }
   }
 

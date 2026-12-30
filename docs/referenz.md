@@ -1,6 +1,6 @@
 # Lune-Referenz
 
-**Stand: Lune v0.5.0**
+**Stand: Lune v0.6.0**
 
 Diese Referenz beschreibt genau, wie Lune funktioniert. Eine Einführung Schritt für Schritt findest du unter [Erste Schritte](erste-schritte.md), die Grundidee unter [Sprachsystem](sprachsystem.md).
 
@@ -376,6 +376,7 @@ Ein Aufruf darf allein als Anweisung stehen, zum Beispiel `push(items, 3)`. Ande
 | Liste | `[1, "a"]` | `[1, "a"]` |
 | Datensatz | `{ name: "Sam" }` | `{ name: "Sam" }` |
 | Funktion | `greet` | `<function greet>` |
+| Textfeld | `input("Your name")` | `<input Your name>` |
 
 - Innerhalb einer Liste oder eines Datensatzes steht Text in Anführungszeichen.
 - `text(wert)` ergibt denselben Text, den `print` ausgeben würde.
@@ -446,8 +447,26 @@ n
 | `shuffle(liste)` | neue Kopie der Liste in zufälliger Reihenfolge | keine Liste übergeben wird |
 | `pick(liste)` | ein zufälliges Element der Liste | die Liste leer ist oder keine Liste übergeben wird |
 | `type(wert)` | Art des Wertes als Text | – |
+| `heading(inhalt)` | `nothing`; fügt der Seite eine Überschrift hinzu | – |
+| `paragraph(inhalt)` | `nothing`; fügt der Seite einen Absatz hinzu | – |
+| `button(beschriftung, aktion)` | `nothing`; fügt einen Knopf hinzu, der beim Klicken `aktion` aufruft | `aktion` keine Funktion ist oder Pflicht-Parameter hat |
+| `input(beschriftung)` | ein Textfeld auf der Seite; gibt das Feld zurück | – |
+| `value_of(feld)` | der Text, der gerade im Textfeld steht, anfangs `""` | kein Feld von `input` übergeben wird |
+| `clear_page()` | `nothing`; entfernt alle Elemente von der Seite | – |
 
 Eine falsche Anzahl von Argumenten ist immer ein Fehler.
+
+### Webseiten
+
+- `heading`, `paragraph`, `button` und `input` wandeln ihre Texte wie `print` in Text um.
+- Die Elemente erscheinen in der Reihenfolge, in der sie hinzugefügt wurden.
+- `button` speichert die Funktion. Sie wird erst beim Klicken aufgerufen, mit einem neuen Budget für Schritte und Laufzeit. Fehler in dieser Funktion werden wie andere Laufzeitfehler mit Zeilennummer gemeldet.
+- Ein Textfeld von `input` ist eine eigene Wertart. `type` gibt dafür `"input"` zurück, `print` zeigt `<input Beschriftung>`.
+- `clear_page()` entfernt die Elemente von der Seite. Ein gespeichertes Textfeld bleibt mit `value_of` lesbar.
+- Eine Seite kann höchstens 500 Elemente gleichzeitig haben.
+- In Node.js enthält das Ergebnis von `run` die Seite in `page`. Mit `click(id)` wird ein Knopf ausgelöst, mit `setInput(id, text)` wird der Inhalt eines Textfeldes gesetzt.
+
+Mehr dazu steht unter [Webseiten](sprache/webseiten.md).
 
 ### Einzelheiten zu einigen eingebauten Funktionen
 
@@ -455,7 +474,7 @@ Eine falsche Anzahl von Argumenten ist immer ein Fehler.
 - `index_of`: In einem Text zählt jedes Zeichen einmal, auch ein Emoji. Ein leerer gesuchter Text `""` ergibt 0.
 - `insert`: Der neue Wert kommt vor das Element an `position`. `-1` fügt vor dem letzten Element ein. Die Position `length(liste)` fügt den Wert am Ende an; in einer leeren Liste ist 0 erlaubt. Zum Anhängen wird dennoch `push` empfohlen. Alle anderen Positionen außerhalb der Liste sind ein Fehler.
 - `shuffle` und `pick`: Beide verwenden denselben Zufall wie `random`. `shuffle` verändert die ursprüngliche Liste nicht. Die Kopie ist nicht tief: Enthaltene Listen und Datensätze werden weiterhin gemeinsam verwendet. `shuffle` einer leeren Liste ergibt eine leere Liste.
-- `type`: Gibt genau einen dieser Texte zurück: `"number"`, `"text"`, `"boolean"`, `"nothing"`, `"list"`, `"record"` oder `"function"`. Ein Bereich ist eine Liste. Eigene und eingebaute Funktionen sind beide `"function"`.
+- `type`: Gibt genau einen dieser Texte zurück: `"number"`, `"text"`, `"boolean"`, `"nothing"`, `"list"`, `"record"`, `"function"` oder `"input"`. Ein Bereich ist eine Liste. Eigene und eingebaute Funktionen sind beide `"function"`.
 
 ## 13. Fehlermeldungen
 
@@ -476,6 +495,7 @@ Entfernte Schreibweisen aus Version 0.2 führen zu einer Meldung, die die neue S
 | Ausgabe | 2.000 Aufrufe von `print`, etwa 200.000 Zeichen |
 | Text und Listen | 100.000 Zeichen bzw. Elemente |
 | Verschachtelung beim Lesen | mehr als 100 Ebenen werden abgelehnt |
+| Elemente auf einer Seite | 500 gleichzeitig; jeder Klick auf einen Knopf bekommt ein neues Budget für Schritte und Laufzeit |
 
 Weitere Einzelheiten stehen unter [Aktuelle Grenzen](grenzen.md).
 

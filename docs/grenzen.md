@@ -1,6 +1,6 @@
 # Aktuelle Grenzen
 
-**Stand: Lune v0.5.0**
+**Stand: Lune v0.6.0**
 
 Lune ist eine erste, kleine Version zum Lernen. Sie läuft im Browser oder mit Node.js.
 
@@ -10,7 +10,9 @@ Lune ist eine erste, kleine Version zum Lernen. Sie läuft im Browser oder mit N
 | --- | --- |
 | Imports: Code aus anderen Dateien laden | Das ganze Programm in eine Datei schreiben |
 | Potenzrechnung mit eigenem Operator | Mehrfach multiplizieren oder eine Schleife verwenden |
-| Grafiken, Webseiten-Erstellung oder Zugriff auf Dateien und das Internet aus einem Lune-Programm | Das Programm gibt Text aus und kann mit `ask` Eingaben abfragen |
+| Grafiken oder Zugriff auf Dateien und das Internet aus einem Lune-Programm | Das Programm gibt Text aus und kann mit `ask` Eingaben abfragen |
+| Bilder, Farben, eigenes HTML oder Speichern auf Webseiten | Einfache Seiten mit Überschriften, Absätzen, Knöpfen und Textfeldern sind möglich, siehe [Webseiten](sprache/webseiten.md) |
+| Speichern von Daten zwischen zwei Starts | Bei jedem Start beginnt das Programm neu |
 
 Diese Version hat außerdem keine Klassen und keine Möglichkeit, Fehler im Lune-Programm selbst abzufangen.
 
@@ -48,6 +50,7 @@ Damit ein fehlerhaftes Programm den Browser nicht dauerhaft blockiert, gelten pr
 | Text und Listen | Ein einzelner verbundener Text und eine einzelne Liste können bis zu 100.000 Zeichen bzw. Elemente enthalten. |
 | Verschachtelter Code | Sehr tief verschachtelter Code wird mit einem Fehler abgelehnt (mehr als 100 Verschachtelungsebenen beim Lesen oder zu tiefe Ausdrucksbäume). |
 | Dateien öffnen | Die Spielwiese öffnet Dateien bis 1 MB. |
+| Seite | Eine Seite kann höchstens 500 Elemente gleichzeitig haben. Jeder Klick auf einen Knopf bekommt ein neues Budget für Schritte und Laufzeit. |
 
 Zahlen sind Gleitkommazahlen wie in JavaScript. Sehr große Ergebnisse, die keine gültige endliche Zahl mehr ergeben, führen zu einem Fehler. Manche Dezimalrechnungen sind leicht ungenau; siehe [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md).
 

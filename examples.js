@@ -284,7 +284,50 @@
       ]
     },
     {
-      name: "16. Einen Fehler entdecken",
+      name: "16. Profilseite",
+      code: [
+        '# A simple page with a heading and paragraphs',
+        'let profile = { name: "Sam", hobby: "drawing", city: "Berlin" }',
+        '',
+        'heading("About {profile.name}")',
+        'paragraph("Hi, I am {profile.name} from {profile.city}.")',
+        'paragraph("My favourite hobby is {profile.hobby}.")',
+        '',
+        'heading("My favourite numbers")',
+        'for lucky_number in [3, 7, 21]',
+        '  paragraph(lucky_number)',
+        'end'
+      ]
+    },
+    {
+      name: "17. Zähler mit Knöpfen",
+      code: [
+        '# An interactive page: the buttons change the page',
+        'let count = 0',
+        '',
+        'function show_counter()',
+        '  clear_page()',
+        '  heading("Counter")',
+        '  paragraph("You clicked {count} times.")',
+        '  button("Add one", add_one)',
+        '  button("Start again", start_again)',
+        'end',
+        '',
+        'function add_one()',
+        '  count += 1',
+        '  show_counter()',
+        'end',
+        '',
+        'function start_again()',
+        '  count = 0',
+        '  show_counter()',
+        'end',
+        '',
+        'show_counter()'
+      ]
+    },
+    {
+      name: "18. Einen Fehler entdecken",
       code: [
         '# Ändere scor in score und starte erneut',
         'let score = 10',

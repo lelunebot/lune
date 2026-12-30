@@ -551,6 +551,8 @@ const expectedExamples = [
   ["Total: 9.85 EUR", "You have 0.15 EUR left"]
 ];
 const expectedNewExamples = {
+  "16. Profilseite": [],
+  "17. Zähler mit Knöpfen": [],
   "15. Ampel mit match": ["red: Stop", "green: Go", "yellow: Wait", "blue: Go", "purple: Unknown color"],
   "14. Quiz und Würfel": ["Shuffled questions:","What is the capital of France?","How many legs does a spider have?","Is the moon a planet?","What is the square root of 81?","Answer type: text","What is the square root of 81? -> not sure","Answer type: number","What is the square root of 81? -> 9","Dice: [1, 1, 1]","Average rounded down: 1"],
   "8. Countdown und Überspringen": ["5", "4", "3", "2", "1", "Go!", "0", "2", "6"],
@@ -1050,8 +1052,161 @@ test("match syntax errors happen before running", () => {
   assert.deepStrictEqual(result.output, []);
 });
 test("the intentional error example stays last after the match example", () => {
-  assert.strictEqual(examples[examples.length - 1].name, "16. Einen Fehler entdecken");
-  assert.strictEqual(examples[examples.length - 2].name, "15. Ampel mit match");
+  assert.strictEqual(examples[examples.length - 1].name, "18. Einen Fehler entdecken");
+  assert.strictEqual(examples[examples.length - 4].name, "15. Ampel mit match");
+});
+
+
+// Lune v0.6.0: web pages
+function v06(parts) { return parts.join("\n"); }
+function pageTexts(result) {
+  return result.page.elements.map(element => element.kind + ":" + (element.kind === "input" ? element.label : element.text));
+}
+function buttonId(result, label) {
+  const found = result.page.elements.find(element => element.kind === "button" && element.text === label);
+  assert.ok(found, "no button " + label);
+  return found.id;
+}
+
+test("a program without page commands has an unused empty page", () => {
+  const result = run('print "Hi"');
+  assert.deepStrictEqual(result.page, { used: false, elements: [] });
+  assert.strictEqual(typeof result.click, "function");
+  assert.strictEqual(typeof result.setInput, "function");
+});
+test("heading and paragraph add page elements and turn values into text like print", () => {
+  const result = run(v06(['heading("Welcome")', 'paragraph(42)', 'paragraph(true)', 'paragraph(nothing)', 'paragraph([1, "a"])', 'heading({ name: "Sam" })']));
+  assert.strictEqual(result.error, null);
+  assert.strictEqual(result.page.used, true);
+  assert.deepStrictEqual(pageTexts(result), ['heading:Welcome', 'paragraph:42', 'paragraph:true', 'paragraph:nothing', 'paragraph:[1, "a"]', 'heading:{ name: "Sam" }']);
+  assert.deepStrictEqual(result.output, []);
+});
+test("page commands return nothing", () => {
+  output('print heading("A"), paragraph("B"), clear_page()', ["nothing nothing nothing"]);
+});
+error("heading()", /'heading' needs 1 value, but got 0/, 1);
+error('paragraph("a", "b")', /'paragraph' needs 1 value/, 1);
+error("clear_page(1)", /'clear_page' needs 0 values/, 1);
+
+test("a button calls its function by bare name when clicked", () => {
+  const result = run(v06(['function say_hello()', '  print "Hello from the button"', 'end', 'button("Say hello", say_hello)']));
+  assert.strictEqual(result.error, null);
+  assert.deepStrictEqual(result.output, []);
+  const clicked = result.click(buttonId(result, "Say hello"));
+  assert.strictEqual(clicked.ok, true, clicked.error && clicked.error.message);
+  assert.deepStrictEqual(clicked.output, ["Hello from the button"]);
+  assert.deepStrictEqual(result.output, ["Hello from the button"]);
+});
+test("a button can use a function stored in a variable and a function with defaults", () => {
+  const result = run(v06(['function greet(name = "friend")', '  print "Hi {name}"', 'end', 'let action = greet', 'button("Go", action)']));
+  assert.strictEqual(result.error, null);
+  assert.deepStrictEqual(result.click(buttonId(result, "Go")).output, ["Hi friend"]);
+});
+test("a button can use a built-in without required values", () => {
+  const result = run('button("Clear", clear_page)\nheading("A")');
+  assert.strictEqual(result.error, null);
+});
+test("clicks change the page", () => {
+  const result = run(require("./examples.js").find(example => example.name === "17. Zähler mit Knöpfen").code);
+  assert.strictEqual(result.error, null);
+  assert.deepStrictEqual(pageTexts(result), ["heading:Counter", "paragraph:You clicked 0 times.", "button:Add one", "button:Start again"]);
+  let clicked = result.click(buttonId(result, "Add one"));
+  clicked = result.click(buttonId(clicked, "Add one"));
+  assert.deepStrictEqual(pageTexts(clicked), ["heading:Counter", "paragraph:You clicked 2 times.", "button:Add one", "button:Start again"]);
+  clicked = result.click(buttonId(clicked, "Start again"));
+  assert.deepStrictEqual(pageTexts(clicked), ["heading:Counter", "paragraph:You clicked 0 times.", "button:Add one", "button:Start again"]);
+});
+test("clicking a button that was removed reports it", () => {
+  const result = run('function reset()\n  clear_page()\nend\nbutton("Reset", reset)');
+  const id = buttonId(result, "Reset");
+  assert.strictEqual(result.click(id).ok, true);
+  const again = result.click(id);
+  assert.strictEqual(again.ok, false);
+  assert.match(again.error.message, /not on the page any more/);
+});
+error('button("Go", 5)', /'button' needs a function as its second value, but got a number/, 1);
+error('function greet(name)\nend\nbutton("Go", greet)', /needs a value, but a click can't give it one/, 3);
+error('button("Go", length)', /'length' for this button needs a value/, 1);
+error('button("Go")', /'button' needs 2 values/, 1);
+
+test("input returns a field and value_of reads what was typed", () => {
+  const result = run(v06(['let name_field = input("Your name")', 'function greet()', '  paragraph("Hello, {value_of(name_field)}!")', 'end', 'button("Greet", greet)']));
+  assert.strictEqual(result.error, null);
+  assert.deepStrictEqual(pageTexts(result), ["input:Your name", "button:Greet"]);
+  const field = result.page.elements[0];
+  assert.strictEqual(field.value, "");
+  assert.strictEqual(result.setInput(field.id, "Sam"), true);
+  assert.strictEqual(result.setInput(999, "x"), false);
+  const clicked = result.click(buttonId(result, "Greet"));
+  assert.deepStrictEqual(pageTexts(clicked), ["input:Your name", "button:Greet", "paragraph:Hello, Sam!"]);
+  assert.strictEqual(clicked.page.elements[0].value, "Sam");
+});
+test("value_of still reads a field after clear_page", () => {
+  const result = run(v06(['let name_field = input("Your name")', 'function greet()', '  let name = value_of(name_field)', '  clear_page()', '  heading("Hello, {name}!")', 'end', 'button("Greet", greet)']));
+  result.setInput(result.page.elements[0].id, "Kim");
+  const clicked = result.click(buttonId(result, "Greet"));
+  assert.deepStrictEqual(pageTexts(clicked), ["heading:Hello, Kim!"]);
+});
+test("input handles print and have the type input", () => {
+  output('let name_field = input("Your name")\nprint name_field\nprint type(name_field)\nprint [name_field]', ['<input Your name>', "input", '[<input "Your name">]']);
+});
+error('print value_of("Sam")', /'value_of' needs an input field/, 1);
+error('input()', /'input' needs 1 value/, 1);
+error('let input = 1', /built-in function/, 1);
+error('let button = 1', /built-in function/, 1);
+
+test("clear_page removes everything and marks the page as used", () => {
+  const result = run('heading("A")\nparagraph("B")\nclear_page()');
+  assert.deepStrictEqual(result.page, { used: true, elements: [] });
+  const only = run("clear_page()");
+  assert.strictEqual(only.page.used, true);
+});
+
+test("errors in click handlers are reported like normal errors", () => {
+  const result = run('function broken()\n  print "before"\n  print missing_value\nend\nbutton("Break", broken)');
+  assert.strictEqual(result.ok, true);
+  const clicked = result.click(buttonId(result, "Break"));
+  assert.strictEqual(clicked.ok, false);
+  assert.strictEqual(clicked.error.line, 3);
+  assert.match(clicked.error.message, /^Line 3: I don't know the variable 'missing_value'/);
+  assert.deepStrictEqual(clicked.output, ["before"]);
+});
+test("a click handler gets a fresh step budget", () => {
+  const result = run(v06(['let total = 0', 'function work()', '  for count in 1..3000', '    total += 1', '  end', 'end', 'button("Work", work)']), { maxSteps: 20000 });
+  assert.strictEqual(result.ok, true);
+  const id = buttonId(result, "Work");
+  for (let round = 0; round < 10; round++) {
+    const clicked = result.click(id);
+    assert.strictEqual(clicked.ok, true, clicked.error && clicked.error.message);
+  }
+});
+test("a click handler that never stops is stopped", () => {
+  const result = run('function forever()\n  while true do\n  end\nend\nbutton("Loop", forever)', { maxSteps: 5000 });
+  const clicked = result.click(buttonId(result, "Loop"));
+  assert.strictEqual(clicked.ok, false);
+  assert.match(clicked.error.message, /too many steps/);
+});
+test("a page can have at most 500 elements", () => {
+  const ok = run('for count in 1..500\n  paragraph(count)\nend');
+  assert.strictEqual(ok.error, null);
+  assert.strictEqual(ok.page.elements.length, 500);
+  const tooMany = run('for count in 1..501\n  paragraph(count)\nend');
+  assert.strictEqual(tooMany.ok, false);
+  assert.match(tooMany.error.message, /too many elements/);
+  assert.strictEqual(tooMany.error.line, 2);
+  const again = run('for count in 1..500\n  paragraph(count)\nend\nclear_page()\nparagraph("fresh")');
+  assert.strictEqual(again.error, null);
+});
+test("a failed program still returns the page built before the error", () => {
+  const result = run('heading("Before")\nprint missing');
+  assert.strictEqual(result.ok, false);
+  assert.deepStrictEqual(pageTexts(result), ["heading:Before"]);
+});
+test("the playground has a page preview and version 0.6", () => {
+  const html = fs.readFileSync(path.join(__dirname, "src/playground.html"), "utf8");
+  assert.ok(html.includes('id="page-panel"'));
+  assert.ok(html.includes("Version 0.6"));
+  assert.ok(!/page-preview[\s\S]{0,200}innerHTML/.test(html));
 });
 
 for (const failure of failures) console.error("FAIL: " + failure);

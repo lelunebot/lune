@@ -171,14 +171,26 @@ button.primary:hover:not(:disabled), button.primary:active:not(:disabled) { back
   padding: 14px; font: 15px/24px var(--mono);
   white-space: normal; overflow-wrap: anywhere;
 }
-#result, #error-message, #error-source {
+#result, #error-message, #error-source, #page-error-message, #page-error-source {
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 #result:empty + #error { margin-top: 0; }
 .empty { color: var(--muted); font-family: inherit; }
-#error { margin-top: 12px; padding: 12px; border: 1px solid var(--error); border-radius: 9px; background: var(--secondary); }
-#error-message { color: var(--error); }
-#error-source { color: var(--text-secondary); margin-top: 8px; font-size: 13px; }
+/* Page preview (Lune v0.6) */
+.page-preview { background: var(--inset); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-height: 120px; overflow-wrap: anywhere; }
+.page-preview .page-heading { color: var(--text); font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0 0 10px; white-space: pre-wrap; }
+.page-preview .page-paragraph { color: var(--text-secondary); font-size: 16px; margin: 0 0 10px; white-space: pre-wrap; }
+.page-preview .page-button { display: inline-block; background: var(--primary); color: var(--primary-text); border: 1px solid var(--primary); border-radius: 10px; min-height: 44px; padding: 8px 16px; margin: 0 8px 10px 0; font-size: 15px; font-weight: 600; cursor: pointer; max-width: 100%; }
+.page-preview .page-button:hover { background: var(--text-secondary); }
+.page-preview .page-field { display: block; margin: 0 0 12px; }
+.page-preview .page-field span { display: block; color: var(--text-secondary); font-size: 14px; margin-bottom: 4px; white-space: pre-wrap; }
+.page-preview .page-field input { display: block; width: 100%; min-height: 44px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 16px; }
+.page-preview .page-field input:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.page-preview .page-empty { color: var(--muted); margin: 0; }
+#page-error { margin-top: 10px; }
+#error, #page-error { margin-top: 12px; padding: 12px; border: 1px solid var(--error); border-radius: 9px; background: var(--secondary); }
+#error-message, #page-error-message { color: var(--error); }
+#error-source, #page-error-source { color: var(--text-secondary); margin-top: 8px; font-size: 13px; }
 #notice { min-height: 0; margin: -4px 0 12px; color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 #undo { min-height: 36px; padding: 4px 12px; }
 .small-button { min-height: 34px; padding: 3px 10px; font-size: 12px; border-radius: 8px; }
@@ -234,7 +246,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       </h1>
       <p class="subtitle">Schreibe Code, starte ihn und probiere etwas Neues aus.</p>
     </div>
-    <span class="version">Version 0.5</span>
+    <span class="version">Version 0.6</span>
   </header>
 
   <div class="toolbar">
@@ -294,6 +306,18 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
             <div id="error-message"></div>
             <div id="error-source"></div>
           </div>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="page-panel" aria-label="Seite" hidden>
+      <div class="panel-head">
+        <h2>Seite</h2>
+      </div>
+      <div class="panel-body">
+        <div id="page-preview" class="page-preview" aria-live="polite"></div>
+        <div id="page-error" class="error" role="alert" hidden>
+          <div id="page-error-message"></div>
+          <div id="page-error-source"></div>
         </div>
       </div>
     </section>
@@ -366,6 +390,18 @@ abs(-3)            # Zahl ohne Vorzeichen
 floor(2.7)         # abrunden
 ceil(2.1)          # aufrunden
 type(5)            # Art des Wertes</pre></section>
+      <section><h3>Webseiten</h3><pre>heading("My page")        # Überschrift
+paragraph("Hello!")      # Absatz
+
+function say_hello()
+  paragraph("Hi!")
+end
+button("Say hello", say_hello)   # Knopf
+
+let name_field = input("Your name")  # Textfeld
+print value_of(name_field)           # Text im Feld
+
+clear_page()       # Seite leeren</pre></section>
     </div>
   </details>
   <footer id="editor-help">Dein Code wird automatisch in diesem Browser gespeichert. Jeder Block endet mit <code>end</code>.</footer>
@@ -711,7 +747,121 @@ type(5)            # Art des Wertes</pre></section>
     $("status").className = "status" + (kind ? " " + kind : "");
   }
 
+  let pageRun = null; // Result of the last run, used for button clicks on the page.
+
+  function hidePage() {
+    pageRun = null;
+    $("page-panel").hidden = true;
+    $("page-preview").replaceChildren();
+    $("page-error").hidden = true;
+  }
+
+  function syncPageInputs() {
+    if (!pageRun) return;
+    $("page-preview").querySelectorAll("input[data-page-id]").forEach(function (field) {
+      pageRun.setInput(Number(field.getAttribute("data-page-id")), field.value);
+    });
+  }
+
+  function showPageError(error, source) {
+    if (!error) { $("page-error").hidden = true; return; }
+    $("page-error-message").textContent = error.message;
+    const line = error.line ? source.split("\n")[error.line - 1] : undefined;
+    $("page-error-source").textContent = line === undefined ? "" : error.line + " │ " + line;
+    $("page-error").hidden = false;
+  }
+
+  // Draws the page with textContent only, so page text is never read as HTML.
+  // Input fields that are still on the page keep the element the user typed into.
+  function renderPage(page) {
+    const panel = $("page-panel");
+    const preview = $("page-preview");
+    if (!page || !page.used) {
+      panel.hidden = true;
+      preview.replaceChildren();
+      return;
+    }
+    panel.hidden = false;
+    const existing = new Map();
+    preview.querySelectorAll(".page-field").forEach(function (wrapper) {
+      existing.set(wrapper.getAttribute("data-page-id"), wrapper);
+    });
+    const active = document.activeElement;
+    const nodes = [];
+    page.elements.forEach(function (element) {
+      if (element.kind === "heading" || element.kind === "paragraph") {
+        const node = document.createElement(element.kind === "heading" ? "h3" : "p");
+        node.className = element.kind === "heading" ? "page-heading" : "page-paragraph";
+        node.textContent = element.text;
+        nodes.push(node);
+      } else if (element.kind === "button") {
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = "page-button";
+        node.textContent = element.text;
+        node.setAttribute("data-page-id", String(element.id));
+        node.addEventListener("click", function () { clickPageButton(element.id); });
+        nodes.push(node);
+      } else if (element.kind === "input") {
+        let wrapper = existing.get(String(element.id));
+        if (!wrapper) {
+          wrapper = document.createElement("label");
+          wrapper.className = "page-field";
+          wrapper.setAttribute("data-page-id", String(element.id));
+          const label = document.createElement("span");
+          label.textContent = element.label;
+          const field = document.createElement("input");
+          field.type = "text";
+          field.autocomplete = "off";
+          field.setAttribute("data-page-id", String(element.id));
+          field.value = element.value;
+          wrapper.appendChild(label);
+          wrapper.appendChild(field);
+        } else {
+          wrapper.querySelector("span").textContent = element.label;
+        }
+        nodes.push(wrapper);
+      }
+    });
+    if (!nodes.length) {
+      const empty = document.createElement("p");
+      empty.className = "page-empty";
+      empty.textContent = "Die Seite ist leer.";
+      nodes.push(empty);
+    }
+    preview.replaceChildren.apply(preview, nodes);
+    if (active && preview.contains(active) && document.activeElement !== active) active.focus();
+  }
+
+  function clickPageButton(id) {
+    if (!pageRun) return;
+    syncPageInputs();
+    let clicked;
+    try {
+      clicked = pageRun.click(id);
+    } catch (e) {
+      clicked = { ok: false, output: [], error: { line: 1, message: "Line 1: Something unexpected happened: " + e.message }, page: null };
+    }
+    if (clicked.output.length) {
+      const resultBox = $("result");
+      const emptyBox = resultBox.querySelector(".empty");
+      if (emptyBox) resultBox.replaceChildren();
+      const before = resultBox.textContent;
+      resultBox.textContent = (before ? before + "\n" : "") + clicked.output.join("\n");
+    }
+    renderPage(clicked.page);
+    showPageError(clicked.error, code.value);
+    if (clicked.error) {
+      errorLine = clicked.error.line;
+      setStatus("Fehler", "error");
+    } else {
+      setStatus("Fertig", "success");
+    }
+    updateLines();
+  }
+
   function clearOutput() {
+    hidePage();
     const empty = document.createElement("div");
     empty.className = "empty";
     empty.textContent = "Tippe auf „Starten“, um dein Programm auszuführen.";
@@ -756,11 +906,15 @@ type(5)            # Art des Wertes</pre></section>
       $("error").hidden = true;
       setStatus("Fertig", "success");
     }
+    pageRun = result;
+    $("page-error").hidden = true;
+    $("page-preview").replaceChildren();
+    renderPage(result.page);
     updateLines();
     save();
     if (window.matchMedia("(max-width: 800px)").matches) {
       code.blur();
-      $("output-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      (result.page && result.page.used ? $("page-panel") : $("output-panel")).scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 

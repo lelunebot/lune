@@ -4,7 +4,7 @@
 
 > 🇩🇪 Die deutsche Dokumentation findest du unter [docs/README.md](docs/README.md).
 
-**Lune is a tiny, beginner-friendly programming language (version 0.5.0) with English keywords that runs directly in the browser.**
+**Lune is a tiny, beginner-friendly programming language (version 0.6.0) with English keywords that runs directly in the browser.**
 
 Lune follows one rule: **symbols for calculating, comparing, and data; words for flow and blocks.** Each concept has exactly one recommended way of writing it.
 
@@ -39,7 +39,7 @@ Count: 3
 
 `index.html` is the same playground, but loads `interpreter.js` and `examples.js` from the same folder. The playground interface is in German.
 
-## Features in v0.5.0
+## Features in v0.6.0
 
 - Output with `print`, comments, and variables with `let`
 - Numbers, text, booleans, `nothing`, lists, records (`{ name: "Sam" }`), and ranges (`1..10`)
@@ -50,8 +50,9 @@ Count: 3
 - Loops with `repeat`, `for ... in`, and `while`, counting down or with a step (`by`)
 - Loop control with `stop` and `skip`
 - Functions with recursion and default parameter values: `function greet(name = "friend")`
-- 33 built-in functions for lists, text, maths, rounding, random numbers, conversion, and user input, including `split`, `join`, `replace`, `sort`, `reverse`, `range`, `sum`, `min`, `max`, and `slice`
+- 39 built-in functions for lists, text, maths, rounding, random numbers, conversion, and user input, including `split`, `join`, `replace`, `sort`, `reverse`, `range`, `sum`, `min`, `max`, and `slice`
 - Additional built-in functions: `sqrt`, `abs`, `floor`, `ceil`, `index_of`, `insert`, `shuffle`, `pick`, and `type`
+- Simple web pages with `heading`, `paragraph`, `button`, `input`, `value_of`, and `clear_page`, shown in a page preview in the playground: [Webseiten](docs/sprache/webseiten.md)
 - Helpful error messages with line numbers and suggestions
 - Playground with monochrome [Lune Mono](docs/design/farben.md) syntax highlighting, word and symbol buttons, automatic indentation, and sharing via link
 
@@ -76,6 +77,7 @@ Lune will grow step by step as it is being used for learning. No specific featur
 - [x] v0.3.0: the Lune language system with symbols for values and words for flow, records, interpolation, and the Lune Mono theme
 - [x] v0.4.0: more maths and list functions, `type()`, and default parameter values
 - [x] v0.5.0: selection with the `match` statement
+- [x] v0.6.0: first commands for building web pages
 - [ ] Future versions: to be decided
 
 ## Development

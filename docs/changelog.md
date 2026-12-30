@@ -2,6 +2,32 @@
 
 Hier steht, was sich in jeder Version von Lune geändert hat. Die neueste Version steht oben.
 
+## v0.6.0 – veröffentlicht – 2026-12-30
+
+Version 0.6 bringt die ersten Befehle für Webseiten.
+
+### Sprache
+
+- Neu: `heading(inhalt)` fügt eine Überschrift hinzu, `paragraph(inhalt)` einen Absatz. Werte werden wie bei `print` in Text umgewandelt.
+- Neu: `button(beschriftung, aktion)` fügt einen Knopf hinzu. `aktion` ist eine Funktion ohne Pflicht-Parameter, die beim Klicken aufgerufen wird. Sie wird mit ihrem Namen ohne Klammern übergeben.
+- Neu: `input(beschriftung)` fügt ein Textfeld hinzu und gibt es zurück. `value_of(feld)` liest den Text, der gerade darin steht.
+- Neu: `clear_page()` entfernt alles von der Seite. Ein gespeichertes Textfeld bleibt danach mit `value_of` lesbar.
+- Ein Textfeld ist eine neue Wertart: `type` gibt dafür `"input"` zurück.
+- Die Namen `heading`, `paragraph`, `button`, `input`, `value_of` und `clear_page` können nicht mehr als eigene Variablen-, Parameter- oder Funktionsnamen verwendet werden. `input` und `button` sind häufige Namen; nimm stattdessen zum Beispiel `answer` oder `start_button`.
+- Eine Seite kann höchstens 500 Elemente gleichzeitig haben. Jeder Klick bekommt ein neues Budget für Schritte und Laufzeit.
+
+### Spielwiese
+
+- Neuer Bereich **Seite**, der nur erscheint, wenn das Programm eine Seite aufgebaut hat. Knöpfe funktionieren, und eingetippter Text bleibt beim Neuzeichnen erhalten, solange die Seite nicht geleert wird.
+- Fehler in der Funktion eines Knopfes werden unter der Seite angezeigt.
+- Die Kurzübersicht der Befehle enthält die Webseiten-Befehle.
+- Neue Beispiele „16. Profilseite“ und „17. Zähler mit Knöpfen“. Das Fehler-Beispiel heißt jetzt „18. Einen Fehler entdecken“.
+- Versionsanzeige: „Version 0.6“.
+
+### Dokumentation
+
+- Neue Seite [Webseiten](sprache/webseiten.md). [Sprachsystem](sprachsystem.md), [Referenz](referenz.md), [Eingebaute Funktionen](sprache/eingebaute-funktionen.md), [Grenzen](grenzen.md), README und Guide aktualisiert.
+
 ## v0.5.0 – veröffentlicht – 2026-12-30
 
 Version 0.5 ergänzt die Auswahl mit `match`.
