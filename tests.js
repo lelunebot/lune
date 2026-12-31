@@ -676,8 +676,10 @@ test("example 27 packing list counts ticked boxes and remembers the count", () =
 
 test("every playground text has a German and an English version", () => {
   const html = fs.readFileSync(path.join(__dirname, "src", "playground.html"), "utf8");
-  const de = html.slice(html.indexOf("const TEXT = {"), html.indexOf("en: {"));
-  const en = html.slice(html.indexOf("en: {"), html.indexOf("const EXAMPLE_TITLES_EN"));
+  const deStart = html.indexOf("de: {");
+  const enStart = html.indexOf("en: {", deStart);
+  const de = html.slice(deStart, enStart);
+  const en = html.slice(enStart, html.indexOf("let language = (function"));
   const keys = source => new Set([...source.matchAll(/"([a-z.A-Z]+)":/g)].map(match => match[1]));
   const deKeys = keys(de);
   const enKeys = keys(en);
@@ -687,6 +689,65 @@ test("every playground text has a German and an English version", () => {
   const used = [...html.matchAll(/data-i18n(?:-aria)?="([a-zA-Z.]+)"/g)].map(match => match[1]);
   for (const key of used) assert.ok(deKeys.has(key), "template uses unknown key " + key);
   assert.ok(html.includes('<option value="en">English</option>'));
+});
+
+test("every English example runs and prints as many lines as the German one", () => {
+  const stubs = { random: () => 0, ask: () => "1" };
+  for (const example of require("./examples.js")) {
+    if (example.code.split("\n").includes("print scor")) continue; // the intentional error example
+    const german = run(example.code, stubs);
+    const english = run(example.en.code, stubs);
+    assert.strictEqual(english.error, null, example.en.name + ": " + (english.error && english.error.message));
+    assert.strictEqual(english.output.length, german.output.length, example.en.name);
+  }
+});
+
+test("English example names and code exist for every example", () => {
+  const all = require("./examples.js");
+  assert.strictEqual(all.length, 27);
+  for (const example of all) {
+    assert.ok(example.en.name.length > 0);
+    assert.ok(example.en.code.length > 0);
+  }
+  assert.strictEqual(all[21].en.name, "22. Quiz with a saved best score");
+});
+
+function englishCode(prefix) {
+  return require("./examples.js").find(example => example.en.name.startsWith(prefix + ".")).en.code;
+}
+
+test("English quiz (22) scores answers and keeps the best result", () => {
+  const storage = memoryStore();
+  const result = run(englishCode("22"), { storage, random: () => 0.5 });
+  typeInto(result, "Capital of France?", "Paris");
+  typeInto(result, "How many legs does a spider have?", "8");
+  tickBox(result, "The moon is a planet", false);
+  assert.deepStrictEqual(press(result, "Check answers").output, ["You scored 3 out of 3. Your best: 3"]);
+  typeInto(result, "Capital of France?", "Lyon");
+  typeInto(result, "How many legs does a spider have?", "6");
+  tickBox(result, "The moon is a planet", true);
+  assert.deepStrictEqual(press(result, "Check answers").output, ["You scored 0 out of 3. Your best: 3"]);
+});
+
+test("English shopping list (24) remembers items across restarts", () => {
+  const storage = memoryStore();
+  const result = run(englishCode("24"), { storage });
+  typeInto(result, "What do you need?", "Milk");
+  assert.deepStrictEqual(press(result, "Add").output, ["Added to the list: Milk"]);
+  typeInto(result, "What do you need?", "Bread");
+  press(result, "Add");
+  const restarted = run(englishCode("24"), { storage });
+  assert.deepStrictEqual(press(restarted, "Show list").output, ["Shopping list with 2 items:", "- Milk", "- Bread"]);
+  assert.deepStrictEqual(press(restarted, "Clear list").output, ["The list is empty."]);
+});
+
+test("English packing list (27) counts ticked boxes", () => {
+  const storage = memoryStore();
+  const result = run(englishCode("27"), { storage });
+  tickBox(result, "Passport", true);
+  tickBox(result, "Charger", true);
+  tickBox(result, "Water bottle", false);
+  assert.deepStrictEqual(press(result, "Save").output, ["2 of 3 things packed."]);
 });
 
 test("generated files are up to date", () => {

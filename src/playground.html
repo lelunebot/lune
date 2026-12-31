@@ -421,7 +421,8 @@ clear_page()       # Seite leeren</pre></section>
   const lang = window.ProgrammingLanguage;
   const name = lang.LANGUAGE.name;
   const examples = window.LanguageExamples.map(function (example) {
-    return { name: example.name, code: example.code.split("__LANGUAGE_NAME__").join(name) };
+    const fill = function (text) { return text.split("__LANGUAGE_NAME__").join(name); };
+    return { name: example.name, code: fill(example.code), en: { name: example.en.name, code: fill(example.en.code) } };
   });
   const $ = function (id) { return document.getElementById(id); };
   const code = $("code"), select = $("examples"), gutter = $("gutter");
@@ -486,15 +487,6 @@ clear_page()       # Seite leeren</pre></section>
       "helper.indent": "Indent", "helper.insert": "Insert: {word}"
     }
   };
-  // English titles for the examples, in the same order as examples.js.
-  const EXAMPLE_TITLES_EN = [
-    "1. Hello world", "2. Counting and dice", "3. FizzBuzz", "4. Functions", "5. Shopping list",
-    "6. Guess the number", "7. Adding up output", "8. Countdown and skip", "9. For each item", "10. Comparisons",
-    "11. Text and lists", "12. Records", "13. Text with values", "14. Quiz and dice", "15. Traffic light with match",
-    "16. Profile page", "17. Counter with buttons", "18. Find a mistake", "19. Powers", "20. A counter that remembers",
-    "21. Checkbox", "22. Quiz with saved best score", "23. Interest calculator", "24. Shopping list",
-    "25. Guess the number", "26. Random card", "27. Packing list"
-  ];
   let language = (function () {
     let stored = null;
     try { stored = localStorage.getItem(languageKey); } catch (e) { /* the browser may block storage */ }
@@ -508,16 +500,23 @@ clear_page()       # Seite leeren</pre></section>
     if (values) Object.keys(values).forEach(function (name) { text = text.split("{" + name + "}").join(values[name]); });
     return text;
   }
+  // The code of an example in the language that is currently chosen.
+  function exampleCode(index) {
+    const example = examples[index];
+    return language === "en" ? example.en.code : example.code;
+  }
   function buildExampleOptions() {
     const current = select.value;
     select.replaceChildren();
     examples.forEach(function (example, index) {
-      addOption(language === "en" && EXAMPLE_TITLES_EN[index] ? EXAMPLE_TITLES_EN[index] : example.name, index);
+      addOption(language === "en" ? example.en.name : example.name, index);
     });
     addOption(t("examples.custom"), "custom");
     if (current) select.value = current;
   }
   function applyLanguage(next) {
+    // An example the user has not changed follows the language. Edited code stays as it is.
+    const previousCode = typeof selected === "number" && examples[selected] ? exampleCode(selected) : null;
     if (next === "de" || next === "en") {
       language = next;
       try { localStorage.setItem(languageKey, next); } catch (e) { /* the choice simply is not kept */ }
@@ -533,6 +532,11 @@ clear_page()       # Seite leeren</pre></section>
     $("language").value = language;
     buildExampleOptions();
     $("status").textContent = t(statusKey);
+    if (previousCode !== null && code.value === previousCode) {
+      code.value = exampleCode(selected);
+      updateHighlight();
+      updateLines();
+    }
   }
   $("language").addEventListener("change", function () { applyLanguage(this.value); });
 
@@ -1054,7 +1058,7 @@ clear_page()       # Seite leeren</pre></section>
       replaceCode("", "custom", t("notice.newEmpty"));
     } else {
       const index = Number(select.value);
-      replaceCode(examples[index].code, index, t("notice.example"));
+      replaceCode(exampleCode(index), index, t("notice.example"));
     }
   });
 
@@ -1074,7 +1078,7 @@ clear_page()       # Seite leeren</pre></section>
     replaceCode("", "custom", t("notice.newEmpty"));
   });
   $("reset").addEventListener("click", function () {
-    const original = selected === "custom" ? "" : examples[selected].code;
+    const original = selected === "custom" ? "" : exampleCode(selected);
     replaceCode(original, selected, t("notice.reset"));
   });
   $("run").addEventListener("click", runProgram);
@@ -1425,7 +1429,7 @@ clear_page()       # Seite leeren</pre></section>
   });
 
   applyLanguage();
-  code.value = examples[0].code;
+  code.value = exampleCode(0);
   selectExample(0);
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
