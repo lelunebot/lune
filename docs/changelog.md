@@ -19,6 +19,7 @@ Version 0.7 bringt Potenzen, gespeicherte Werte und Kontrollkästchen auf Websei
 - Gespeicherte Werte bleiben im Browser erhalten, unter einem eigenen Präfix, damit sie nicht mit anderen Daten der Seite zusammenfallen.
 - Kontrollkästchen erscheinen auf der Seite als Häkchenfeld mit Beschriftung.
 - Neues Beispiel „19. Potenzen“, „20. Ein Zähler, der sich merkt“ und „21. Kontrollkästchen“. Das Fehler-Beispiel heißt weiterhin „18. Einen Fehler entdecken“.
+- Neue Beispiele für Seiten und Programme: „22. Quiz mit gemerktem Bestwert“, „23. Zinsrechner“, „24. Einkaufsliste“, „25. Zahlen raten“, „26. Zufällige Karte“ und „27. Packliste“.
 
 ### Dokumentation
 

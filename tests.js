@@ -556,6 +556,12 @@ const expectedNewExamples = {
   "19. Potenzen": ["9", "1024", "512", "-4"],
   "20. Ein Zähler, der sich merkt": ["This is visit number 1"],
   "21. Kontrollkästchen": [],
+  "22. Quiz mit gemerktem Bestwert": [],
+  "23. Zinsrechner": [],
+  "24. Einkaufsliste": [],
+  "25. Zahlen raten": [],
+  "26. Zufällige Karte": [],
+  "27. Packliste": [],
   "15. Ampel mit match": ["red: Stop", "green: Go", "yellow: Wait", "blue: Go", "purple: Unknown color"],
   "14. Quiz und Würfel": ["Shuffled questions:","What is the capital of France?","How many legs does a spider have?","Is the moon a planet?","What is the square root of 81?","Answer type: text","What is the square root of 81? -> not sure","Answer type: number","What is the square root of 81? -> 9","Dice: [1, 1, 1]","Average rounded down: 1"],
   "8. Countdown und Überspringen": ["5", "4", "3", "2", "1", "Go!", "0", "2", "6"],
@@ -582,6 +588,85 @@ examples.forEach((example, index) => {
       assert.match(result.error.message, /Did you mean 'score'/);
     }
   });
+});
+
+// Click scenarios for the example pages, found by their labels.
+function exampleCode(prefix) {
+  return require("./examples.js").find(example => example.name.startsWith(prefix + ".")).code;
+}
+function memoryStore() {
+  const items = new Map();
+  return { items, getItem: key => (items.has(key) ? items.get(key) : null), setItem: (key, text) => items.set(key, text), removeItem: key => items.delete(key) };
+}
+function elementId(result, kind, label) {
+  return result.page.elements.find(element => element.kind === kind && (element.label || element.text) === label).id;
+}
+function press(result, label) { return result.click(elementId(result, "button", label)); }
+function typeInto(result, label, text) { return result.setInput(elementId(result, "input", label), text); }
+function tickBox(result, label, value) { return result.setInput(elementId(result, "checkbox", label), value); }
+
+test("example 22 quiz scores answers and keeps the best result", () => {
+  const storage = memoryStore();
+  const result = run(exampleCode("22"), { storage, random: () => 0.5 });
+  typeInto(result, "Hauptstadt von Frankreich?", "Paris");
+  typeInto(result, "Wie viele Beine hat eine Spinne?", "8");
+  tickBox(result, "Der Mond ist ein Planet", false);
+  assert.deepStrictEqual(press(result, "Auswerten").output, ["Du hast 3 von 3 richtig. Dein bester Stand: 3"]);
+  typeInto(result, "Hauptstadt von Frankreich?", "Lyon");
+  typeInto(result, "Wie viele Beine hat eine Spinne?", "6");
+  tickBox(result, "Der Mond ist ein Planet", true);
+  assert.deepStrictEqual(press(result, "Auswerten").output, ["Du hast 0 von 3 richtig. Dein bester Stand: 3"]);
+  assert.strictEqual(storage.items.get("quiz best"), "3");
+});
+
+test("example 23 calculates compound interest and asks for both fields", () => {
+  const result = run(exampleCode("23"), { random: () => 0.5 });
+  typeInto(result, "Startbetrag in Euro", "1000");
+  typeInto(result, "Anzahl der Jahre", "10");
+  assert.deepStrictEqual(press(result, "Berechnen").output, ["Nach 10 Jahren mit 5 Prozent: 1628.89 Euro"]);
+  typeInto(result, "Startbetrag in Euro", "");
+  assert.deepStrictEqual(press(result, "Berechnen").output, ["Bitte fülle beide Felder aus."]);
+});
+
+test("example 24 shopping list survives a restart and can be cleared", () => {
+  const storage = memoryStore();
+  const result = run(exampleCode("24"), { storage });
+  typeInto(result, "Was brauchst du?", "Milch");
+  assert.deepStrictEqual(press(result, "Hinzufügen").output, ["Auf die Liste gesetzt: Milch"]);
+  typeInto(result, "Was brauchst du?", "   ");
+  assert.deepStrictEqual(press(result, "Hinzufügen").output, ["Bitte schreibe etwas auf."]);
+  typeInto(result, "Was brauchst du?", "Brot");
+  press(result, "Hinzufügen");
+  const restarted = run(exampleCode("24"), { storage });
+  assert.deepStrictEqual(press(restarted, "Liste zeigen").output, ["Einkaufsliste mit 2 Einträgen:", "- Milch", "- Brot"]);
+  assert.deepStrictEqual(press(restarted, "Liste leeren").output, ["Die Liste ist leer."]);
+  assert.deepStrictEqual(press(restarted, "Liste zeigen").output, ["Einkaufsliste mit 0 Einträgen:"]);
+});
+
+test("example 25 guessing game reports too low, too high and empty input", () => {
+  const result = run(exampleCode("25"), { random: () => 0.5 });
+  assert.deepStrictEqual(press(result, "Raten").output, ["Schreibe zuerst eine Zahl."]);
+  typeInto(result, "Deine Zahl von 1 bis 20", "1");
+  assert.deepStrictEqual(press(result, "Raten").output, ["Zu klein!"]);
+  typeInto(result, "Deine Zahl von 1 bis 20", "20");
+  assert.deepStrictEqual(press(result, "Raten").output, ["Zu groß!"]);
+});
+
+test("example 26 draws one of the shuffled cards", () => {
+  const result = run(exampleCode("26"), { random: () => 0.5 });
+  const output = press(result, "Karte ziehen").output;
+  assert.strictEqual(output.length, 1);
+  assert.match(output[0], /^Deine Karte: (Apfel|Birne|Kirsche|Banane)$/);
+});
+
+test("example 27 packing list counts ticked boxes and remembers the count", () => {
+  const storage = memoryStore();
+  const result = run(exampleCode("27"), { storage });
+  tickBox(result, "Reisepass", true);
+  tickBox(result, "Ladekabel", true);
+  tickBox(result, "Wasserflasche", false);
+  assert.deepStrictEqual(press(result, "Speichern").output, ["2 von 3 Dingen sind eingepackt."]);
+  assert.strictEqual(storage.items.get("packed count"), "2");
 });
 
 test("generated files are up to date", () => {
