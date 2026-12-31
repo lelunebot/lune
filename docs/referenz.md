@@ -161,15 +161,16 @@ Stufe 1 bindet am stärksten. Operatoren derselben Stufe werden in der angegeben
 | --- | --- | --- | --- |
 | 1 | `( )`, `[ ]`, `.` | Aufruf, Index oder Feld, Feldzugriff | links |
 | 2 | `( )` | Gruppierung | – |
-| 3 | `-`, `+` (Vorzeichen) | Vorzeichen | rechts |
-| 4 | `*`, `/`, `%` | Multiplikation, Division, Rest | links |
-| 5 | `+`, `-` | Addition, Subtraktion, Verbinden | links |
-| 6 | `..` | Bereich | – (nicht verkettbar) |
-| 7 | `<`, `>`, `<=`, `>=`, `in`, `not in` | Vergleiche | links |
-| 8 | `==`, `!=` | Gleichheit | links |
-| 9 | `not` | Logische Umkehrung | rechts |
-| 10 | `and` | Logisches Und | links |
-| 11 | `or` | Logisches Oder | links |
+| 3 | `^` | Potenz: `2 ^ 3` ist 8 | rechts |
+| 4 | `-`, `+` (Vorzeichen) | Vorzeichen | rechts |
+| 5 | `*`, `/`, `%` | Multiplikation, Division, Rest | links |
+| 6 | `+`, `-` | Addition, Subtraktion, Verbinden | links |
+| 7 | `..` | Bereich | – (nicht verkettbar) |
+| 8 | `<`, `>`, `<=`, `>=`, `in`, `not in` | Vergleiche | links |
+| 9 | `==`, `!=` | Gleichheit | links |
+| 10 | `not` | Logische Umkehrung | rechts |
+| 11 | `and` | Logisches Und | links |
+| 12 | `or` | Logisches Oder | links |
 
 Hinweise:
 
@@ -184,6 +185,7 @@ Hinweise:
 | `+` | Zwei Zahlen addieren; Text mit Text, Zahl, Wahrheitswert oder `nothing` verbinden; zwei Listen verbinden |
 | `-`, `*`, `/` | Rechnen mit zwei Zahlen. Teilen durch 0 ist ein Fehler |
 | `%` | Rest beim Teilen zweier Zahlen. Rest bei Teilung durch 0 ist ein Fehler |
+| `^` | Potenz: `a ^ b` ist a hoch b. Nur mit Zahlen. `0 ^ -1` ist ein Fehler |
 | `==`, `!=` | Gleichheit und Ungleichheit, bei Listen und Datensätzen nach Inhalt |
 | `<`, `>`, `<=`, `>=` | Vergleich zweier Zahlen oder zweier Texte |
 | `in` | `wert in liste`: Wert ist in der Liste (Vergleich wie `==`); `teil in text`: Teiltext kommt vor; `schlüssel in datensatz`: Schlüssel ist vorhanden |
@@ -377,6 +379,7 @@ Ein Aufruf darf allein als Anweisung stehen, zum Beispiel `push(items, 3)`. Ande
 | Datensatz | `{ name: "Sam" }` | `{ name: "Sam" }` |
 | Funktion | `greet` | `<function greet>` |
 | Textfeld | `input("Your name")` | `<input Your name>` |
+| Kontrollkästchen | `checkbox("Agree")` | `<checkbox Agree>` |
 
 - Innerhalb einer Liste oder eines Datensatzes steht Text in Anführungszeichen.
 - `text(wert)` ergibt denselben Text, den `print` ausgeben würde.
@@ -453,15 +456,20 @@ n
 | `input(beschriftung)` | ein Textfeld auf der Seite; gibt das Feld zurück | – |
 | `value_of(feld)` | der Text, der gerade im Textfeld steht, anfangs `""` | kein Feld von `input` übergeben wird |
 | `clear_page()` | `nothing`; entfernt alle Elemente von der Seite | – |
+| `checkbox(beschriftung)` | ein Kontrollkästchen auf der Seite; gibt das Feld zurück | – |
+| `remember(name, wert)` | `nothing`; speichert den Wert unter dem Namen | `name` kein Text oder leer ist, der Wert eine Funktion oder ein Feld ist, der Wert zu groß ist oder der Speicher voll ist |
+| `recall(name)` | der gespeicherte Wert, oder `nothing`, wenn unter dem Namen nichts steht | `name` kein Text oder leer ist, oder der gespeicherte Wert nicht gelesen werden kann |
+| `forget(name)` | `nothing`; löscht den gespeicherten Wert | `name` kein Text oder leer ist |
 
 Eine falsche Anzahl von Argumenten ist immer ein Fehler.
 
 ### Webseiten
 
-- `heading`, `paragraph`, `button` und `input` wandeln ihre Texte wie `print` in Text um.
+- `heading`, `paragraph`, `button`, `input` und `checkbox` wandeln ihre Texte wie `print` in Text um.
 - Die Elemente erscheinen in der Reihenfolge, in der sie hinzugefügt wurden.
 - `button` speichert die Funktion. Sie wird erst beim Klicken aufgerufen, mit einem neuen Budget für Schritte und Laufzeit. Fehler in dieser Funktion werden wie andere Laufzeitfehler mit Zeilennummer gemeldet.
 - Ein Textfeld von `input` ist eine eigene Wertart. `type` gibt dafür `"input"` zurück, `print` zeigt `<input Beschriftung>`.
+- Ein Kontrollkästchen von `checkbox` ist ebenfalls eine eigene Wertart. `type` gibt `"checkbox"` zurück, `print` zeigt `<checkbox Beschriftung>`. `value_of` gibt `true` oder `false` zurück. Der Anfangswert ist `false`.
 - `clear_page()` entfernt die Elemente von der Seite. Ein gespeichertes Textfeld bleibt mit `value_of` lesbar.
 - Eine Seite kann höchstens 500 Elemente gleichzeitig haben.
 - In Node.js enthält das Ergebnis von `run` die Seite in `page`. Mit `click(id)` wird ein Knopf ausgelöst, mit `setInput(id, text)` wird der Inhalt eines Textfeldes gesetzt.
@@ -474,7 +482,10 @@ Mehr dazu steht unter [Webseiten](sprache/webseiten.md).
 - `index_of`: In einem Text zählt jedes Zeichen einmal, auch ein Emoji. Ein leerer gesuchter Text `""` ergibt 0.
 - `insert`: Der neue Wert kommt vor das Element an `position`. `-1` fügt vor dem letzten Element ein. Die Position `length(liste)` fügt den Wert am Ende an; in einer leeren Liste ist 0 erlaubt. Zum Anhängen wird dennoch `push` empfohlen. Alle anderen Positionen außerhalb der Liste sind ein Fehler.
 - `shuffle` und `pick`: Beide verwenden denselben Zufall wie `random`. `shuffle` verändert die ursprüngliche Liste nicht. Die Kopie ist nicht tief: Enthaltene Listen und Datensätze werden weiterhin gemeinsam verwendet. `shuffle` einer leeren Liste ergibt eine leere Liste.
-- `type`: Gibt genau einen dieser Texte zurück: `"number"`, `"text"`, `"boolean"`, `"nothing"`, `"list"`, `"record"`, `"function"` oder `"input"`. Ein Bereich ist eine Liste. Eigene und eingebaute Funktionen sind beide `"function"`.
+- `type`: Gibt genau einen dieser Texte zurück: `"number"`, `"text"`, `"boolean"`, `"nothing"`, `"list"`, `"record"`, `"function"`, `"input"` oder `"checkbox"`. Ein Bereich ist eine Liste. Eigene und eingebaute Funktionen sind beide `"function"`.
+
+- `^`: Die Potenz bindet stärker als ein Vorzeichen davor, also ist `-2 ^ 2` gleich `-(2 ^ 2)`, das heißt `-4`. Mehrere `^` werden von rechts nach links gerechnet: `2 ^ 3 ^ 2` ist `2 ^ 9`, also 512. Ein negativer Exponent ergibt eine Bruchzahl: `2 ^ -1` ist 0.5.
+- `remember`, `recall` und `forget`: Gespeicherte Werte bleiben erhalten, auch nach einem neuen Start des Programms. In der Spielwiese werden sie im Browser gespeichert. Außerhalb der Spielwiese, zum Beispiel mit Node.js, gilt der Speicher nur für einen Lauf, sofern der Aufrufer keinen eigenen Speicher übergibt. Gespeichert werden Zahlen, Text, Wahrheitswerte, `nothing`, Listen und Datensätze. Listen und Datensätze behalten ihren Aufbau. Ein Wert wird in höchstens 100.000 Zeichen gespeichert. Ist ein gespeicherter Wert beschädigt, meldet `recall` einen Fehler mit dem Hinweis auf `forget`.
 
 ## 13. Fehlermeldungen
 
@@ -494,6 +505,7 @@ Entfernte Schreibweisen aus Version 0.2 führen zu einer Meldung, die die neue S
 | Verschachtelte Aufrufe eigener Funktionen | 100 |
 | Ausgabe | 2.000 Aufrufe von `print`, etwa 200.000 Zeichen |
 | Text und Listen | 100.000 Zeichen bzw. Elemente |
+| Gespeicherter Wert | 100.000 Zeichen je Wert; der Speicher des Browsers ist zusätzlich begrenzt |
 | Verschachtelung beim Lesen | mehr als 100 Ebenen werden abgelehnt |
 | Elemente auf einer Seite | 500 gleichzeitig; jeder Klick auf einen Knopf bekommt ein neues Budget für Schritte und Laufzeit |
 
@@ -558,7 +570,8 @@ comparison     = range, { ( "<" | ">" | "<=" | ">=" | "in" | "not", "in" ), rang
 range          = addition, [ "..", addition ] ;
 addition       = multiplication, { ( "+" | "-" ), multiplication } ;
 multiplication = unary, { ( "*" | "/" | "%" ), unary } ;
-unary          = ( "-" | "+" ), unary | postfix ;
+unary          = ( "-" | "+" ), unary | power ;
+power          = postfix, [ "^", unary ] ;
 postfix        = primary, { call_part | index_or_field } ;
 call_part      = "(", [ expression, { ",", expression } ], [ "," ], ")" ;
 call           = postfix ;   (* muss mindestens einen Aufruf enthalten *)

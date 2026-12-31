@@ -20,7 +20,7 @@ Lune ist eine kleine Programmiersprache für Anfänger. Die Befehle sind englisc
 | --- | --- |
 | [Ausgabe und Kommentare](sprache/ausgabe-und-kommentare.md) | `print`, Sonderzeichen im Text, Kommentare mit `#` |
 | [Variablen und Werte](sprache/variablen-und-werte.md) | `let`, Zahlen, Text, Wahrheitswerte, `nothing` und Gültigkeitsbereiche |
-| [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md) | Rechenzeichen, `+=`, Vergleiche, `in`, Bereiche, `and`, `or` und `not` |
+| [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md) | Rechenzeichen, Potenzen mit `^`, `+=`, Vergleiche, `in`, Bereiche, `and`, `or` und `not` |
 | [Entscheidungen](sprache/entscheidungen.md) | `if`, `else if` und `else` |
 | [Auswählen mit match](sprache/match.md) | `match`, `when` und `else` |
 | [Schleifen](sprache/schleifen.md) | `repeat`, `for` … `in` und `while`, Bereiche, rückwärts zählen, `by`, `stop` und `skip` |
@@ -28,8 +28,9 @@ Lune ist eine kleine Programmiersprache für Anfänger. Die Befehle sind englisc
 | [Listen](sprache/listen.md) | Mehrere Werte speichern und bearbeiten, auch sortieren, umdrehen und durchsuchen |
 | [Datensätze](sprache/records.md) | Werte unter eigenen Schlüsseln speichern |
 | [Text bearbeiten](sprache/text.md) | Text umwandeln, zerlegen, verbinden, ersetzen und durchsuchen |
-| [Eingebaute Funktionen](sprache/eingebaute-funktionen.md) | Alle 39 fertigen Funktionen, auch `ask` für Eingaben |
-| [Webseiten](sprache/webseiten.md) | Einfache Seiten mit Überschriften, Absätzen, Knöpfen und Textfeldern |
+| [Eingebaute Funktionen](sprache/eingebaute-funktionen.md) | Alle 43 fertigen Funktionen, auch `ask` für Eingaben |
+| [Webseiten](sprache/webseiten.md) | Einfache Seiten mit Überschriften, Absätzen, Knöpfen, Textfeldern und Kontrollkästchen |
+| [Werte merken](sprache/merken.md) | `remember`, `recall` und `forget`: Werte für den nächsten Start speichern |
 | [Fehlermeldungen](sprache/fehlermeldungen.md) | Fehler verstehen und beheben |
 
 ## Weitere Seiten

@@ -1,6 +1,6 @@
 # Webseiten
 
-Seit Version 0.6 kann ein Lune-Programm eine einfache Webseite aufbauen. Dafür gibt es sechs fertige Funktionen. Die Seite erscheint in der Spielwiese im Bereich **Seite**, sobald das Programm etwas darauf gesetzt hat.
+Seit Version 0.6 kann ein Lune-Programm eine einfache Webseite aufbauen. Dafür gibt es sieben fertige Funktionen. Die Seite erscheint in der Spielwiese im Bereich **Seite**, sobald das Programm etwas darauf gesetzt hat.
 
 | Funktion | Was sie tut |
 | --- | --- |
@@ -8,6 +8,7 @@ Seit Version 0.6 kann ein Lune-Programm eine einfache Webseite aufbauen. Dafür 
 | `paragraph(inhalt)` | Fügt einen Absatz hinzu |
 | `button(beschriftung, aktion)` | Fügt einen Knopf hinzu, der beim Klicken die Funktion `aktion` aufruft |
 | `input(beschriftung)` | Fügt ein Textfeld mit einer Beschriftung hinzu und gibt das Feld zurück |
+| `checkbox(beschriftung)` | Fügt ein Kontrollkästchen mit einer Beschriftung hinzu und gibt es zurück |
 | `value_of(feld)` | Gibt den Text zurück, der gerade im Textfeld steht |
 | `clear_page()` | Entfernt alles von der Seite |
 
@@ -68,6 +69,26 @@ So probierst du es in der Spielwiese aus: auf **Starten** tippen, einen Namen in
 
 Was du in ein Textfeld tippst, bleibt erhalten, wenn ein Knopf die Seite neu zeichnet und das Feld dabei stehen bleibt. Ein neu erstelltes Textfeld ist leer.
 
+## Kontrollkästchen
+
+`checkbox` zeigt ein Kontrollkästchen und gibt es zurück. Speichere es in einer Variablen. `value_of` gibt `true` zurück, wenn es angehakt ist, sonst `false`.
+
+```lune
+let news = checkbox("Send me news")
+
+function show_choice()
+  if value_of(news) then
+    print "Great, we will send you news."
+  else
+    print "No news for you."
+  end
+end
+
+button("Show my choice", show_choice)
+```
+
+Die Meldung erscheint im Bereich **Ausgabe**, nachdem du auf den Knopf geklickt hast.
+
 ## Die Seite neu zeichnen
 
 Oft soll ein Klick die Seite verändern. Dann leert die Funktion des Knopfes die Seite mit `clear_page()` und baut sie neu auf:
@@ -105,8 +126,8 @@ show_counter()
 
 ## Namen
 
-Die Namen `heading`, `paragraph`, `button`, `input`, `value_of` und `clear_page` sind Namen eingebauter Funktionen. Du kannst sie deshalb nicht für eigene Variablen verwenden. Nimm zum Beispiel `page_title`, `description`, `start_button` oder `answer`.
+Die Namen `heading`, `paragraph`, `button`, `input`, `checkbox`, `value_of` und `clear_page` sind Namen eingebauter Funktionen. Du kannst sie deshalb nicht für eigene Variablen verwenden. Nimm zum Beispiel `page_title`, `description`, `start_button` oder `answer`.
 
-Ein Textfeld ist eine eigene Art von Wert. `type(feld)` gibt dafür `"input"` zurück, und `print` zeigt es als `<input Beschriftung>` an.
+Ein Textfeld ist eine eigene Art von Wert. `type(feld)` gibt dafür `"input"` zurück, und `print` zeigt es als `<input Beschriftung>` an. Ein Kontrollkästchen gibt `type` als `"checkbox"` zurück und `print` als `<checkbox Beschriftung>`.
 
 [Funktionen](funktionen.md) · [Eingebaute Funktionen](eingebaute-funktionen.md) · [Zurück zur Übersicht](../README.md)

@@ -2,6 +2,29 @@
 
 Hier steht, was sich in jeder Version von Lune geändert hat. Die neueste Version steht oben.
 
+## v0.7.0 – in Entwicklung
+
+Version 0.7 bringt Potenzen, gespeicherte Werte und Kontrollkästchen auf Webseiten.
+
+### Sprache
+
+- Neu: `^` rechnet Potenzen, zum Beispiel `2 ^ 10` ergibt 1024. `^` bindet stärker als ein Minuszeichen davor (`-2 ^ 2` ist -4) und wird von rechts nach links gerechnet (`2 ^ 3 ^ 2` ist 512). Siehe [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md).
+- Neu: `remember(name, wert)` speichert einen Wert, `recall(name)` liest ihn, `forget(name)` löscht ihn. Gespeichert werden Zahlen, Text, Wahrheitswerte, `nothing`, Listen und Datensätze. Siehe [Werte merken](sprache/merken.md).
+- Neu: `checkbox(beschriftung)` fügt ein Kontrollkästchen zur Seite hinzu. `value_of` gibt `true` oder `false` zurück. `type` gibt dafür `"checkbox"` zurück.
+- Die Namen `checkbox`, `remember`, `recall` und `forget` sind eingebaute Funktionen. Programme, die diese Namen als eigene Variablen verwenden, müssen sie umbenennen.
+
+### Spielwiese
+
+- Das Zeichen `^` ist in der Zeichenleiste und in der Farbhervorhebung enthalten.
+- Gespeicherte Werte bleiben im Browser erhalten, unter einem eigenen Präfix, damit sie nicht mit anderen Daten der Seite zusammenfallen.
+- Kontrollkästchen erscheinen auf der Seite als Häkchenfeld mit Beschriftung.
+- Neues Beispiel „19. Potenzen“, „20. Ein Zähler, der sich merkt“ und „21. Kontrollkästchen“. Das Fehler-Beispiel heißt weiterhin „18. Einen Fehler entdecken“.
+
+### Dokumentation
+
+- Neue Seite [Werte merken](sprache/merken.md). [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md), [Webseiten](sprache/webseiten.md), [Eingebaute Funktionen](sprache/eingebaute-funktionen.md), [Referenz](referenz.md) und [Grenzen](grenzen.md) aktualisiert.
+- Die Anzahl der eingebauten Funktionen ist jetzt 43.
+
 ## v0.6.0 – veröffentlicht – 2026-12-30
 
 Version 0.6 bringt die ersten Befehle für Webseiten.

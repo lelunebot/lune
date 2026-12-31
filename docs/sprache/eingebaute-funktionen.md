@@ -1,6 +1,6 @@
 # Eingebaute Funktionen
 
-Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version 0.6 sind es 39.
+Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version 0.7 sind es 43.
 
 | Funktion | Was sie tut |
 | --- | --- |
@@ -43,6 +43,10 @@ Lune bringt fertige Funktionen mit. Du kannst sie direkt verwenden. Seit Version
 | `input(beschriftung)` | Fügt ein Textfeld hinzu und gibt es zurück |
 | `value_of(feld)` | Gibt den Text zurück, der gerade im Textfeld steht |
 | `clear_page()` | Entfernt alles von der Seite |
+| `checkbox(beschriftung)` | Fügt ein Kontrollkästchen hinzu und gibt es zurück |
+| `remember(name, wert)` | Speichert einen Wert unter einem Namen, damit er auch beim nächsten Start noch da ist. Siehe [Werte merken](merken.md) |
+| `recall(name)` | Gibt den gespeicherten Wert zurück, oder `nothing`, wenn nichts gespeichert ist |
+| `forget(name)` | Löscht den gespeicherten Wert unter dem Namen |
 
 Die Funktionen für Text sind ausführlich unter [Text bearbeiten](text.md) beschrieben, die für Listen unter [Listen](listen.md).
 
@@ -477,10 +481,10 @@ record
 function
 ```
 
-`type` gibt die Art eines Wertes als Text zurück: `"number"`, `"text"`, `"boolean"`, `"nothing"`, `"list"`, `"record"`, `"function"` oder `"input"` für ein Textfeld.
+`type` gibt die Art eines Wertes als Text zurück: `"number"`, `"text"`, `"boolean"`, `"nothing"`, `"list"`, `"record"`, `"function"`, `"input"` für ein Textfeld oder `"checkbox"` für ein Kontrollkästchen.
 
 ## Webseiten
 
-Die Funktionen `heading`, `paragraph`, `button`, `input`, `value_of` und `clear_page` bauen eine einfache Seite. Sie sind unter [Webseiten](webseiten.md) ausführlich beschrieben.
+Die Funktionen `heading`, `paragraph`, `button`, `input`, `checkbox`, `value_of` und `clear_page` bauen eine einfache Seite. Sie sind unter [Webseiten](webseiten.md) ausführlich beschrieben.
 
 [Zurück zur Übersicht](../README.md)

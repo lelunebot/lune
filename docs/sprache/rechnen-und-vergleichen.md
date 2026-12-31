@@ -9,6 +9,7 @@
 | `*` | Multiplizieren |
 | `/` | Teilen |
 | `%` | Rest beim Teilen |
+| `^` | Potenz: `2 ^ 3` ist 8 |
 
 ```lune
 print 8 + 2
@@ -36,7 +37,7 @@ Ausgabe:
 
 Punktrechnung kommt vor Strichrechnung. Mit Klammern bestimmst du selbst, was zuerst gerechnet wird.
 
-`-`, `*`, `/` und `%` funktionieren nur mit Zahlen. Durch 0 kannst du nicht teilen, auch nicht mit `%`. Einen eigenen Operator für Potenzen gibt es nicht; mehrfache Multiplikation geht mit `*` oder einer [Schleife](schleifen.md).
+`-`, `*`, `/` und `%` funktionieren nur mit Zahlen. Durch 0 kannst du nicht teilen, auch nicht mit `%`. Potenzen rechnest du mit `^`, siehe unten.
 
 Einige Dezimalzahlen werden intern nicht ganz exakt gespeichert. Das ist in vielen Programmiersprachen so. Mit `round` kannst du das Ergebnis runden:
 
@@ -51,6 +52,30 @@ Ausgabe:
 0.30000000000000004
 0.3
 ```
+
+## Potenzen
+
+`^` rechnet eine Potenz: `2 ^ 10` ist 2 hoch 10, also 1024.
+
+```lune
+print 2 ^ 10
+print 3 ^ 2 ^ 2
+print -2 ^ 2
+print 2 ^ -1
+```
+
+Ausgabe:
+
+```text
+1024
+81
+-4
+0.5
+```
+
+- `^` bindet stärker als ein Minuszeichen davor. `-2 ^ 2` ist daher `-(2 ^ 2)`, also `-4`. Mit Klammern `(-2) ^ 2` erhältst du 4.
+- Mehrere `^` werden von rechts nach links gerechnet: `3 ^ 2 ^ 2` ist `3 ^ 4`, also 81.
+- `^` funktioniert nur mit Zahlen. `0 ^ -1` ist ein Fehler, weil das durch 0 teilen würde.
 
 ## Werte direkt verändern
 
@@ -227,13 +252,14 @@ Bereiche werden vor allem in [Schleifen](schleifen.md) verwendet.
 Von zuerst bis zuletzt berechnet Lune:
 
 1. Werte in Klammern, Funktionsaufrufe, Zugriffe mit `[ ]` und Felder mit `.`
-2. Vorzeichen `-` und `+` vor einem einzelnen Wert
-3. `*`, `/`, `%`
-4. `+`, `-`
-5. `..`
-6. `<`, `<=`, `>`, `>=`, `in`, `not in`
-7. `==`, `!=`
-8. `not`
+2. `^` (Potenz)
+3. Vorzeichen `-` und `+` vor einem einzelnen Wert
+4. `*`, `/`, `%`
+5. `+`, `-`
+6. `..`
+7. `<`, `<=`, `>`, `>=`, `in`, `not in`
+8. `==`, `!=`
+9. `not`
 9. `and`
 10. `or`
 

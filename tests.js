@@ -553,6 +553,9 @@ const expectedExamples = [
 const expectedNewExamples = {
   "16. Profilseite": [],
   "17. Zähler mit Knöpfen": [],
+  "19. Potenzen": ["9", "1024", "512", "-4"],
+  "20. Ein Zähler, der sich merkt": ["This is visit number 1"],
+  "21. Kontrollkästchen": [],
   "15. Ampel mit match": ["red: Stop", "green: Go", "yellow: Wait", "blue: Go", "purple: Unknown color"],
   "14. Quiz und Würfel": ["Shuffled questions:","What is the capital of France?","How many legs does a spider have?","Is the moon a planet?","What is the square root of 81?","Answer type: text","What is the square root of 81? -> not sure","Answer type: number","What is the square root of 81? -> 9","Dice: [1, 1, 1]","Average rounded down: 1"],
   "8. Countdown und Überspringen": ["5", "4", "3", "2", "1", "Go!", "0", "2", "6"],
@@ -1051,9 +1054,93 @@ test("match syntax errors happen before running", () => {
   assert.strictEqual(result.ok, false);
   assert.deepStrictEqual(result.output, []);
 });
-test("the intentional error example stays last after the match example", () => {
-  assert.strictEqual(examples[examples.length - 1].name, "18. Einen Fehler entdecken");
-  assert.strictEqual(examples[examples.length - 4].name, "15. Ampel mit match");
+test("the intentional error example comes after the match example", () => {
+  const names = examples.map(example => example.name);
+  assert.ok(names.indexOf("18. Einen Fehler entdecken") > names.indexOf("15. Ampel mit match"));
+});
+
+test("power: ^ binds tighter than a minus sign and groups to the right", () => {
+  output("print 2 ^ 10", [1024]);
+  output("print -2 ^ 2", [-4]);
+  output("print (-2) ^ 2", [4]);
+  output("print 2 ^ 3 ^ 2", [512]);
+  output("print 2 * 3 ^ 2", [18]);
+  output("print 2 ^ -1", [0.5]);
+  output("let base = 4\nprint base ^ 0.5", [2]);
+  output("print 2 ^ 3 + 1", [9]);
+});
+error("print \"a\" ^ 2", /'\^' needs two numbers/, 1);
+error("print 0 ^ -1", /can't raise 0 to a negative power/, 1);
+error("print 2 ** 3", /Multiplication uses '\*'/, 1);
+
+test("remember, recall and forget keep values between runs", () => {
+  const stored = new Map();
+  const storage = {
+    getItem: key => (stored.has(key) ? stored.get(key) : null),
+    setItem: (key, text) => stored.set(key, text),
+    removeItem: key => stored.delete(key)
+  };
+  const first = run('remember("score", 42)\nremember("name", "Sam")\nremember("empty", nothing)', { storage });
+  assert.strictEqual(first.error, null);
+  const second = run('print recall("score") + 1\nprint recall("name")\nprint recall("empty")\nprint recall("missing")\nforget("score")\nprint recall("score")', { storage });
+  assert.strictEqual(second.error, null, second.error && second.error.message);
+  assert.deepStrictEqual(second.output, ["43", "Sam", "nothing", "nothing", "nothing"]);
+});
+
+test("remember keeps lists and records with their structure", () => {
+  const stored = new Map();
+  const storage = {
+    getItem: key => (stored.has(key) ? stored.get(key) : null),
+    setItem: (key, text) => stored.set(key, text),
+    removeItem: key => stored.delete(key)
+  };
+  const saved = run('let player = { name: "Sam", tags: [1, "a", true], level: { no: 2 } }\nremember("player", player)', { storage });
+  assert.strictEqual(saved.error, null);
+  const loaded = run('let player = recall("player")\nprint player.name, player.tags, player.level.no\nprint type(player), type(player.tags)\nprint keys(player)', { storage });
+  assert.strictEqual(loaded.error, null, loaded.error && loaded.error.message);
+  assert.deepStrictEqual(loaded.output, ["Sam [1, \"a\", true] 2", "record list", "[\"name\", \"tags\", \"level\"]"]);
+});
+
+test("remember reports values it cannot save and broken stored data", () => {
+  const stored = new Map();
+  const storage = {
+    getItem: key => (stored.has(key) ? stored.get(key) : null),
+    setItem: (key, text) => stored.set(key, text),
+    removeItem: key => stored.delete(key)
+  };
+  const function_result = run("remember(\"f\", print)", { storage });
+  assert.strictEqual(function_result.ok, false);
+  assert.strictEqual(run('remember(5, "x")', { storage }).ok, false);
+  assert.strictEqual(run('remember("", "x")', { storage }).ok, false);
+  stored.set("bad", "{not json");
+  const broken = run('print recall("bad")', { storage });
+  assert.strictEqual(broken.ok, false);
+  assert.match(broken.error.message, /can't be read any more/);
+  const failing = run('remember("x", 1)', { storage: { getItem: () => null, setItem: () => { throw new Error("full"); }, removeItem: () => {} } });
+  assert.match(failing.error.message, /couldn't save this value/);
+});
+
+test("without a storage, remember lasts for one run only", () => {
+  output('remember("a", 1)\nprint recall("a")', [1]);
+  output('print recall("a")', ["nothing"]);
+});
+
+test("checkbox gives true or false through value_of", () => {
+  const result = run('let agree = checkbox("I agree")\nprint type(agree)\nprint value_of(agree)');
+  assert.strictEqual(result.error, null);
+  assert.deepStrictEqual(result.output, ["checkbox", "false"]);
+  assert.deepStrictEqual(result.page.elements, [{ id: 1, kind: "checkbox", label: "I agree", value: false }]);
+});
+
+test("a button reads the checkbox after the user ticks it", () => {
+  const source = 'let agree = checkbox("I agree")\nfunction check()\n  print value_of(agree)\nend\nbutton("Check", check)';
+  const result = run(source);
+  assert.strictEqual(result.error, null);
+  assert.strictEqual(result.setInput(1, true), true);
+  const clicked = result.click(buttonId(result, "Check"));
+  assert.strictEqual(clicked.error, null, clicked.error && clicked.error.message);
+  assert.deepStrictEqual(clicked.output, ["true"]);
+  assert.deepStrictEqual(clicked.page.elements.find(element => element.kind === "checkbox").value, true);
 });
 
 

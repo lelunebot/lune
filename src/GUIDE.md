@@ -103,9 +103,10 @@ print 8 / 2     # 4
 print 8 % 3     # 2, der Rest beim Teilen
 print 2 + 3 * 4 # 14
 print (2 + 3) * 4 # 20
+print 2 ^ 10    # 1024, die Potenz
 ~~~
 
-Punktrechnung kommt vor Strichrechnung. Mit Klammern bestimmst du selbst, was zuerst gerechnet wird. Durch 0 kannst du nicht teilen.
+Punktrechnung kommt vor Strichrechnung. Mit Klammern bestimmst du selbst, was zuerst gerechnet wird. Durch 0 kannst du nicht teilen. Mit **^** rechnest du Potenzen: `2 ^ 10` ist 2 hoch 10.
 
 ## 6. Vergleichen und kombinieren
 
@@ -471,7 +472,25 @@ end
 button("Greet", greet)
 ~~~
 
+Mit **checkbox** fügst du ein Kontrollkästchen hinzu. **value_of** gibt dann **true** oder **false** zurück:
+
+~~~lune
+let news = checkbox("Send me news")
+
+function show_choice()
+  if value_of(news) then
+    print "Great, we will send you news."
+  else
+    print "No news for you."
+  end
+end
+
+button("Show my choice", show_choice)
+~~~
+
 **clear_page()** entfernt alles von der Seite. Mehr dazu steht unter [Webseiten](docs/sprache/webseiten.md).
+
+Mit **remember** speicherst du einen Wert, mit **recall** holst du ihn beim nächsten Start wieder. Mehr dazu steht unter [Werte merken](docs/sprache/merken.md).
 
 ## Datensätze
 

@@ -220,7 +220,7 @@
         continue;
       }
 
-      if ("+-*/%<>=()[],{}.:".includes(c)) {
+      if ("+-*/%^<>=()[],{}.:".includes(c)) {
         advance();
         if (c === "(" || c === "[" || c === "{") open++;
         if ((c === ")" || c === "]" || c === "}") && open > 0) open--;
@@ -819,7 +819,18 @@
           type: "Unary", operator: t.text, operand: this.unary(), line: t.line
         }));
       }
-      return this.postfix();
+      return this.power();
+    }
+
+    // a ^ b raises a to the power b. It binds tighter than a minus sign in front
+    // (-2 ^ 2 is -(2 ^ 2)) and groups to the right (2 ^ 3 ^ 2 is 2 ^ (3 ^ 2)).
+    power() {
+      const base = this.postfix();
+      if (!this.at("^")) return base;
+      const t = this.advance();
+      this.skipNewlines();
+      const exponent = this.nested(() => this.unary());
+      return { type: "Binary", operator: "^", left: base, right: exponent, line: t.line };
     }
 
     postfix() {
@@ -1041,18 +1052,61 @@
     }
   }
 
-  // A handle for a text field on the page, created by input(label).
+  // A handle for a field on the page: a text field from input(label),
+  // or a checkbox from checkbox(label).
   class PageInput {
-    constructor(id, label) {
+    constructor(id, label, kind = "text") {
       this.id = id;
       this.label = label;
-      this.value = "";
+      this.kind = kind;
+      this.value = kind === "checkbox" ? false : "";
     }
+  }
+
+  // The default store for remember(), recall() and forget(). It lives only as
+  // long as one run, so nothing is kept between runs unless the host passes its own.
+  function memoryStorage() {
+    const items = new Map();
+    return {
+      getItem: key => (items.has(key) ? items.get(key) : null),
+      setItem: (key, text) => { items.set(key, text); },
+      removeItem: key => { items.delete(key); }
+    };
+  }
+
+  const MAX_SAVED = 100000; // characters for one saved value, after encoding
+
+  // Turns a value into plain JSON data. Lists and records get a tag, so they can
+  // be told apart when they are read back.
+  function toSaved(value, line) {
+    if (value === null || typeof value === "number" || typeof value === "string" || typeof value === "boolean") return value;
+    if (Array.isArray(value)) return { list: value.map(item => toSaved(item, line)) };
+    if (value instanceof Record) {
+      const fields = [];
+      for (const [key, item] of value.fields) fields.push([key, toSaved(item, line)]);
+      return { record: fields };
+    }
+    fail(line, "'remember' can't save " + typeName(value) + ". Save only numbers, text, true or false, nothing, lists and records.");
+  }
+
+  function fromSaved(data, key, line) {
+    if (data === null || typeof data !== "object") return data;
+    const broken = () => fail(line, "The saved value '" + key + "' can't be read any more. Use forget(\"" + key + "\") to delete it.");
+    if (Array.isArray(data.list)) return data.list.map(item => fromSaved(item, key, line));
+    if (Array.isArray(data.record)) {
+      const record = new Record();
+      for (const entry of data.record) {
+        if (!Array.isArray(entry) || typeof entry[0] !== "string") broken();
+        record.fields.set(entry[0], fromSaved(entry[1], key, line));
+      }
+      return record;
+    }
+    return broken();
   }
 
   function typeName(value) {
     if (value === null) return "nothing";
-    if (value instanceof PageInput) return "an input field";
+    if (value instanceof PageInput) return value.kind === "checkbox" ? "a checkbox" : "an input field";
     if (Array.isArray(value)) return "a list";
     if (value instanceof Record) return "a record";
     if (value instanceof UserFunction || value instanceof Builtin) return "a function";
@@ -1075,7 +1129,10 @@
     if (typeof value === "boolean") return String(value);
     if (value instanceof UserFunction) return "<function " + value.node.name + ">";
     if (value instanceof Builtin) return "<built-in " + value.name + ">";
-    if (value instanceof PageInput) return nested ? "<input " + JSON.stringify(value.label) + ">" : "<input " + value.label + ">";
+    if (value instanceof PageInput) {
+      const tag = value.kind === "checkbox" ? "checkbox" : "input";
+      return nested ? "<" + tag + " " + JSON.stringify(value.label) + ">" : "<" + tag + " " + value.label + ">";
+    }
     if (value instanceof Record) {
       if (seen.has(value)) return "{...}";
       if (depth > 50) throw new Error("This record is nested too deeply to display.");
@@ -1153,6 +1210,7 @@
       this.outputSize = 0;
       this.random = options.random || Math.random;
       this.ask = options.ask || null;
+      this.storage = options.storage || memoryStorage();
       // The page is a plain list of elements, so it works in Node.js and can be tested.
       this.page = [];
       this.pageUsed = false;
@@ -1505,7 +1563,7 @@
         if (Array.isArray(value)) return "list";
         if (value instanceof Record) return "record";
         if (value instanceof UserFunction || value instanceof Builtin) return "function";
-        if (value instanceof PageInput) return "input";
+        if (value instanceof PageInput) return value.kind === "checkbox" ? "checkbox" : "input";
         if (typeof value === "string") return "text";
         if (typeof value === "number") return "number";
         if (typeof value === "boolean") return "boolean";
@@ -1559,6 +1617,67 @@
         field.id = element.id;
         this.pageInputs.set(field.id, field);
         return field;
+      });
+
+      define("checkbox", 1, 1, ([label], line) => {
+        const field = new PageInput(0, pageText(label, line), "checkbox");
+        const element = addElement({ kind: "checkbox", field }, line);
+        field.id = element.id;
+        this.pageInputs.set(field.id, field);
+        return field;
+      });
+
+      // Saved values: remember(name, value), recall(name), forget(name).
+      const savedName = (name, command, line) => {
+        if (typeof name !== "string") {
+          fail(line, "'" + command + "' needs a text name, like " + command + "('score'), but got " + typeName(name) + ".");
+        }
+        if (name === "") fail(line, "The name for '" + command + "' can't be empty.");
+        return name;
+      };
+      const readStore = (name, line) => {
+        let text;
+        try {
+          text = this.storage.getItem(name);
+        } catch (error) {
+          fail(line, "I couldn't read the saved values. The storage may not be available in this place.");
+        }
+        return text === null || text === undefined ? null : text;
+      };
+
+      define("remember", 2, 2, ([name, value], line) => {
+        const key = savedName(name, "remember", line);
+        const text = JSON.stringify(toSaved(value, line));
+        if (text.length > MAX_SAVED) fail(line, "This value is too big to remember. Save a smaller value.");
+        try {
+          this.storage.setItem(key, text);
+        } catch (error) {
+          fail(line, "I couldn't save this value. The storage may be full. Use forget(...) to delete a value you no longer need.");
+        }
+        return null;
+      });
+
+      define("recall", 1, 1, ([name], line) => {
+        const key = savedName(name, "recall", line);
+        const text = readStore(key, line);
+        if (text === null) return null;
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (error) {
+          fail(line, "The saved value '" + key + "' can't be read any more. Use forget(\"" + key + "\") to delete it.");
+        }
+        return fromSaved(data, key, line);
+      });
+
+      define("forget", 1, 1, ([name], line) => {
+        const key = savedName(name, "forget", line);
+        try {
+          this.storage.removeItem(key);
+        } catch (error) {
+          fail(line, "I couldn't delete the saved value. The storage may not be available in this place.");
+        }
+        return null;
       });
 
       define("value_of", 1, 1, ([field], line) => {
@@ -1988,6 +2107,14 @@
         fail(line, "I can't add " + typeName(left) + " and " + typeName(right) + ". Use two numbers, or add a value to text.");
       }
 
+      if (op === "^") {
+        if (typeof left !== "number" || typeof right !== "number") {
+          fail(line, "'^' needs two numbers, but got " + typeName(left) + " and " + typeName(right) + ". Use number(...) to turn text into a number.");
+        }
+        if (left === 0 && right < 0) fail(line, "I can't raise 0 to a negative power, because that would divide by zero.");
+        return this.checkNumber(Math.pow(left, right), line);
+      }
+
       if (["-", "*", "/", "%"].includes(op)) {
         if (typeof left !== "number" || typeof right !== "number") {
           fail(line, "'" + op + "' needs two numbers, but got " + typeName(left) + " and " + typeName(right) + ". Use number(...) to turn text into a number.");
@@ -2061,8 +2188,8 @@
     return {
       used: interpreter.pageUsed,
       elements: interpreter.page.map(element => {
-        if (element.kind === "input") {
-          return { id: element.id, kind: "input", label: element.field.label, value: element.field.value };
+        if (element.kind === "input" || element.kind === "checkbox") {
+          return { id: element.id, kind: element.kind, label: element.field.label, value: element.field.value };
         }
         return { id: element.id, kind: element.kind, text: element.text };
       })
@@ -2108,7 +2235,11 @@
   function setInputValue(interpreter, id, value) {
     const field = interpreter.pageInputs.get(id);
     if (!field) return false;
-    field.value = value === null || value === undefined ? "" : String(value);
+    if (field.kind === "checkbox") {
+      field.value = value === true || value === "true";
+    } else {
+      field.value = value === null || value === undefined ? "" : String(value);
+    }
     return true;
   }
 

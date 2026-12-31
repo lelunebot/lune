@@ -43,16 +43,17 @@ Count: 3
 
 - Output with `print`, comments, and variables with `let`
 - Numbers, text, booleans, `nothing`, lists, records (`{ name: "Sam" }`), and ranges (`1..10`)
-- Arithmetic, compound assignment (`+=`, `-=`, `*=`, `/=`), comparisons (`==`, `!=`, `<`, `>`, `<=`, `>=`, `in`, `not in`), and `and`, `or`, `not`
+- Arithmetic, powers with `^`, compound assignment (`+=`, `-=`, `*=`, `/=`), comparisons (`==`, `!=`, `<`, `>`, `<=`, `>=`, `in`, `not in`), and `and`, `or`, `not`
 - String interpolation: `"Hi {name}"`
 - Decisions with `if`, `else if`, and `else`
 - Selection with `match`, `when ... then`, and `else`: [Auswählen mit match](docs/sprache/match.md)
 - Loops with `repeat`, `for ... in`, and `while`, counting down or with a step (`by`)
 - Loop control with `stop` and `skip`
 - Functions with recursion and default parameter values: `function greet(name = "friend")`
-- 39 built-in functions for lists, text, maths, rounding, random numbers, conversion, and user input, including `split`, `join`, `replace`, `sort`, `reverse`, `range`, `sum`, `min`, `max`, and `slice`
+- 43 built-in functions for lists, text, maths, rounding, random numbers, conversion, and user input, including `split`, `join`, `replace`, `sort`, `reverse`, `range`, `sum`, `min`, `max`, and `slice`
 - Additional built-in functions: `sqrt`, `abs`, `floor`, `ceil`, `index_of`, `insert`, `shuffle`, `pick`, and `type`
-- Simple web pages with `heading`, `paragraph`, `button`, `input`, `value_of`, and `clear_page`, shown in a page preview in the playground: [Webseiten](docs/sprache/webseiten.md)
+- Simple web pages with `heading`, `paragraph`, `button`, `input`, `checkbox`, `value_of`, and `clear_page`, shown in a page preview in the playground: [Webseiten](docs/sprache/webseiten.md)
+- Saved values with `remember`, `recall`, and `forget`, kept in the browser in the playground: [Werte merken](docs/sprache/merken.md)
 - Helpful error messages with line numbers and suggestions
 - Playground with monochrome [Lune Mono](docs/design/farben.md) syntax highlighting, word and symbol buttons, automatic indentation, and sharing via link
 
@@ -78,6 +79,7 @@ Lune will grow step by step as it is being used for learning. No specific featur
 - [x] v0.4.0: more maths and list functions, `type()`, and default parameter values
 - [x] v0.5.0: selection with the `match` statement
 - [x] v0.6.0: first commands for building web pages
+- [ ] v0.7.0 (in development): powers with `^`, saved values with `remember`, checkboxes on web pages
 - [ ] Future versions: to be decided
 
 ## Development

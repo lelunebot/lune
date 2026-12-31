@@ -334,6 +334,47 @@
         'print "You have points!"',
         'print scor'
       ]
+    },
+    {
+      name: "19. Potenzen",
+      code: [
+        '# ^ raises a number to a power',
+        'let side = 3',
+        'print side ^ 2',
+        'print 2 ^ 10',
+        'print 2 ^ 3 ^ 2',
+        'print -2 ^ 2'
+      ]
+    },
+    {
+      name: "20. Ein Zähler, der sich merkt",
+      code: [
+        '# remember saves a value, recall reads it back',
+        'let visits = recall("visits")',
+        'if visits == nothing then',
+        '  visits = 0',
+        'end',
+        'visits += 1',
+        'remember("visits", visits)',
+        'print "This is visit number", visits'
+      ]
+    },
+    {
+      name: "21. Kontrollkästchen",
+      code: [
+        '# A checkbox on the page; value_of tells if it is ticked',
+        'let news = checkbox("Send me news")',
+        '',
+        'function show_choice()',
+        '  if value_of(news) then',
+        '    print "Great, we will send you news."',
+        '  else',
+        '    print "No news for you."',
+        '  end',
+        'end',
+        '',
+        'button("Show my choice", show_choice)'
+      ]
     }
   ].map(example => ({ name: example.name, code: example.code.join("\n") }));
 

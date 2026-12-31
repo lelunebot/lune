@@ -185,6 +185,9 @@ button.primary:hover:not(:disabled), button.primary:active:not(:disabled) { back
 .page-preview .page-field { display: block; margin: 0 0 12px; }
 .page-preview .page-field span { display: block; color: var(--text-secondary); font-size: 14px; margin-bottom: 4px; white-space: pre-wrap; }
 .page-preview .page-field input { display: block; width: 100%; min-height: 44px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 16px; }
+.page-preview .page-check { display: flex; align-items: center; gap: 10px; }
+.page-preview .page-check span { display: inline; margin: 0; }
+.page-preview .page-check input { display: inline-block; width: auto; min-height: 0; margin: 0; }
 .page-preview .page-field input:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 .page-preview .page-empty { color: var(--muted); margin: 0; }
 #page-error { margin-top: 10px; }
@@ -496,7 +499,7 @@ clear_page()       # Seite leeren</pre></section>
   const isNameStart = c => c !== undefined && /[\p{L}_]/u.test(c);
   const isNamePart = c => c !== undefined && /[\p{L}\p{N}_]/u.test(c);
   const OPERATORS = ["==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "..",
-    "+", "-", "*", "/", "%", "=", "<", ">", ".", ",", ":", "(", ")", "[", "]", "{", "}"];
+    "+", "-", "*", "/", "%", "^", "=", "<", ">", ".", ",", ":", "(", ")", "[", "]", "{", "}"];
 
   function escapeHtml(text) {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -759,7 +762,8 @@ clear_page()       # Seite leeren</pre></section>
   function syncPageInputs() {
     if (!pageRun) return;
     $("page-preview").querySelectorAll("input[data-page-id]").forEach(function (field) {
-      pageRun.setInput(Number(field.getAttribute("data-page-id")), field.value);
+      const value = field.type === "checkbox" ? field.checked : field.value;
+      pageRun.setInput(Number(field.getAttribute("data-page-id")), value);
     });
   }
 
@@ -802,19 +806,24 @@ clear_page()       # Seite leeren</pre></section>
         node.setAttribute("data-page-id", String(element.id));
         node.addEventListener("click", function () { clickPageButton(element.id); });
         nodes.push(node);
-      } else if (element.kind === "input") {
+      } else if (element.kind === "input" || element.kind === "checkbox") {
+        const isCheckbox = element.kind === "checkbox";
         let wrapper = existing.get(String(element.id));
         if (!wrapper) {
           wrapper = document.createElement("label");
-          wrapper.className = "page-field";
+          wrapper.className = isCheckbox ? "page-field page-check" : "page-field";
           wrapper.setAttribute("data-page-id", String(element.id));
           const label = document.createElement("span");
           label.textContent = element.label;
           const field = document.createElement("input");
-          field.type = "text";
+          field.type = isCheckbox ? "checkbox" : "text";
           field.autocomplete = "off";
           field.setAttribute("data-page-id", String(element.id));
-          field.value = element.value;
+          if (isCheckbox) {
+            field.checked = element.value === true;
+          } else {
+            field.value = element.value;
+          }
           wrapper.appendChild(label);
           wrapper.appendChild(field);
         } else {
@@ -870,6 +879,22 @@ clear_page()       # Seite leeren</pre></section>
     setStatus("Bereit");
   }
 
+  // Values saved with remember() stay in this browser, under their own prefix.
+  // If the browser blocks localStorage, null makes the interpreter keep values for one run only.
+  const savedPrefix = "lune-saved:";
+  function browserStorage() {
+    try {
+      const store = window.localStorage;
+      return {
+        getItem: key => store.getItem(savedPrefix + key),
+        setItem: (key, text) => store.setItem(savedPrefix + key, text),
+        removeItem: key => store.removeItem(savedPrefix + key)
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
   function runProgram() {
     const source = code.value;
     errorLine = null;
@@ -878,7 +903,8 @@ clear_page()       # Seite leeren</pre></section>
       result = lang.run(source, {
         maxSteps: 200000,
         timeLimit: 2000,
-        ask: function (question) { return window.prompt(question); }
+        ask: function (question) { return window.prompt(question); },
+        storage: browserStorage()
       });
     } catch (e) {
       result = { ok: false, output: [], error: { line: 1, message: "Line 1: Something unexpected happened: " + e.message } };
@@ -1117,7 +1143,7 @@ clear_page()       # Seite leeren</pre></section>
   }
 
   const words = ["let", "print", "if", "then", "else", "end", "match", "when", "for", "in", "while", "do", "repeat", "times", "function", "return"];
-  const symbols = ["=", "==", "!=", "<", ">", "<=", ">=", "+=", "{", "}", "[", "]", "(", ")", ".", "..", '"', ",", "#", "  "];
+  const symbols = ["=", "==", "!=", "<", ">", "<=", ">=", "+=", "^", "{", "}", "[", "]", "(", ")", ".", "..", '"', ",", "#", "  "];
 
   let row = "word-row";
   function helperButton(label, aria, className, action) {

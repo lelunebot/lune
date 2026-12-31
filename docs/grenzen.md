@@ -9,10 +9,8 @@ Lune ist eine erste, kleine Version zum Lernen. Sie läuft im Browser oder mit N
 | Fehlt in dieser Version | Was du stattdessen tun kannst |
 | --- | --- |
 | Imports: Code aus anderen Dateien laden | Das ganze Programm in eine Datei schreiben |
-| Potenzrechnung mit eigenem Operator | Mehrfach multiplizieren oder eine Schleife verwenden |
 | Grafiken oder Zugriff auf Dateien und das Internet aus einem Lune-Programm | Das Programm gibt Text aus und kann mit `ask` Eingaben abfragen |
-| Bilder, Farben, eigenes HTML oder Speichern auf Webseiten | Einfache Seiten mit Überschriften, Absätzen, Knöpfen und Textfeldern sind möglich, siehe [Webseiten](sprache/webseiten.md) |
-| Speichern von Daten zwischen zwei Starts | Bei jedem Start beginnt das Programm neu |
+| Bilder, Farben, eigenes HTML oder Speichern auf Webseiten | Einfache Seiten mit Überschriften, Absätzen, Knöpfen, Textfeldern und Kontrollkästchen sind möglich, siehe [Webseiten](sprache/webseiten.md) |
 
 Diese Version hat außerdem keine Klassen und keine Möglichkeit, Fehler im Lune-Programm selbst abzufangen.
 
@@ -33,6 +31,7 @@ Diese Version hat außerdem keine Klassen und keine Möglichkeit, Fehler im Lune
 - **Leere Listen:** `sum([])` ergibt 0. `min([])`, `max([])` und `pick([])` führen zu einem Fehler.
 - **`slice`:** Die Positionen müssen ganze Zahlen sein. Negative Positionen zählen wie bei Indexen vom Ende: `-1` ist die Position des letzten Elements bzw. Zeichens, `-2` die des vorletzten. Das Ende selbst gehört weiterhin nicht zum Ausschnitt. Liegt eine Position hinter dem Ende, wird das Ende verwendet. Liegt eine negative Position vor dem Anfang, wird der Anfang verwendet. Ist der Start gleich dem Ende oder liegt er dahinter, ist das Ergebnis leer.
 - **Reservierte Wörter:** `print`, `let`, `if`, `then`, `else`, `end`, `while`, `do`, `repeat`, `times`, `for`, `in`, `by`, `function`, `return`, `true`, `false`, `nothing`, `and`, `or`, `not`, `stop` und `skip`. Sie können nicht als Variablennamen verwendet werden. `match` und `when` sind Kontextwörter und können weiterhin als Namen verwendet werden. `each`, `from`, `to`, `is`, `greater`, `less`, `than`, `least`, `most` und `contains` sind seit Version 0.3 nicht mehr reserviert.
+- **Gespeicherte Werte:** `remember` speichert Zahlen, Text, Wahrheitswerte, `nothing`, Listen und Datensätze. In der Spielwiese bleiben sie im Browser, außerhalb davon gelten sie nur für einen Lauf. Funktionen und Textfelder lassen sich nicht speichern. Siehe [Werte merken](sprache/merken.md).
 - **Bedingungen:** `if`, `while`, `and`, `or` und `not` brauchen echte Wahrheitswerte `true` oder `false`.
 - **Listenpositionen:** Die erste Position ist 0. Negative Positionen zählen vom Ende.
 - **Text:** Einzelne Zeichen eines Textes können nicht direkt geändert werden. Ein Text in Anführungszeichen muss in derselben Zeile enden.
