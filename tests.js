@@ -1289,10 +1289,10 @@ test("a failed program still returns the page built before the error", () => {
   assert.strictEqual(result.ok, false);
   assert.deepStrictEqual(pageTexts(result), ["heading:Before"]);
 });
-test("the playground has a page preview and version 0.6", () => {
+test("the playground has a page preview and version 0.7", () => {
   const html = fs.readFileSync(path.join(__dirname, "src/playground.html"), "utf8");
   assert.ok(html.includes('id="page-panel"'));
-  assert.ok(html.includes("Version 0.6"));
+  assert.ok(html.includes("Version 0.7"));
   assert.ok(!/page-preview[\s\S]{0,200}innerHTML/.test(html));
 });
 
