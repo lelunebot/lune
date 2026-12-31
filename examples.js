@@ -509,14 +509,23 @@
     {
       name: "26. Zufällige Karte",
       code: [
-        '# Karten mischen und eine zufällige Karte ziehen',
+        '# Karten mischen. Die jetzige Karte bleibt angezeigt, bis du eine neue ziehst.',
         'let cards = shuffle(["Apfel", "Birne", "Kirsche", "Banane"])',
+        'let current_card = pick(cards)',
         '',
-        'function draw_card()',
-        '  print "Deine Karte:", pick(cards)',
+        'function show_page()',
+        '  clear_page()',
+        '  heading("Karten")',
+        '  paragraph("Deine jetzige Karte: {current_card}")',
+        '  button("Neue Karte ziehen", draw_card)',
         'end',
         '',
-        'button("Karte ziehen", draw_card)'
+        'function draw_card()',
+        '  current_card = pick(cards)',
+        '  show_page()',
+        'end',
+        '',
+        'show_page()'
       ]
     },
     {

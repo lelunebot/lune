@@ -67,6 +67,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .logo-svg { display: block; width: auto; height: 48px; max-width: 100%; flex: none; }
 h1 { font-size: 28px; line-height: 1.1; letter-spacing: -0.8px; margin: 0; font-weight: 650; }
 .subtitle { color: var(--text-secondary); margin: 8px 0 0; font-size: 14px; }
+.header-end { display: flex; align-items: center; gap: 8px; }
+.lang-select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 8px; font: inherit; font-size: 12px; }
 .version { color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
 .toolbar { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
 .example { flex: 1 1 240px; max-width: 420px; }
@@ -247,32 +249,32 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
           <path fill="currentColor" d="M848.96 549.25V254.99H899.04V549.25ZM883.9 549.25V503.78H1036.93V549.25Z M1148.42 553.49Q1122.72 553.49 1102.53 542.13Q1082.33 530.77 1071.08 510.83Q1059.84 490.88 1059.84 464.64V347.39H1107.85V462.73Q1107.85 477.01 1112.57 487.03Q1117.29 497.05 1126.51 502.38Q1135.73 507.71 1148.55 507.71Q1168.01 507.71 1178.49 496.03Q1188.97 484.35 1188.97 462.73V347.39H1236.98V464.68Q1236.98 491.18 1225.74 511.17Q1214.51 531.17 1194.54 542.33Q1174.57 553.49 1148.42 553.49Z M1411.48 549.25V432.93Q1411.48 413.17 1398.97 400.47Q1386.45 387.78 1366.87 387.78Q1353.55 387.78 1343.34 393.51Q1333.13 399.24 1327.39 409.5Q1321.65 419.76 1321.65 432.93L1302.89 422.64Q1302.89 399.43 1313.03 381.57Q1323.16 363.71 1341.05 353.45Q1358.94 343.19 1381.57 343.19Q1404.07 343.19 1421.7 354.66Q1439.33 366.13 1449.41 384.33Q1459.49 402.54 1459.49 422.41V549.25ZM1273.64 549.25V347.39H1321.65V549.25Z M1591.01 553.49Q1560.48 553.49 1536.17 539.84Q1511.86 526.19 1497.73 502.22Q1483.6 478.25 1483.6 448.32Q1483.6 418.42 1497.51 394.66Q1511.42 370.89 1535.27 357.02Q1559.11 343.15 1588.28 343.15Q1616.63 343.15 1638.42 356.18Q1660.21 369.21 1672.68 391.94Q1685.16 414.66 1685.16 443.7Q1685.16 448.8 1684.53 454.14Q1683.9 459.47 1682.6 465.92L1516.06 465.98V427.55L1658.32 427.49L1640.05 442.97Q1639.25 424.57 1633.07 412.06Q1626.88 399.56 1615.51 392.9Q1604.14 386.25 1587.57 386.25Q1570.18 386.25 1557.35 393.74Q1544.52 401.24 1537.5 414.79Q1530.47 428.35 1530.47 447.15Q1530.47 465.96 1537.92 480.1Q1545.36 494.25 1559.03 501.92Q1572.7 509.6 1590.61 509.6Q1606.11 509.6 1619.24 504.17Q1632.36 498.74 1641.6 488.24L1671.59 518.61Q1656.85 535.85 1635.81 544.67Q1614.76 553.49 1591.01 553.49Z"/>
         </svg>
       </h1>
-      <p class="subtitle">Schreibe Code, starte ihn und probiere etwas Neues aus.</p>
+      <p class="subtitle" data-i18n="subtitle">Schreibe Code, starte ihn und probiere etwas Neues aus.</p>
     </div>
-    <span class="version">Version 0.7</span>
+    <div class="header-end"><select id="language" class="lang-select" aria-label="Sprache"><option value="de">Deutsch</option><option value="en">English</option></select><span class="version">Version 0.7</span></div>
   </header>
 
   <div class="toolbar">
     <div class="example">
-      <label for="examples">Beispiel öffnen</label>
+      <label for="examples" data-i18n="examples.label">Beispiel öffnen</label>
       <select id="examples"></select>
     </div>
     <div class="spacer"></div>
     <div class="file-actions">
-      <button id="new" type="button">Neu</button>
-      <button id="reset" type="button">Zurücksetzen</button>
-      <button id="open" type="button">Datei öffnen</button>
-      <button id="save" type="button">Speichern</button>
-      <button id="share" type="button">Teilen</button>
+      <button id="new" type="button" data-i18n="btn.new">Neu</button>
+      <button id="reset" type="button" data-i18n="btn.reset">Zurücksetzen</button>
+      <button id="open" type="button" data-i18n="btn.open">Datei öffnen</button>
+      <button id="save" type="button" data-i18n="btn.save">Speichern</button>
+      <button id="share" type="button" data-i18n="btn.share">Teilen</button>
       <input id="file" type="file" accept=".lune,.txt" hidden>
     </div>
   </div>
-  <div id="notice" role="status" hidden><span id="notice-text"></span><input id="share-link" type="text" readonly aria-label="Link zum Teilen" hidden><button id="undo" type="button">Rückgängig</button></div>
+  <div id="notice" role="status" hidden><span id="notice-text"></span><input id="share-link" type="text" readonly data-i18n-aria="notice.shareLabel" aria-label="Link zum Teilen" hidden><button id="undo" type="button" data-i18n="btn.undo">Rückgängig</button></div>
 
   <main class="workspace">
-    <section class="panel" aria-label="Code-Editor">
+    <section class="panel" data-i18n-aria="editor.aria" aria-label="Code-Editor">
       <div class="panel-head">
-        <label for="code">Dein Code</label>
+        <label for="code" data-i18n="editor.label">Dein Code</label>
         <span class="meta">.lune</span>
       </div>
       <div class="panel-body">
@@ -285,21 +287,21 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
           </div>
         </div>
         <div class="run-row" id="helper-bar">
-          <div class="symbols" id="symbols" aria-label="Wörter und Zeichen einfügen">
-            <div class="symbol-row" id="word-row" aria-label="Wörter einfügen"></div>
-            <div class="symbol-row" id="symbol-row" aria-label="Zeichen einfügen"></div>
+          <div class="symbols" id="symbols" data-i18n-aria="symbols.aria" aria-label="Wörter und Zeichen einfügen">
+            <div class="symbol-row" id="word-row" data-i18n-aria="words.aria" aria-label="Wörter einfügen"></div>
+            <div class="symbol-row" id="symbol-row" data-i18n-aria="symbol.aria" aria-label="Zeichen einfügen"></div>
           </div>
-          <button id="run" class="primary" type="button">▶ Starten</button>
+          <button id="run" class="primary" type="button" data-i18n="btn.run">▶ Starten</button>
         </div>
       </div>
     </section>
 
-    <section class="panel" id="output-panel" aria-label="Ausgabe">
+    <section class="panel" id="output-panel" data-i18n-aria="output.aria" aria-label="Ausgabe">
       <div class="panel-head">
-        <h2>Ausgabe</h2>
+        <h2 data-i18n="output.heading">Ausgabe</h2>
         <div style="display:flex;align-items:center;gap:10px">
           <span id="status" class="status" role="status">Bereit</span>
-          <button id="clear" class="small-button" type="button">Leeren</button>
+          <button id="clear" class="small-button" type="button" data-i18n="btn.clear">Leeren</button>
         </div>
       </div>
       <div class="panel-body">
@@ -312,9 +314,9 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
         </div>
       </div>
     </section>
-    <section class="panel" id="page-panel" aria-label="Seite" hidden>
+    <section class="panel" id="page-panel" data-i18n-aria="page.aria" aria-label="Seite" hidden>
       <div class="panel-head">
-        <h2>Seite</h2>
+        <h2 data-i18n="page.heading">Seite</h2>
       </div>
       <div class="panel-body">
         <div id="page-preview" class="page-preview" aria-live="polite"></div>
@@ -327,7 +329,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
   </main>
 
   <details>
-    <summary>Kurzübersicht der Befehle</summary>
+    <summary data-i18n="summary.help">Kurzübersicht der Befehle</summary>
     <div class="reference">
       <section><h3>Ausgeben und speichern</h3><pre># Das ist ein Kommentar
 let name = "Alex"
@@ -407,7 +409,7 @@ print value_of(name_field)           # Text im Feld
 clear_page()       # Seite leeren</pre></section>
     </div>
   </details>
-  <footer id="editor-help">Dein Code wird automatisch in diesem Browser gespeichert. Jeder Block endet mit <code>end</code>.</footer>
+  <footer id="editor-help" data-i18n="footer.help" data-i18n-html>Dein Code wird automatisch in diesem Browser gespeichert. Jeder Block endet mit <code>end</code>.</footer>
 </div>
 <div id="measure" aria-hidden="true"></div>
 
@@ -3199,14 +3201,23 @@ clear_page()       # Seite leeren</pre></section>
     {
       name: "26. Zufällige Karte",
       code: [
-        '# Karten mischen und eine zufällige Karte ziehen',
+        '# Karten mischen. Die jetzige Karte bleibt angezeigt, bis du eine neue ziehst.',
         'let cards = shuffle(["Apfel", "Birne", "Kirsche", "Banane"])',
+        'let current_card = pick(cards)',
         '',
-        'function draw_card()',
-        '  print "Deine Karte:", pick(cards)',
+        'function show_page()',
+        '  clear_page()',
+        '  heading("Karten")',
+        '  paragraph("Deine jetzige Karte: {current_card}")',
+        '  button("Neue Karte ziehen", draw_card)',
         'end',
         '',
-        'button("Karte ziehen", draw_card)'
+        'function draw_card()',
+        '  current_card = pick(cards)',
+        '  show_page()',
+        'end',
+        '',
+        'show_page()'
       ]
     },
     {
@@ -3262,14 +3273,116 @@ clear_page()       # Seite leeren</pre></section>
   let frame = null;
   let lastGutterKey = "";
 
+  // ---- Language: German (default) and English. Lune's own error messages are English in both.
+  const languageKey = "lune-language";
+  const TEXT = {
+    de: {
+      "subtitle": "Schreibe Code, starte ihn und probiere etwas Neues aus.",
+      "examples.label": "Beispiel öffnen", "examples.custom": "Eigenes Programm",
+      "btn.new": "Neu", "btn.reset": "Zurücksetzen", "btn.open": "Datei öffnen", "btn.save": "Speichern",
+      "btn.share": "Teilen", "btn.undo": "Rückgängig", "btn.run": "▶ Starten", "btn.clear": "Leeren",
+      "notice.shareLabel": "Link zum Teilen",
+      "editor.label": "Dein Code", "editor.aria": "Code-Editor",
+      "symbols.aria": "Wörter und Zeichen einfügen", "words.aria": "Wörter einfügen", "symbol.aria": "Zeichen einfügen",
+      "output.heading": "Ausgabe", "output.aria": "Ausgabe",
+      "status.ready": "Bereit", "status.done": "Fertig", "status.error": "Fehler", "status.stopped": "Angehalten",
+      "page.heading": "Seite", "page.aria": "Seite", "page.empty": "Die Seite ist leer.",
+      "page.hint": "Tippe auf „Starten“, um dein Programm auszuführen.",
+      "result.empty": "Das Programm ist fertig, hat aber nichts ausgegeben.",
+      "result.emptyCode": "Schreibe zuerst etwas Code, zum Beispiel print \"Hello\".",
+      "summary.help": "Kurzübersicht der Befehle",
+      "footer.help": "Dein Code wird automatisch in diesem Browser gespeichert. Jeder Block endet mit <code>end</code>.",
+      "notice.newEmpty": "Ein leeres Programm wurde geöffnet.", "notice.example": "Das Beispiel wurde geladen.",
+      "notice.reset": "Der Code wurde zurückgesetzt.", "notice.linkCopied": "Link kopiert! Wer ihn öffnet, sieht deinen Code.",
+      "notice.copyLink": "Kopiere diesen Link, um deinen Code zu teilen:",
+      "notice.badLink": "Der Link konnte nicht gelesen werden. Dein gespeicherter Code wurde behalten.",
+      "notice.sharedLoaded": "Ein geteiltes Programm wurde aus dem Link geladen.",
+      "notice.fileTooBig": "Die Datei ist zu groß.", "notice.fileOpened": "Die Datei „{name}“ wurde geöffnet.",
+      "notice.fileFailed": "Die Datei konnte nicht geöffnet werden.",
+      "helper.indent": "Einrücken", "helper.insert": "Einfügen: {word}"
+    },
+    en: {
+      "subtitle": "Write code, run it and try something new.",
+      "examples.label": "Open example", "examples.custom": "My program",
+      "btn.new": "New", "btn.reset": "Reset", "btn.open": "Open file", "btn.save": "Save",
+      "btn.share": "Share", "btn.undo": "Undo", "btn.run": "▶ Run", "btn.clear": "Clear",
+      "notice.shareLabel": "Link to share",
+      "editor.label": "Your code", "editor.aria": "Code editor",
+      "symbols.aria": "Insert words and symbols", "words.aria": "Insert words", "symbol.aria": "Insert symbols",
+      "output.heading": "Output", "output.aria": "Output",
+      "status.ready": "Ready", "status.done": "Done", "status.error": "Error", "status.stopped": "Stopped",
+      "page.heading": "Page", "page.aria": "Page", "page.empty": "The page is empty.",
+      "page.hint": "Tap “Run” to start your program.",
+      "result.empty": "The program has finished but printed nothing.",
+      "result.emptyCode": "Write some code first, for example print \"Hello\".",
+      "summary.help": "Quick reference",
+      "footer.help": "Your code is saved automatically in this browser. Every block ends with <code>end</code>.",
+      "notice.newEmpty": "An empty program was opened.", "notice.example": "The example was loaded.",
+      "notice.reset": "The code was reset.", "notice.linkCopied": "Link copied! Anyone who opens it sees your code.",
+      "notice.copyLink": "Copy this link to share your code:",
+      "notice.badLink": "The link could not be read. Your saved code was kept.",
+      "notice.sharedLoaded": "A shared program was loaded from the link.",
+      "notice.fileTooBig": "The file is too large.", "notice.fileOpened": "The file “{name}” was opened.",
+      "notice.fileFailed": "The file could not be opened.",
+      "helper.indent": "Indent", "helper.insert": "Insert: {word}"
+    }
+  };
+  // English titles for the examples, in the same order as examples.js.
+  const EXAMPLE_TITLES_EN = [
+    "1. Hello world", "2. Counting and dice", "3. FizzBuzz", "4. Functions", "5. Shopping list",
+    "6. Guess the number", "7. Adding up output", "8. Countdown and skip", "9. For each item", "10. Comparisons",
+    "11. Text and lists", "12. Records", "13. Text with values", "14. Quiz and dice", "15. Traffic light with match",
+    "16. Profile page", "17. Counter with buttons", "18. Find a mistake", "19. Powers", "20. A counter that remembers",
+    "21. Checkbox", "22. Quiz with saved best score", "23. Interest calculator", "24. Shopping list",
+    "25. Guess the number", "26. Random card", "27. Packing list"
+  ];
+  let language = (function () {
+    let stored = null;
+    try { stored = localStorage.getItem(languageKey); } catch (e) { /* the browser may block storage */ }
+    if (stored === "de" || stored === "en") return stored;
+    return String(navigator.language || "de").toLowerCase().indexOf("de") === 0 ? "de" : "en";
+  })();
+  let statusKey = "status.ready";
+  function t(key, values) {
+    const table = TEXT[language] || TEXT.de;
+    let text = table[key] !== undefined ? table[key] : (TEXT.de[key] !== undefined ? TEXT.de[key] : key);
+    if (values) Object.keys(values).forEach(function (name) { text = text.split("{" + name + "}").join(values[name]); });
+    return text;
+  }
+  function buildExampleOptions() {
+    const current = select.value;
+    select.replaceChildren();
+    examples.forEach(function (example, index) {
+      addOption(language === "en" && EXAMPLE_TITLES_EN[index] ? EXAMPLE_TITLES_EN[index] : example.name, index);
+    });
+    addOption(t("examples.custom"), "custom");
+    if (current) select.value = current;
+  }
+  function applyLanguage(next) {
+    if (next === "de" || next === "en") {
+      language = next;
+      try { localStorage.setItem(languageKey, next); } catch (e) { /* the choice simply is not kept */ }
+    }
+    document.documentElement.lang = language;
+    document.querySelectorAll("[data-i18n]").forEach(function (element) {
+      const text = t(element.getAttribute("data-i18n"));
+      if (element.hasAttribute("data-i18n-html")) element.innerHTML = text; else element.textContent = text;
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (element) {
+      element.setAttribute("aria-label", t(element.getAttribute("data-i18n-aria")));
+    });
+    $("language").value = language;
+    buildExampleOptions();
+    $("status").textContent = t(statusKey);
+  }
+  $("language").addEventListener("change", function () { applyLanguage(this.value); });
+
   function addOption(label, value) {
     const option = document.createElement("option");
     option.textContent = label;
     option.value = String(value);
     select.appendChild(option);
   }
-  examples.forEach(function (example, index) { addOption(example.name, index); });
-  addOption("Eigenes Programm", "custom");
 
   function save() {
     try {
@@ -3577,8 +3690,9 @@ clear_page()       # Seite leeren</pre></section>
     save();
   }
 
-  function setStatus(text, kind) {
-    $("status").textContent = text;
+  function setStatus(key, kind) {
+    statusKey = key;
+    $("status").textContent = t(key);
     $("status").className = "status" + (kind ? " " + kind : "");
   }
 
@@ -3667,7 +3781,7 @@ clear_page()       # Seite leeren</pre></section>
     if (!nodes.length) {
       const empty = document.createElement("p");
       empty.className = "page-empty";
-      empty.textContent = "Die Seite ist leer.";
+      empty.textContent = t("page.empty");
       nodes.push(empty);
     }
     preview.replaceChildren.apply(preview, nodes);
@@ -3694,9 +3808,9 @@ clear_page()       # Seite leeren</pre></section>
     showPageError(clicked.error, code.value);
     if (clicked.error) {
       errorLine = clicked.error.line;
-      setStatus("Fehler", "error");
+      setStatus("status.error", "error");
     } else {
-      setStatus("Fertig", "success");
+      setStatus("status.done", "success");
     }
     updateLines();
   }
@@ -3705,10 +3819,10 @@ clear_page()       # Seite leeren</pre></section>
     hidePage();
     const empty = document.createElement("div");
     empty.className = "empty";
-    empty.textContent = "Tippe auf „Starten“, um dein Programm auszuführen.";
+    empty.textContent = t("page.hint");
     $("result").replaceChildren(empty);
     $("error").hidden = true;
-    setStatus("Bereit");
+    setStatus("status.ready");
   }
 
   // Values saved with remember() stay in this browser, under their own prefix.
@@ -3747,7 +3861,7 @@ clear_page()       # Seite leeren</pre></section>
     } else if (!result.error) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = source.trim() ? "Das Programm ist fertig, hat aber nichts ausgegeben." : "Schreibe zuerst etwas Code, zum Beispiel print \"Hello\".";
+      empty.textContent = source.trim() ? t("result.empty") : t("result.emptyCode");
       $("result").replaceChildren(empty);
     } else {
       $("result").replaceChildren();
@@ -3759,10 +3873,10 @@ clear_page()       # Seite leeren</pre></section>
       $("error-source").textContent = line === undefined ? "" : errorLine + " │ " + line;
       $("error").hidden = false;
       const stopped = result.error.message.includes("I stopped the program");
-      setStatus(stopped ? "Angehalten" : "Fehler", stopped ? "warning" : "error");
+      setStatus(stopped ? "status.stopped" : "status.error", stopped ? "warning" : "error");
     } else {
       $("error").hidden = true;
-      setStatus("Fertig", "success");
+      setStatus("status.done", "success");
     }
     pageRun = result;
     $("page-error").hidden = true;
@@ -3778,10 +3892,10 @@ clear_page()       # Seite leeren</pre></section>
 
   select.addEventListener("change", function () {
     if (select.value === "custom") {
-      replaceCode("", "custom", "Ein leeres Programm wurde geöffnet.");
+      replaceCode("", "custom", t("notice.newEmpty"));
     } else {
       const index = Number(select.value);
-      replaceCode(examples[index].code, index, "Das Beispiel wurde geladen.");
+      replaceCode(examples[index].code, index, t("notice.example"));
     }
   });
 
@@ -3798,11 +3912,11 @@ clear_page()       # Seite leeren</pre></section>
   });
 
   $("new").addEventListener("click", function () {
-    replaceCode("", "custom", "Ein leeres Programm wurde geöffnet.");
+    replaceCode("", "custom", t("notice.newEmpty"));
   });
   $("reset").addEventListener("click", function () {
     const original = selected === "custom" ? "" : examples[selected].code;
-    replaceCode(original, selected, "Der Code wurde zurückgesetzt.");
+    replaceCode(original, selected, t("notice.reset"));
   });
   $("run").addEventListener("click", runProgram);
   $("clear").addEventListener("click", function () {
@@ -3992,11 +4106,11 @@ clear_page()       # Seite leeren</pre></section>
   }
 
   words.forEach(function (word) {
-    helperButton(word, "Einfügen: " + word, word === "end" ? "word block-end" : "word", function () { insertWord(word); });
+    helperButton(word, t("helper.insert", { word: word }), word === "end" ? "word block-end" : "word", function () { insertWord(word); });
   });
   row = "symbol-row";
   symbols.forEach(function (symbol) {
-    helperButton(symbol === "  " ? "Einrücken" : symbol, symbol === "  " ? "Einrücken" : "Einfügen: " + symbol,
+    helperButton(symbol === "  " ? t("helper.indent") : symbol, symbol === "  " ? t("helper.indent") : t("helper.insert", { word: symbol }),
       symbol === "  " ? "word" : "", function () { insert(symbol === '"' ? '""' : symbol === "{" ? "{}" : symbol); });
   });
 
@@ -4092,10 +4206,10 @@ clear_page()       # Seite leeren</pre></section>
     previous = null;
     const copied = await copyText(url);
     if (copied) {
-      showNotice("Link kopiert! Wer ihn öffnet, sieht deinen Code.");
+      showNotice(t("notice.linkCopied"));
       $("share-link").hidden = true;
     } else {
-      showNotice("Kopiere diesen Link, um deinen Code zu teilen:");
+      showNotice(t("notice.copyLink"));
       showShareField(url);
     }
     $("undo").hidden = true;
@@ -4111,11 +4225,11 @@ clear_page()       # Seite leeren</pre></section>
     try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) { /* ignore */ }
     if (shared.error) {
       previous = null;
-      showNotice("Der Link konnte nicht gelesen werden. Dein gespeicherter Code wurde behalten.");
+      showNotice(t("notice.badLink"));
       $("undo").hidden = true;
       return false;
     }
-    replaceCode(shared.code, "custom", "Ein geteiltes Programm wurde aus dem Link geladen.");
+    replaceCode(shared.code, "custom", t("notice.sharedLoaded"));
     $("share-link").hidden = true;
     return true;
   }
@@ -4141,16 +4255,17 @@ clear_page()       # Seite leeren</pre></section>
     const file = $("file").files[0];
     if (!file) return;
     try {
-      if (file.size > 1024 * 1024) throw new Error("Die Datei ist zu groß.");
+      if (file.size > 1024 * 1024) throw new Error(t("notice.fileTooBig"));
       const text = await file.text();
-      replaceCode(text, "custom", "Die Datei „" + file.name + "“ wurde geöffnet.");
+      replaceCode(text, "custom", t("notice.fileOpened", { name: file.name }));
     } catch (e) {
       previous = null;
-      showNotice("Die Datei konnte nicht geöffnet werden. " + e.message);
+      showNotice(t("notice.fileFailed") + " " + e.message);
     }
     $("file").value = "";
   });
 
+  applyLanguage();
   code.value = examples[0].code;
   selectExample(0);
   try {

@@ -652,11 +652,16 @@ test("example 25 guessing game reports too low, too high and empty input", () =>
   assert.deepStrictEqual(press(result, "Raten").output, ["Zu groß!"]);
 });
 
-test("example 26 draws one of the shuffled cards", () => {
+test("example 26 shows the current card and draws a new one on click", () => {
   const result = run(exampleCode("26"), { random: () => 0.5 });
-  const output = press(result, "Karte ziehen").output;
-  assert.strictEqual(output.length, 1);
-  assert.match(output[0], /^Deine Karte: (Apfel|Birne|Kirsche|Banane)$/);
+  assert.strictEqual(result.error, null);
+  const cardText = () => result.page.elements.find(element => element.kind === "paragraph").text;
+  assert.match(cardText(), /^Deine jetzige Karte: (Apfel|Birne|Kirsche|Banane)$/);
+  const before = cardText();
+  press(result, "Neue Karte ziehen");
+  assert.match(cardText(), /^Deine jetzige Karte: (Apfel|Birne|Kirsche|Banane)$/);
+  assert.ok(result.page.elements.some(element => element.kind === "button" && element.text === "Neue Karte ziehen"));
+  assert.ok(before.length > 0);
 });
 
 test("example 27 packing list counts ticked boxes and remembers the count", () => {
@@ -667,6 +672,21 @@ test("example 27 packing list counts ticked boxes and remembers the count", () =
   tickBox(result, "Wasserflasche", false);
   assert.deepStrictEqual(press(result, "Speichern").output, ["2 von 3 Dingen sind eingepackt."]);
   assert.strictEqual(storage.items.get("packed count"), "2");
+});
+
+test("every playground text has a German and an English version", () => {
+  const html = fs.readFileSync(path.join(__dirname, "src", "playground.html"), "utf8");
+  const de = html.slice(html.indexOf("const TEXT = {"), html.indexOf("en: {"));
+  const en = html.slice(html.indexOf("en: {"), html.indexOf("const EXAMPLE_TITLES_EN"));
+  const keys = source => new Set([...source.matchAll(/"([a-z.A-Z]+)":/g)].map(match => match[1]));
+  const deKeys = keys(de);
+  const enKeys = keys(en);
+  assert.ok(deKeys.size > 30);
+  for (const key of deKeys) assert.ok(enKeys.has(key), "missing English text for " + key);
+  for (const key of enKeys) assert.ok(deKeys.has(key), "missing German text for " + key);
+  const used = [...html.matchAll(/data-i18n(?:-aria)?="([a-zA-Z.]+)"/g)].map(match => match[1]);
+  for (const key of used) assert.ok(deKeys.has(key), "template uses unknown key " + key);
+  assert.ok(html.includes('<option value="en">English</option>'));
 });
 
 test("generated files are up to date", () => {
