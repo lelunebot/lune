@@ -3,6 +3,7 @@
 # Lune
 
 > 🇩🇪 Die deutsche Dokumentation findest du unter [docs/README.md](docs/README.md).
+> 🇬🇧 The English documentation is in [docs/en/README.md](docs/en/README.md).
 
 **Lune is a tiny, beginner-friendly programming language (version 0.7.0) with English keywords that runs directly in the browser.**
 
@@ -61,7 +62,7 @@ Lune is an early learning project. See [current limitations](docs/grenzen.md) fo
 
 ## Documentation
 
-The [documentation](docs/README.md) is written in German and is updated with each version. Start with [Erste Schritte](docs/erste-schritte.md) (getting started), or read the single-page [beginner's guide](GUIDE.md). The design is described in [Das Lune-Sprachsystem](docs/sprachsystem.md), and every detail is in the [Referenz](docs/referenz.md).
+The [documentation](docs/README.md) is written in German and is updated with each version. An English version is in [docs/en/](docs/en/README.md). Start with [Erste Schritte](docs/erste-schritte.md) (getting started), or read the single-page [beginner's guide](GUIDE.md). The design is described in [Das Lune-Sprachsystem](docs/sprachsystem.md), and every detail is in the [Referenz](docs/referenz.md).
 
 - [Sprachsystem](docs/sprachsystem.md): the design rules of the language
 - [Referenz](docs/referenz.md): the complete language reference
