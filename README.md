@@ -4,7 +4,7 @@
 
 > 🇩🇪 Die deutsche Dokumentation findest du unter [docs/README.md](docs/README.md).
 
-**Lune is a tiny, beginner-friendly programming language (version 0.6.0) with English keywords that runs directly in the browser.**
+**Lune is a tiny, beginner-friendly programming language (version 0.7.0) with English keywords that runs directly in the browser.**
 
 Lune follows one rule: **symbols for calculating, comparing, and data; words for flow and blocks.** Each concept has exactly one recommended way of writing it.
 
@@ -39,7 +39,7 @@ Count: 3
 
 `index.html` is the same playground, but loads `interpreter.js` and `examples.js` from the same folder. The playground interface is in German.
 
-## Features in v0.6.0
+## Features in v0.7.0
 
 - Output with `print`, comments, and variables with `let`
 - Numbers, text, booleans, `nothing`, lists, records (`{ name: "Sam" }`), and ranges (`1..10`)
@@ -79,7 +79,7 @@ Lune will grow step by step as it is being used for learning. No specific featur
 - [x] v0.4.0: more maths and list functions, `type()`, and default parameter values
 - [x] v0.5.0: selection with the `match` statement
 - [x] v0.6.0: first commands for building web pages
-- [ ] v0.7.0 (in development): powers with `^`, saved values with `remember`, checkboxes on web pages
+- [x] v0.7.0: powers with `^`, saved values with `remember`, checkboxes on web pages
 - [ ] Future versions: to be decided
 
 ## Development

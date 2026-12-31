@@ -1,6 +1,6 @@
 # Lune-Dokumentation
 
-**Stand: Lune v0.6.0**
+**Stand: Lune v0.7.0**
 
 Lune ist eine kleine Programmiersprache für Anfänger. Die Befehle sind englische Wörter. Diese Dokumentation erklärt sie auf Deutsch, Schritt für Schritt. Vorkenntnisse brauchst du nicht.
 

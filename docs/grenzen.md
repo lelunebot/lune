@@ -1,6 +1,6 @@
 # Aktuelle Grenzen
 
-**Stand: Lune v0.6.0**
+**Stand: Lune v0.7.0**
 
 Lune ist eine erste, kleine Version zum Lernen. Sie läuft im Browser oder mit Node.js.
 

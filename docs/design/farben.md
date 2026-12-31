@@ -1,6 +1,6 @@
 # Farben und Code-Design
 
-**Stand: Lune v0.6.0**
+**Stand: Lune v0.7.0**
 
 Diese Farbpalette ist das offizielle Design von Lune. Das Code-Farbschema heißt **Lune Mono**. Es verwendet nur die einfarbige (monochrome) Palette. Die Statusfarben werden nicht für die Einfärbung von Code verwendet, sondern nur für Bedeutungen wie Fehler, Warnungen, Erfolg und Hinweise.
 

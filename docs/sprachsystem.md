@@ -1,6 +1,6 @@
 # Das Lune-Sprachsystem
 
-**Stand: Lune v0.6.0**
+**Stand: Lune v0.7.0**
 
 Lune folgt seit Version 0.3 einem festen System. Es besteht aus einer Regel und einem Prinzip:
 

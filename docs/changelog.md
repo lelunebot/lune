@@ -2,7 +2,7 @@
 
 Hier steht, was sich in jeder Version von Lune geändert hat. Die neueste Version steht oben.
 
-## v0.7.0 – in Entwicklung
+## v0.7.0 – veröffentlicht – 2026-12-31
 
 Version 0.7 bringt Potenzen, gespeicherte Werte und Kontrollkästchen auf Webseiten.
 

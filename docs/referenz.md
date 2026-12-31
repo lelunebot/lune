@@ -1,6 +1,6 @@
 # Lune-Referenz
 
-**Stand: Lune v0.6.0**
+**Stand: Lune v0.7.0**
 
 Diese Referenz beschreibt genau, wie Lune funktioniert. Eine Einführung Schritt für Schritt findest du unter [Erste Schritte](erste-schritte.md), die Grundidee unter [Sprachsystem](sprachsystem.md).
 
