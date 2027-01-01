@@ -22,6 +22,10 @@ Version 0.7 brings powers, saved values and checkboxes on web pages.
 - New examples for pages and programs: "22. Quiz with a saved best score", "23. Interest calculator", "24. Shopping list", "25. Guess the number", "26. Random card" and "27. Packing list".
 - Playground can be switched between German and English. Examples have English titles and English code.
 
+### Course
+
+- New: the **🎓 Learn** button in the playground opens a course with 14 lessons in German and English. Each lesson has an explanation, a task, a hint and a solution. **Check** runs your program and, for pages, presses the buttons too. Progress stays in the browser and your own program stays unchanged.
+
 ### Documentation
 
 - New page [Remembering values](sprache/merken.md). [Calculating and comparing](sprache/rechnen-und-vergleichen.md), [Web pages](sprache/webseiten.md), [Built-in functions](sprache/eingebaute-funktionen.md), [Reference](referenz.md) and [Limits](grenzen.md) updated.

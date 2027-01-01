@@ -7,7 +7,7 @@ A program is a list of instructions for the computer. Lune normally works throug
 Download the project from GitHub (the green **Code** button, then **Download ZIP**) and unpack it.
 
 - **`playground.html`** is a single file with everything you need. Open it in a browser. It also works without internet, on a phone and on a computer.
-- **`index.html`** shows the same interface. For this, `interpreter.js` and `examples.js` must be in the same folder.
+- **`index.html`** shows the same interface. For this, `interpreter.js`, `examples.js` and `lessons.js` must be in the same folder.
 
 ## Your first program
 
@@ -24,6 +24,10 @@ Hello, world!
 ```
 
 Change the text and run the program again. Trying things out is the best way to learn. You can also choose one of the 27 ready-made examples under **Open example**.
+
+## The course
+
+Click **🎓 Learn**. You solve 14 small tasks, from your first `print` to your own quiz. Write your code in the **Your code** field and click **✓ Check**. **Leave course** takes you back to your own program.
 
 ## The controls
 

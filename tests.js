@@ -764,14 +764,16 @@ test("standalone playground contains working inline scripts", () => {
     assert.match(link[0], /^<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml,[^"]+">$/);
   }
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-  assert.strictEqual(scripts.length, 3);
+  assert.strictEqual(scripts.length, 4);
   const context = vm.createContext({});
   context.globalThis = context;
   vm.runInContext(scripts[0], context);
   vm.runInContext(scripts[1], context);
+  vm.runInContext(scripts[2], context);
+  assert.strictEqual(context.LanguageLessons.length, require("./lessons.js").length);
   assert.strictEqual(context.ProgrammingLanguage.run("print 2 + 2").output[0], "4");
   assert.strictEqual(context.LanguageExamples.length, examples.length);
-  new vm.Script(scripts[2]);
+  new vm.Script(scripts[3]);
 });
 
 test("guide contains runnable examples", () => {
@@ -1460,6 +1462,27 @@ test("the playground has a page preview and version 0.7", () => {
   assert.ok(html.includes('id="page-panel"'));
   assert.ok(html.includes("Version 0.7"));
   assert.ok(!/page-preview[\s\S]{0,200}innerHTML/.test(html));
+});
+
+// Interactive course: every solution passes its own check, no starting code does.
+for (const lesson of require("./lessons.js")) {
+  for (const language of ["de", "en"]) {
+    test(`lesson ${lesson.id} (${language}): solution passes, start does not`, () => {
+      const text = lesson[language];
+      assert.ok(text.title && text.text && text.task && text.hint);
+      assert.strictEqual(lesson.check(text.solution, run), true, "solution");
+      assert.strictEqual(lesson.check(text.starter, run), false, "starter");
+      assert.strictEqual(lesson.check("print (", run), false, "broken code");
+      if (text.example) assert.strictEqual(run(text.example).error, null, "example");
+    });
+  }
+}
+
+test("a text or comment does not fake a required command", () => {
+  const lessons = require("./lessons.js");
+  const byId = id => lessons.find(lesson => lesson.id === id);
+  assert.strictEqual(byId("math").check('print 1024 # ^', run), false);
+  assert.strictEqual(byId("loop").check('print "for"\nprint 1\nprint 2\nprint 3\nprint 4\nprint 5', run), false);
 });
 
 for (const failure of failures) console.error("FAIL: " + failure);

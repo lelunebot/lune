@@ -38,7 +38,7 @@ Count: 3
 2. Open [`playground.html`](playground.html) in a web browser (open the downloaded file; GitHub itself only shows its source). It is a single file and works offline on phones and computers.
 3. Choose an example or write your own program, then press **▶ Starten** (Run).
 
-`index.html` is the same playground, but loads `interpreter.js` and `examples.js` from the same folder. The playground interface is in German.
+`index.html` is the same playground, but loads `interpreter.js`, `examples.js` and `lessons.js` from the same folder. The playground interface is available in German and English.
 
 ## Features in v0.7.0
 
@@ -56,6 +56,7 @@ Count: 3
 - Simple web pages with `heading`, `paragraph`, `button`, `input`, `checkbox`, `value_of`, and `clear_page`, shown in a page preview in the playground: [Webseiten](docs/sprache/webseiten.md)
 - Saved values with `remember`, `recall`, and `forget`, kept in the browser in the playground: [Werte merken](docs/sprache/merken.md)
 - Helpful error messages with line numbers and suggestions
+- Interactive course in the playground (**🎓 Learn**): 14 lessons in German and English that check your program automatically
 - Playground with monochrome [Lune Mono](docs/design/farben.md) syntax highlighting, word and symbol buttons, automatic indentation, and sharing via link
 
 Lune is an early learning project. See [current limitations](docs/grenzen.md) for what it cannot do yet.
@@ -100,6 +101,7 @@ Edit `src/playground.html` or `src/GUIDE.md` rather than the generated `index.ht
 | --- | --- |
 | `interpreter.js` | Lexer, parser, and interpreter |
 | `examples.js` | Example programs shown in the playground |
+| `lessons.js` | The interactive course and its checks |
 | `src/` | Templates for the playground and the beginner's guide |
 | `build.js` | Builds the playground pages and the beginner's guide |
 | `tests.js` | Automated tests |

@@ -22,7 +22,8 @@ function build() {
   const template = render(read("src/playground.html"), true);
   const files = {
     "<!-- INTERPRETER -->": "interpreter.js",
-    "<!-- EXAMPLES -->": "examples.js"
+    "<!-- EXAMPLES -->": "examples.js",
+    "<!-- LESSONS -->": "lessons.js"
   };
   let linked = template;
   let standalone = template;

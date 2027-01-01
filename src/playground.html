@@ -68,7 +68,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 h1 { font-size: 28px; line-height: 1.1; letter-spacing: -0.8px; margin: 0; font-weight: 650; }
 .subtitle { color: var(--text-secondary); margin: 8px 0 0; font-size: 14px; }
 .header-end { display: flex; align-items: center; gap: 8px; }
-.lang-select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 8px; font: inherit; font-size: 12px; }
+.lang-select { width: auto; flex: 0 0 auto; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 8px; font: inherit; font-size: 12px; }
 .version { color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
 .toolbar { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
 .example { flex: 1 1 240px; max-width: 420px; }
@@ -207,6 +207,21 @@ summary { cursor: pointer; padding: 14px 0; font-weight: 600; font-size: 14px; }
 pre { margin: 0; overflow-x: auto; }
 .reference pre { font: 13px/22px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+/* Interactive course */
+#course { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.course-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.course-count { color: var(--muted); font-size: 12px; }
+#course h2 { margin: 4px 0 8px; font-size: 20px; }
+#course p { margin: 0 0 10px; }
+#course pre { background: var(--inset); border-radius: 9px; padding: 10px 12px; margin: 0 0 10px; font: 13px/22px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.course-task { border-left: 3px solid var(--info); padding-left: 10px; font-weight: 600; }
+.course-dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.course-dots button { min-width: 36px; min-height: 36px; padding: 4px; border-radius: 50%; font-size: 13px; }
+.course-dots button.done { border-color: var(--success); color: var(--success); }
+.course-dots button[aria-current="step"] { background: var(--primary); color: var(--primary-text); }
+.course-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#course-feedback.good { color: var(--success); margin: 10px 0 0; }
+#course-feedback.bad { color: var(--warning); margin: 10px 0 0; }
 @media (max-width: 800px) {
   .wrap { padding: 16px 12px 28px; }
   header { margin-bottom: 18px; align-items: flex-start; }
@@ -259,6 +274,7 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
       <label for="examples" data-i18n="examples.label">Beispiel öffnen</label>
       <select id="examples"></select>
     </div>
+    <button id="learn" type="button" aria-expanded="false" aria-controls="course" data-i18n="btn.learn">🎓 Lernen</button>
     <div class="spacer"></div>
     <div class="file-actions">
       <button id="new" type="button" data-i18n="btn.new">Neu</button>
@@ -270,6 +286,28 @@ footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
     </div>
   </div>
   <div id="notice" role="status" hidden><span id="notice-text"></span><input id="share-link" type="text" readonly data-i18n-aria="notice.shareLabel" aria-label="Link zum Teilen" hidden><button id="undo" type="button" data-i18n="btn.undo">Rückgängig</button></div>
+
+  <section id="course" data-i18n-aria="course.aria" aria-label="Lernkurs" hidden>
+    <div class="course-head">
+      <span id="course-count" class="course-count"></span>
+      <button id="course-close" class="small-button" type="button" data-i18n="course.close">Kurs verlassen</button>
+    </div>
+    <div id="course-dots" class="course-dots"></div>
+    <h2 id="course-title" tabindex="-1"></h2>
+    <p id="course-text"></p>
+    <pre id="course-example"></pre>
+    <p id="course-task" class="course-task"></p>
+    <div class="course-actions">
+      <button id="course-check" class="primary" type="button" data-i18n="course.check">✓ Prüfen</button>
+      <button id="course-hint" type="button" data-i18n="course.hint">Tipp</button>
+      <button id="course-solution" type="button" data-i18n="course.solution">Lösung zeigen</button>
+      <button id="course-back" type="button" data-i18n="course.back">Zurück</button>
+      <button id="course-next" type="button" data-i18n="course.next">Weiter</button>
+    </div>
+    <p id="course-help" hidden></p>
+    <pre id="course-answer" hidden></pre>
+    <p id="course-feedback" role="status" hidden></p>
+  </section>
 
   <main class="workspace">
     <section class="panel" data-i18n-aria="editor.aria" aria-label="Code-Editor">
@@ -415,6 +453,7 @@ clear_page()       # Seite leeren</pre></section>
 
 <!-- INTERPRETER -->
 <!-- EXAMPLES -->
+<!-- LESSONS -->
 <script>
 (function () {
   "use strict";
@@ -440,7 +479,13 @@ clear_page()       # Seite leeren</pre></section>
       "subtitle": "Schreibe Code, starte ihn und probiere etwas Neues aus.",
       "examples.label": "Beispiel öffnen", "examples.custom": "Eigenes Programm",
       "btn.new": "Neu", "btn.reset": "Zurücksetzen", "btn.open": "Datei öffnen", "btn.save": "Speichern",
-      "btn.share": "Teilen", "btn.undo": "Rückgängig", "btn.run": "▶ Starten", "btn.clear": "Leeren",
+      "btn.share": "Teilen", "btn.learn": "🎓 Lernen",
+      "course.aria": "Lernkurs", "course.close": "Kurs verlassen", "course.check": "✓ Prüfen", "course.hint": "Tipp",
+      "course.solution": "Lösung zeigen", "course.back": "Zurück", "course.next": "Weiter",
+      "course.count": "Lektion {number} von {total} · {done} geschafft",
+      "course.good": "Richtig! Gut gemacht.", "course.all": "Geschafft! Du hast alle Lektionen gelöst. 🎉",
+      "course.bad": "Noch nicht ganz. Lies die Aufgabe noch einmal oder sieh dir den Tipp an.",
+      "course.error": "Dein Programm hat noch einen Fehler. Die Meldung steht in der Ausgabe.", "btn.undo": "Rückgängig", "btn.run": "▶ Starten", "btn.clear": "Leeren",
       "notice.shareLabel": "Link zum Teilen",
       "editor.label": "Dein Code", "editor.aria": "Code-Editor",
       "symbols.aria": "Wörter und Zeichen einfügen", "words.aria": "Wörter einfügen", "symbol.aria": "Zeichen einfügen",
@@ -465,7 +510,13 @@ clear_page()       # Seite leeren</pre></section>
       "subtitle": "Write code, run it and try something new.",
       "examples.label": "Open example", "examples.custom": "My program",
       "btn.new": "New", "btn.reset": "Reset", "btn.open": "Open file", "btn.save": "Save",
-      "btn.share": "Share", "btn.undo": "Undo", "btn.run": "▶ Run", "btn.clear": "Clear",
+      "btn.share": "Share", "btn.learn": "🎓 Learn",
+      "course.aria": "Course", "course.close": "Leave course", "course.check": "✓ Check", "course.hint": "Hint",
+      "course.solution": "Show solution", "course.back": "Back", "course.next": "Next",
+      "course.count": "Lesson {number} of {total} · {done} solved",
+      "course.good": "Correct! Well done.", "course.all": "Done! You solved every lesson. 🎉",
+      "course.bad": "Not quite yet. Read the task again or look at the hint.",
+      "course.error": "Your program still has an error. The message is in the output.", "btn.undo": "Undo", "btn.run": "▶ Run", "btn.clear": "Clear",
       "notice.shareLabel": "Link to share",
       "editor.label": "Your code", "editor.aria": "Code editor",
       "symbols.aria": "Insert words and symbols", "words.aria": "Insert words", "symbol.aria": "Insert symbols",
@@ -515,6 +566,7 @@ clear_page()       # Seite leeren</pre></section>
     if (current) select.value = current;
   }
   function applyLanguage(next) {
+    const oldLanguage = language;
     // An example the user has not changed follows the language. Edited code stays as it is.
     const previousCode = typeof selected === "number" && examples[selected] ? exampleCode(selected) : null;
     if (next === "de" || next === "en") {
@@ -532,6 +584,13 @@ clear_page()       # Seite leeren</pre></section>
     $("language").value = language;
     buildExampleOptions();
     $("status").textContent = t(statusKey);
+    if (stash) {
+      // An untouched lesson follows the language, like an untouched example.
+      const lesson = lessons[course.index];
+      if (code.value === lesson[oldLanguage].starter) setEditor(lesson[language].starter);
+      showLesson();
+      return;
+    }
     if (previousCode !== null && code.value === previousCode) {
       code.value = exampleCode(selected);
       updateHighlight();
@@ -548,6 +607,11 @@ clear_page()       # Seite leeren</pre></section>
   }
 
   function save() {
+    if (stash) {
+      course.drafts[lessons[course.index].id] = code.value;
+      saveCourse();
+      return;
+    }
     try {
       localStorage.setItem(storageKey, JSON.stringify({ code: code.value, selected: selected }));
     } catch (e) {
@@ -837,6 +901,7 @@ clear_page()       # Seite leeren</pre></section>
   }
 
   function replaceCode(value, index, message) {
+    leaveCourse();
     previous = { code: code.value, selected: selected };
     code.value = value;
     selectExample(index);
@@ -1013,7 +1078,7 @@ clear_page()       # Seite leeren</pre></section>
         maxSteps: 200000,
         timeLimit: 2000,
         ask: function (question) { return window.prompt(question); },
-        storage: browserStorage()
+        storage: stash ? courseStorage() : browserStorage()
       });
     } catch (e) {
       result = { ok: false, output: [], error: { line: 1, message: "Line 1: Something unexpected happened: " + e.message } };
@@ -1078,6 +1143,11 @@ clear_page()       # Seite leeren</pre></section>
     replaceCode("", "custom", t("notice.newEmpty"));
   });
   $("reset").addEventListener("click", function () {
+    if (stash) {
+      setEditor(lessons[course.index][language].starter);
+      clearOutput();
+      return;
+    }
     const original = selected === "custom" ? "" : exampleCode(selected);
     replaceCode(original, selected, t("notice.reset"));
   });
@@ -1426,6 +1496,136 @@ clear_page()       # Seite leeren</pre></section>
       showNotice(t("notice.fileFailed") + " " + e.message);
     }
     $("file").value = "";
+  });
+
+  // ---- Interactive course ----
+  const lessons = window.LanguageLessons;
+  const courseKey = "lune-course";
+  let course = { index: 0, done: [], drafts: {} };
+  let stash = null; // The user's own program while the course is open.
+  try {
+    const stored = JSON.parse(localStorage.getItem(courseKey));
+    if (stored && lessons[stored.index] && Array.isArray(stored.done) && stored.drafts) course = stored;
+  } catch (e) { /* start at the first lesson */ }
+
+  function saveCourse() {
+    try { localStorage.setItem(courseKey, JSON.stringify(course)); } catch (e) { /* progress is simply not kept */ }
+  }
+
+  // Values remembered inside a lesson never touch the user's own saved values.
+  function courseStorage() {
+    const store = browserStorage();
+    if (!store) return undefined;
+    const prefix = "course:" + lessons[course.index].id + ":";
+    return {
+      getItem: function (key) { return store.getItem(prefix + key); },
+      setItem: function (key, value) { store.setItem(prefix + key, value); },
+      removeItem: function (key) { store.removeItem(prefix + key); }
+    };
+  }
+
+  function setEditor(value) {
+    code.value = value;
+    code.scrollTop = 0;
+    errorLine = null;
+    updateLines();
+    save();
+  }
+
+  function courseFeedback(key, good) {
+    const element = $("course-feedback");
+    element.textContent = t(key);
+    element.className = good ? "good" : "bad";
+    element.hidden = false;
+    element.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function courseProgress() {
+    const done = lessons.filter(function (lesson) { return course.done.indexOf(lesson.id) !== -1; }).length;
+    $("course-count").textContent = t("course.count", { number: course.index + 1, total: lessons.length, done: done });
+    $("course-dots").replaceChildren();
+    lessons.forEach(function (lesson, index) {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      const solved = course.done.indexOf(lesson.id) !== -1;
+      dot.textContent = solved ? "✓" : String(index + 1);
+      dot.className = solved ? "done" : "";
+      dot.setAttribute("aria-label", (index + 1) + ". " + lesson[language].title);
+      if (index === course.index) dot.setAttribute("aria-current", "step");
+      dot.addEventListener("click", function () { openLesson(index); });
+      $("course-dots").appendChild(dot);
+    });
+  }
+
+  function showLesson() {
+    const text = lessons[course.index][language];
+    $("course-title").textContent = text.title;
+    $("course-text").textContent = text.text;
+    $("course-example").textContent = text.example;
+    $("course-example").hidden = !text.example;
+    $("course-task").textContent = text.task;
+    $("course-help").textContent = text.hint;
+    $("course-answer").textContent = text.solution;
+    $("course-help").hidden = true;
+    $("course-answer").hidden = true;
+    $("course-feedback").hidden = true;
+    $("course-back").disabled = course.index === 0;
+    $("course-next").disabled = course.index === lessons.length - 1;
+    courseProgress();
+  }
+
+  function openLesson(index) {
+    course.index = index;
+    const lesson = lessons[index];
+    const draft = course.drafts[lesson.id];
+    // A draft that is only the untouched start of the other language is replaced.
+    const untouched = draft === undefined || draft === lesson.de.starter || draft === lesson.en.starter;
+    clearOutput();
+    showLesson();
+    setEditor(untouched ? lesson[language].starter : draft);
+    $("course-title").focus();
+  }
+
+  function enterCourse() {
+    if (stash) return;
+    const untouched = typeof selected === "number" && !!examples[selected] && code.value === exampleCode(selected);
+    stash = { code: code.value, selected: selected, untouched: untouched };
+    previous = null;
+    hideNotice();
+    $("course").hidden = false;
+    $("learn").setAttribute("aria-expanded", "true");
+    openLesson(course.index);
+  }
+
+  function leaveCourse() {
+    if (!stash) return;
+    const own = stash;
+    stash = null;
+    $("course").hidden = true;
+    $("learn").setAttribute("aria-expanded", "false");
+    selectExample(own.selected);
+    clearOutput();
+    setEditor(own.untouched ? exampleCode(own.selected) : own.code);
+  }
+
+  $("learn").addEventListener("click", function () { if (stash) leaveCourse(); else enterCourse(); });
+  $("course-close").addEventListener("click", leaveCourse);
+  $("course-back").addEventListener("click", function () { openLesson(course.index - 1); });
+  $("course-next").addEventListener("click", function () { openLesson(course.index + 1); });
+  $("course-hint").addEventListener("click", function () { $("course-help").hidden = !$("course-help").hidden; });
+  $("course-solution").addEventListener("click", function () { $("course-answer").hidden = !$("course-answer").hidden; });
+  $("course-check").addEventListener("click", function () {
+    const lesson = lessons[course.index];
+    runProgram();
+    if (pageRun && pageRun.error) { courseFeedback("course.error", false); return; }
+    let solved = false;
+    try { solved = lesson.check(code.value, lang.run); } catch (e) { solved = false; }
+    if (!solved) { courseFeedback("course.bad", false); return; }
+    if (course.done.indexOf(lesson.id) === -1) course.done.push(lesson.id);
+    saveCourse();
+    courseProgress();
+    const all = lessons.every(function (item) { return course.done.indexOf(item.id) !== -1; });
+    courseFeedback(all ? "course.all" : "course.good", true);
   });
 
   applyLanguage();

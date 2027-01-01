@@ -21,6 +21,10 @@ Version 0.7 bringt Potenzen, gespeicherte Werte und Kontrollkästchen auf Websei
 - Neues Beispiel „19. Potenzen“, „20. Ein Zähler, der sich merkt“ und „21. Kontrollkästchen“. Das Fehler-Beispiel heißt weiterhin „18. Einen Fehler entdecken“.
 - Neue Beispiele für Seiten und Programme: „22. Quiz mit gemerktem Bestwert“, „23. Zinsrechner“, „24. Einkaufsliste“, „25. Zahlen raten“, „26. Zufällige Karte“ und „27. Packliste“.
 
+### Lernkurs
+
+- Neu: Der Knopf **🎓 Lernen** in der Spielwiese öffnet einen Kurs mit 14 Lektionen, auf Deutsch und Englisch. Jede Lektion hat Erklärung, Aufgabe, Tipp und Lösung. **Prüfen** führt dein Programm aus und klickt bei Seiten auch die Knöpfe. Der Fortschritt bleibt im Browser, dein eigenes Programm bleibt unverändert.
+
 ### Dokumentation
 
 - Neue Seite [Werte merken](sprache/merken.md). [Rechnen und Vergleichen](sprache/rechnen-und-vergleichen.md), [Webseiten](sprache/webseiten.md), [Eingebaute Funktionen](sprache/eingebaute-funktionen.md), [Referenz](referenz.md) und [Grenzen](grenzen.md) aktualisiert.
